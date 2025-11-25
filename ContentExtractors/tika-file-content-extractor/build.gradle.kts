@@ -13,6 +13,7 @@ kotlin {
 
 
 val tikaVersion: String by project
+val imageioJpeg2000Version: String by project
 
 val coroutinesVersion: String by project
 
@@ -27,6 +28,7 @@ dependencies {
 
     implementation("org.apache.tika:tika-core:$tikaVersion")
     implementation("org.apache.tika:tika-parsers-standard-package:$tikaVersion")
+    implementation("com.github.jai-imageio:jai-imageio-jpeg2000:$imageioJpeg2000Version")
 
     implementation("net.codinux.log:klf:$klfVersion")
 
