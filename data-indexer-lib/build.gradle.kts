@@ -19,6 +19,8 @@ val klfVersion: String by project
 val assertKVersion: String by project
 
 dependencies {
+    implementation(project(":data-indexer-api"))
+
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutinesVersion")
 
     implementation("net.codinux.log:klf:$klfVersion")
