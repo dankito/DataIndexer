@@ -1,8 +1,6 @@
 package net.dankito.data.ui.service
 
 import jakarta.inject.Singleton
-import net.dankito.data.contenttextractor.file.TikaFileContentExtractor
-import net.dankito.data.filesystem.JavaNioFilesystemWalker
 import net.dankito.data.filesystem.filter.FileFilter
 import net.dankito.data.index.FileDataIndex
 import net.dankito.data.service.DataIndexerService
@@ -11,7 +9,7 @@ import kotlin.io.path.Path
 
 @Singleton
 class DataIndexerApiService(
-    private val indexerService: DataIndexerService = DataIndexerService(JavaNioFilesystemWalker(), TikaFileContentExtractor()),
+    private val indexerService: DataIndexerService,
 ) {
 
     fun indexAsync(dto: FileDataIndexDto) {
