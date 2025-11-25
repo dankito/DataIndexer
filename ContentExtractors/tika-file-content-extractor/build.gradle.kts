@@ -12,6 +12,8 @@ kotlin {
 }
 
 
+val tikaVersion: String by project
+
 val coroutinesVersion: String by project
 
 val klfVersion: String by project
@@ -22,6 +24,9 @@ dependencies {
     implementation(project(":data-indexer-api"))
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutinesVersion")
+
+    implementation("org.apache.tika:tika-core:$tikaVersion")
+    implementation("org.apache.tika:tika-parsers-standard-package:$tikaVersion")
 
     implementation("net.codinux.log:klf:$klfVersion")
 

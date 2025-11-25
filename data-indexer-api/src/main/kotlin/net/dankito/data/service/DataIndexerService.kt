@@ -5,12 +5,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import net.codinux.log.logger
+import net.dankito.data.contenttextractor.file.FileContentExtractor
 import net.dankito.data.filesystem.FileInfo
 import net.dankito.data.filesystem.FilesystemWalker
 import net.dankito.data.index.FileDataIndex
 
 open class DataIndexerService(
     protected val filesystem: FilesystemWalker,
+    protected val fileContentExtractor: FileContentExtractor,
 ) {
 
     protected val log by logger()
@@ -54,7 +56,7 @@ open class DataIndexerService(
 
 
     private suspend fun fileFound(file: FileInfo) {
-
+        val fileContent = fileContentExtractor.extractFileContent(file)
     }
 
 }
