@@ -41,6 +41,10 @@ dependencies {
     implementation("io.quarkus:quarkus-smallrye-openapi")
     implementation("io.quarkus:quarkus-micrometer-registry-prometheus")
 
+    implementation(project(":data-indexer-api"))
+    implementation(project(":data-indexer-lib"))
+    implementation(project(":tika-file-content-extractor"))
+
     implementation("net.codinux.log:klf-graal:$klfVersion")
     implementation("net.codinux.log:quarkus-log-formatter:$logFormatterVersion")
     implementation("net.codinux.log:quarkus-loki-log-appender:$lokiLoggerVersion")
