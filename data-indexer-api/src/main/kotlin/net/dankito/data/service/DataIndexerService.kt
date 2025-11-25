@@ -19,10 +19,15 @@ open class DataIndexerService(
     fun indexFiles(index: FileDataIndex, workerCount: Int = Runtime.getRuntime().availableProcessors() * 4,
                    scope: CoroutineScope = CoroutineScope(Dispatchers.IO)) {
         val channel = Channel<FileInfo>(Int.MAX_VALUE)
+        val largeFilesChannel = Channel<FileInfo>(Int.MAX_VALUE)
 
         scope.launch(Dispatchers.IO) {
             filesystem.walk(index.baseFolder, index.filter.excludeDirectories) { file ->
-                val result = channel.trySend(file)
+                val result = if (file.fileSize > 100_000) {
+                    largeFilesChannel.trySend(file)
+                } else {
+                    channel.trySend(file)
+                }
 
                 if (result.isFailure) {
                     log.error(result.exceptionOrNull()) { "Could not add file to Channel: ${file.absolutePath}" }
@@ -37,6 +42,12 @@ open class DataIndexerService(
                 for (file in channel) {
                     fileFound(file)
                 }
+            }
+        }
+
+        scope.launch(Dispatchers.IO) {
+            for (file in largeFilesChannel) {
+                fileFound(file)
             }
         }
     }
