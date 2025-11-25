@@ -22,5 +22,6 @@ plugins {
 
 
 include("data-indexer-api")
+include("data-indexer-lib")
 
 include("DataIndexerWebUI")
