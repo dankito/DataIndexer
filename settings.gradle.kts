@@ -24,4 +24,7 @@ plugins {
 include("data-indexer-api")
 include("data-indexer-lib")
 
+include("tika-file-content-extractor")
+project(":tika-file-content-extractor").projectDir = file("ContentExtractors/tika-file-content-extractor")
+
 include("DataIndexerWebUI")
