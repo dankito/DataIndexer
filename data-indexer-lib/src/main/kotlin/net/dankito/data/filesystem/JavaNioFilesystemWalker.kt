@@ -7,16 +7,21 @@ import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.extension
-import kotlin.io.path.fileSize
 import kotlin.io.path.name
 import kotlin.io.path.pathString
 
 open class JavaNioFilesystemWalker : FilesystemWalker {
 
-    override fun walk(startFolder: Path, fileFound: (FileInfo) -> Unit) {
+    override fun walk(startFolder: Path, excludeDirectories: Set<String>, fileFound: (FileInfo) -> Unit) {
+        val excludeDirectoriesLc = excludeDirectories.map { it.lowercase() }.toHashSet()
+
         Files.walkFileTree(startFolder, object : SimpleFileVisitor<Path>() {
             override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
-                return FileVisitResult.CONTINUE
+                if (excludeDirectoriesLc.contains(dir.name.lowercase())) {
+                    return FileVisitResult.SKIP_SUBTREE
+                } else {
+                    return FileVisitResult.CONTINUE
+                }
             }
 
             override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
@@ -32,7 +37,7 @@ open class JavaNioFilesystemWalker : FilesystemWalker {
 
         filename = path.name,
         fileExtension = path.extension,
-        fileSize = path.fileSize(),
+        fileSize = attributes.size(),
         createdAt = attributes.creationTime().toInstant(),
         lastModifiedAt = attributes.lastModifiedTime().toInstant(),
     )

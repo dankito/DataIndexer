@@ -4,6 +4,6 @@ import java.nio.file.Path
 
 interface FilesystemWalker {
 
-    fun walk(startFolder: Path, fileFound: (FileInfo) -> Unit)
+    fun walk(startFolder: Path, excludeDirectories: Set<String> = emptySet(), fileFound: (FileInfo) -> Unit)
 
 }
