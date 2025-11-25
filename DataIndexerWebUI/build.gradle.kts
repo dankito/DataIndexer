@@ -44,6 +44,9 @@ dependencies {
     implementation(project(":data-indexer-api"))
     implementation(project(":data-indexer-lib"))
     implementation(project(":tika-file-content-extractor"))
+    // required for native image to get Tika working
+    implementation("io.quarkus:quarkus-awt")
+    implementation("io.quarkiverse.tika:quarkus-tika:2.2.1")
 
     implementation("net.codinux.log:klf-graal:$klfVersion")
     implementation("net.codinux.log:quarkus-log-formatter:$logFormatterVersion")
