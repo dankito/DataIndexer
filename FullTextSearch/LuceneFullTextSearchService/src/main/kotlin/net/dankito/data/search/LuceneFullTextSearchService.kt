@@ -1,5 +1,6 @@
 package net.dankito.data.search
 
+import net.codinux.log.logger
 import net.dankito.data.contenttextractor.file.FileContentExtractionResult
 import net.dankito.data.filesystem.FileInfo
 import net.dankito.data.index.DataIndex
@@ -30,6 +31,8 @@ open class LuceneFullTextSearchService(
     private val searcher = Searcher(writer)
 
     private val fieldMapper = FieldMapper()
+
+    private val log by logger()
 
 
     override fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult) {
