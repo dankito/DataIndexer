@@ -62,9 +62,11 @@ open class LuceneFullTextSearchService(
     }
 
     protected fun createLuceneQuery(query: IndexQuery): Query = BooleanQuery.Builder().apply {
-        add(queryBuilder.startsWith(Fields.Filename, query.searchTerm), BooleanClause.Occur.SHOULD)
+        val searchTerm = query.searchTerm.lowercase()
 
-        add(queryBuilder.fulltextQuery(Fields.Content, query.searchTerm), BooleanClause.Occur.SHOULD)
+        add(queryBuilder.fulltextQuery(Fields.Filename, searchTerm), BooleanClause.Occur.SHOULD)
+
+        add(queryBuilder.fulltextQuery(Fields.Content, searchTerm), BooleanClause.Occur.SHOULD)
     }.build()
 
     private fun mapSearchResults(results: SearchResults): List<FileInfo> = results.hits.map { hit ->
