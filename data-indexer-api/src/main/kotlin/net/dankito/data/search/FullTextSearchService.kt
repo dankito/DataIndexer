@@ -3,8 +3,9 @@ package net.dankito.data.search
 import net.dankito.data.contenttextractor.file.FileContentExtractionResult
 import net.dankito.data.filesystem.FileInfo
 import net.dankito.data.index.DataIndex
+import java.io.Closeable
 
-interface FullTextSearchService {
+interface FullTextSearchService : Closeable {
 
     fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult)
 

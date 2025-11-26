@@ -2,6 +2,7 @@ package net.dankito.data.ui.config
 
 import io.quarkus.runtime.annotations.RegisterForReflection
 import jakarta.enterprise.inject.Produces
+import jakarta.inject.Singleton
 import net.dankito.data.contenttextractor.file.FileContentExtractor
 import net.dankito.data.contenttextractor.file.TikaFileContentExtractor
 import net.dankito.data.filesystem.FilesystemWalker
@@ -20,15 +21,19 @@ import kotlin.io.path.Path
 class QuarkusConfig {
 
     @Produces
+    @Singleton
     fun filesystemWalker(): FilesystemWalker = JavaNioFilesystemWalker()
 
     @Produces
+    @Singleton
     fun fileContentExtractor(): FileContentExtractor = TikaFileContentExtractor()
 
     @Produces
-    fun fullTextSearch(): FullTextSearchService = LuceneFullTextSearchService(Path("./data/searchIndex"))
+    @Singleton
+    fun fullTextSearch(): FullTextSearchService = LuceneFullTextSearchService(Path("./data/searchIndex").toAbsolutePath())
 
     @Produces
+    @Singleton
     fun indexerService(filesystemWalker: FilesystemWalker, fileContentExtractor: FileContentExtractor, fullTextSearch: FullTextSearchService): DataIndexerService =
         DataIndexerService(filesystemWalker, fileContentExtractor, fullTextSearch)
 

@@ -83,4 +83,13 @@ open class LuceneFullTextSearchService(
         writer.optimizeIndex()
     }
 
+    override fun close() {
+        log.info { "Closing Lucene index" }
+
+        // important, writes segments from memory to disk
+        writer.close()
+
+        log.info { "Closed Lucene index" }
+    }
+
 }
