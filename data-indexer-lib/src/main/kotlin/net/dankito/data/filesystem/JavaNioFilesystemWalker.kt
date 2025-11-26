@@ -5,6 +5,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
+import java.time.Instant
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.extension
 import kotlin.io.path.name
@@ -40,6 +41,7 @@ open class JavaNioFilesystemWalker : FilesystemWalker {
         fileSize = attributes.size(),
         createdAt = attributes.creationTime().toInstant(),
         lastModifiedAt = attributes.lastModifiedTime().toInstant(),
+        lastAccessedAt = attributes.lastAccessTime()?.toInstant()?.takeUnless { Instant.EPOCH.equals(it) },
     )
 
 }

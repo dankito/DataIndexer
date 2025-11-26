@@ -10,7 +10,8 @@ data class FileInfo(
     val fileExtension: String,
     val fileSize: Long,
     val createdAt: Instant,
-    val lastModifiedAt: Instant
+    val lastModifiedAt: Instant,
+    val lastAccessedAt: Instant? = null,
 ) {
     override fun toString() = "$filename ($absolutePath)"
 }
