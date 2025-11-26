@@ -1,12 +1,15 @@
 import type {WebClient} from "../clients/web/WebClient"
 import {FetchWebClient} from "../clients/web/FetchWebClient"
 import {LogService} from "./LogService"
+import {DataIndexerClient} from "../clients/dataIndexer/DataIndexerClient"
 
 export class DI {
 
   static readonly log: LogService = new LogService()
 
   static readonly webClient: WebClient = new FetchWebClient(DI.getBaseUrl(), DI.log)
+
+  static readonly dataIndexerClient: DataIndexerClient = new DataIndexerClient(this.webClient)
 
 
   private static getBaseUrl(): string {
