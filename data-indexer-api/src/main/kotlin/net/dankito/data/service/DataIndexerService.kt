@@ -2,8 +2,11 @@ package net.dankito.data.service
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import net.codinux.log.logger
 import net.dankito.data.contenttextractor.file.FileContentExtractor
 import net.dankito.data.filesystem.FileInfo
@@ -26,7 +29,7 @@ open class DataIndexerService(
 
 
     fun indexFiles(index: FileDataIndex, workerCount: Int = Runtime.getRuntime().availableProcessors() * 4,
-                   scope: CoroutineScope = CoroutineScope(Dispatchers.IO)) {
+                   scope: CoroutineScope = CoroutineScope(Dispatchers.IO)) = runBlocking {
         val channel = Channel<FileInfo>(Int.MAX_VALUE)
         val largeFilesChannel = Channel<FileInfo>(Int.MAX_VALUE)
 
@@ -44,21 +47,22 @@ open class DataIndexerService(
             }
 
             channel.close()
+            largeFilesChannel.close()
         }
 
-        repeat(workerCount) {
-            scope.launch(Dispatchers.IO) {
+        IntRange(0, workerCount).map {
+            scope.async(Dispatchers.IO) {
                 for (file in channel) {
                     fileFound(index, file)
                 }
             }
-        }
+        }.awaitAll()
 
-        scope.launch(Dispatchers.IO) {
+        scope.async(Dispatchers.IO) {
             for (file in largeFilesChannel) {
                 fileFound(index, file)
             }
-        }
+        }.await()
     }
 
 
