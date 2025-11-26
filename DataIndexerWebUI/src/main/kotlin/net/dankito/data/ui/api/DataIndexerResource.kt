@@ -5,8 +5,10 @@ import jakarta.ws.rs.GET
 import jakarta.ws.rs.POST
 import jakarta.ws.rs.Path
 import jakarta.ws.rs.Produces
+import jakarta.ws.rs.QueryParam
 import jakarta.ws.rs.core.MediaType
 import jakarta.ws.rs.core.Response
+import net.dankito.data.search.IndexQuery
 import net.dankito.data.ui.api.dto.FileDataIndexDto
 import net.dankito.data.ui.service.DataIndexerApiService
 
@@ -16,6 +18,11 @@ import net.dankito.data.ui.service.DataIndexerApiService
 class DataIndexerResource(
     private val service: DataIndexerApiService,
 ) {
+
+    @GET
+    @Path("/index")
+    fun search(@QueryParam("query") query: String) =
+        service.search(IndexQuery(query))
 
     @POST
     @Path("/index")

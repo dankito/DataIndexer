@@ -10,6 +10,7 @@ import net.dankito.data.filesystem.FileInfo
 import net.dankito.data.filesystem.FilesystemWalker
 import net.dankito.data.index.FileDataIndex
 import net.dankito.data.search.FullTextSearchService
+import net.dankito.data.search.IndexQuery
 
 open class DataIndexerService(
     protected val filesystem: FilesystemWalker,
@@ -18,6 +19,10 @@ open class DataIndexerService(
 ) {
 
     protected val log by logger()
+
+
+    fun search(query: IndexQuery): List<FileInfo> =
+        fullTextSearch.search(query)
 
 
     fun indexFiles(index: FileDataIndex, workerCount: Int = Runtime.getRuntime().availableProcessors() * 4,

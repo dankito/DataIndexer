@@ -8,4 +8,6 @@ interface FullTextSearchService {
 
     fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult)
 
+    fun search(query: IndexQuery): List<FileInfo>
+
 }

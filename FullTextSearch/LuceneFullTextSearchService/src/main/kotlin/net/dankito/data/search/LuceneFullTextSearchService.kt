@@ -5,7 +5,16 @@ import net.dankito.data.filesystem.FileInfo
 import net.dankito.data.index.DataIndex
 import net.dankito.utils.lucene.index.DocumentsWriter
 import net.dankito.utils.lucene.index.FieldBuilder
+import net.dankito.utils.lucene.search.FieldMapper
+import net.dankito.utils.lucene.search.QueryBuilder
+import net.dankito.utils.lucene.search.SearchConfig
+import net.dankito.utils.lucene.search.SearchResults
+import net.dankito.utils.lucene.search.Searcher
+import org.apache.lucene.search.BooleanClause
+import org.apache.lucene.search.BooleanQuery
+import org.apache.lucene.search.Query
 import java.nio.file.Path
+import java.time.Instant
 import kotlin.io.path.createDirectories
 
 open class LuceneFullTextSearchService(
@@ -15,6 +24,12 @@ open class LuceneFullTextSearchService(
     private val writer = DocumentsWriter(indexFolder.also { it.createDirectories() })
 
     private val fieldBuilder = FieldBuilder()
+
+    private val queryBuilder = QueryBuilder()
+
+    private val searcher = Searcher(writer)
+
+    private val fieldMapper = FieldMapper()
 
 
     override fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult) {
@@ -35,6 +50,28 @@ open class LuceneFullTextSearchService(
         }
 
         writer.saveDocument(document)
+    }
+
+
+    override fun search(query: IndexQuery): List<FileInfo> {
+        val luceneQuery = createLuceneQuery(query)
+
+        val searchResults = searcher.search(SearchConfig(luceneQuery, Int.MAX_VALUE))
+
+        return mapSearchResults(searchResults)
+    }
+
+    protected fun createLuceneQuery(query: IndexQuery): Query = BooleanQuery.Builder().apply {
+        add(queryBuilder.startsWith(Fields.Filename, query.searchTerm), BooleanClause.Occur.SHOULD)
+
+        add(queryBuilder.fulltextQuery(Fields.Content, query.searchTerm), BooleanClause.Occur.SHOULD)
+    }.build()
+
+    private fun mapSearchResults(results: SearchResults): List<FileInfo> = results.hits.map { hit ->
+        FileInfo(fieldMapper.string(hit, Fields.Path), fieldMapper.string(hit, Fields.Path),
+            fieldMapper.string(hit, Fields.Filename), fieldMapper.string(hit, Fields.FileExtension),
+            fieldMapper.long(hit, Fields.FileSize),
+            Instant.now(), Instant.now()) // TODO
     }
 
 }
