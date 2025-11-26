@@ -43,6 +43,7 @@ dependencies {
 
     implementation(project(":data-indexer-api"))
     implementation(project(":data-indexer-lib"))
+    implementation(project(":LuceneFullTextSearchService"))
     implementation(project(":tika-file-content-extractor"))
     // required for native image to get Tika working
     implementation("io.quarkus:quarkus-awt")

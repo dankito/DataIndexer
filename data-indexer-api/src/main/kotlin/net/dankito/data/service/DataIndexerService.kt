@@ -9,10 +9,12 @@ import net.dankito.data.contenttextractor.file.FileContentExtractor
 import net.dankito.data.filesystem.FileInfo
 import net.dankito.data.filesystem.FilesystemWalker
 import net.dankito.data.index.FileDataIndex
+import net.dankito.data.search.FullTextSearchService
 
 open class DataIndexerService(
     protected val filesystem: FilesystemWalker,
     protected val fileContentExtractor: FileContentExtractor,
+    protected val fullTextSearch: FullTextSearchService,
 ) {
 
     protected val log by logger()
@@ -42,21 +44,25 @@ open class DataIndexerService(
         repeat(workerCount) {
             scope.launch(Dispatchers.IO) {
                 for (file in channel) {
-                    fileFound(file)
+                    fileFound(index, file)
                 }
             }
         }
 
         scope.launch(Dispatchers.IO) {
             for (file in largeFilesChannel) {
-                fileFound(file)
+                fileFound(index, file)
             }
         }
     }
 
 
-    private suspend fun fileFound(file: FileInfo) {
+    private suspend fun fileFound(index: FileDataIndex, file: FileInfo) {
         val fileContent = fileContentExtractor.extractFileContent(file)
+
+        if (fileContent != null) {
+            fullTextSearch.index(index, file, fileContent)
+        }
     }
 
 }
