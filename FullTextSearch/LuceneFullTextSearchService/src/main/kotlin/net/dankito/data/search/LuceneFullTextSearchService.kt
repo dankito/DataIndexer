@@ -74,4 +74,13 @@ open class LuceneFullTextSearchService(
             Instant.now(), Instant.now()) // TODO
     }
 
+
+    override fun commitChanges() {
+        log.info { "Optimizing Lucene index ..." }
+
+        // optimizing index is costly and may an overperformance, but in each case call writer.flushChangesToDisk(),
+        // so that segment files get written to disk (instead of being kept non-persisted in memory), which .optimizeIndex() also does
+        writer.optimizeIndex()
+    }
+
 }

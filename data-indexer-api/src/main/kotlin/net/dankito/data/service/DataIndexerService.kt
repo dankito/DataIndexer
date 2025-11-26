@@ -63,6 +63,8 @@ open class DataIndexerService(
                 fileFound(index, file)
             }
         }.await()
+
+        indexingFinished()
     }
 
 
@@ -72,6 +74,10 @@ open class DataIndexerService(
         if (fileContent != null) {
             fullTextSearch.index(index, file, fileContent)
         }
+    }
+
+    private fun indexingFinished() {
+        fullTextSearch.commitChanges()
     }
 
 }
