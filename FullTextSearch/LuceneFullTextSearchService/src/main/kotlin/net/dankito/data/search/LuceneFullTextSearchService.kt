@@ -49,7 +49,7 @@ open class LuceneFullTextSearchService(
             document.add(fieldBuilder.fullTextSearchField(Fields.Content, fileContent, true))
         }
 
-        writer.saveDocument(document)
+        writer.saveDocuments(listOf(document)) // fixes bug in LuceneUtils, that writer.saveDocument() doesn't notify indexChangedListeners
     }
 
 
