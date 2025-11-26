@@ -12,7 +12,7 @@ import net.dankito.data.search.IndexQuery
 import net.dankito.data.ui.api.dto.FileDataIndexDto
 import net.dankito.data.ui.service.DataIndexerApiService
 
-@Path("/data-indexer/api/v1")
+@Path("/api/v1")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 class DataIndexerResource(
