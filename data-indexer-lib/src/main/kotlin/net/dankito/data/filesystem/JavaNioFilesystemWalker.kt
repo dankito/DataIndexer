@@ -17,13 +17,12 @@ open class JavaNioFilesystemWalker : FilesystemWalker {
         val excludeDirectoriesLc = excludeDirectories.map { it.lowercase() }.toHashSet()
 
         Files.walkFileTree(startFolder, object : SimpleFileVisitor<Path>() {
-            override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
+            override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult =
                 if (excludeDirectoriesLc.contains(dir.name.lowercase())) {
-                    return FileVisitResult.SKIP_SUBTREE
+                    FileVisitResult.SKIP_SUBTREE
                 } else {
-                    return FileVisitResult.CONTINUE
+                    FileVisitResult.CONTINUE
                 }
-            }
 
             override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
                 fileFound(toFileInfo(file, attrs, startFolder))
