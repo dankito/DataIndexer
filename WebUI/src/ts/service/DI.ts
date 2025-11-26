@@ -16,11 +16,13 @@ export class DI {
 
 
   private static getBaseUrl(): string {
-    let baseUrl = DI.determineBackendHost()
+    let { baseUrl, applicationPort } = DI.determineBackendHost()
     const port = import.meta.env.VITE_BACKEND_PORT
 
     if (port) {
       baseUrl += ":" + port
+    } else if (applicationPort != "80" && applicationPort != "443") {
+      baseUrl += ":" + applicationPort
     }
 
     baseUrl += "/data-indexer/api/v1"
@@ -28,15 +30,16 @@ export class DI {
     return baseUrl
   }
 
-  private static determineBackendHost(): string {
+  private static determineBackendHost(): { baseUrl: string, applicationPort: string } {
+    const fileUrl = new URL(import.meta.url)
+    const applicationPort = fileUrl.port
+
     const configuredHost = import.meta.env.VITE_BACKEND_HOST
     if (configuredHost) {
-      return configuredHost
+      return { baseUrl: configuredHost, applicationPort: applicationPort }
     }
 
-    const fileUrl = new URL(import.meta.url)
-
-    return `${fileUrl.protocol}//${fileUrl.hostname}`
+    return { baseUrl: `${fileUrl.protocol}//${fileUrl.hostname}`, applicationPort: applicationPort }
   }
 
 }
