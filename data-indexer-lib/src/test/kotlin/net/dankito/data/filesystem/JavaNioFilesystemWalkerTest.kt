@@ -3,6 +3,7 @@ package net.dankito.data.filesystem
 import assertk.assertThat
 import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.hasSize
+import assertk.assertions.isNotEmpty
 import net.codinux.log.logger
 import net.dankito.data.test.TestConstants
 import org.junit.AfterClass
@@ -70,6 +71,13 @@ class JavaNioFilesystemWalkerTest {
 
         val relativePaths = retrievedFiles.map { it.pathRelativeToBaseFolder }
         assertThat(relativePaths).containsExactlyInAnyOrder("settings.gradle.kts", "build.gradle.kts", "src/main/kotlin/Main.kt")
+    }
+
+    @Test
+    fun getSubDirectories() {
+        val subDirectories = underTest.getSubDirectories(TestConstants.IndexBasePath)
+
+        assertThat(subDirectories).isNotEmpty()
     }
 
 }

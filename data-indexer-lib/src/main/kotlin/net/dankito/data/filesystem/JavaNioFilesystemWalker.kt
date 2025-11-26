@@ -44,4 +44,18 @@ open class JavaNioFilesystemWalker : FilesystemWalker {
         lastAccessedAt = attributes.lastAccessTime()?.toInstant()?.takeUnless { Instant.EPOCH.equals(it) },
     )
 
+
+    override fun getSubDirectories(folder: Path): List<Path> {
+        val folders = mutableListOf<Path>()
+
+        Files.walkFileTree(folder, object : SimpleFileVisitor<Path>() {
+            override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
+                folders.add(dir)
+                return FileVisitResult.CONTINUE
+            }
+        })
+
+        return folders
+    }
+
 }
