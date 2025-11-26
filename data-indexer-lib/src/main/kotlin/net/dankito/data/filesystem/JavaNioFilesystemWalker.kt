@@ -36,7 +36,7 @@ open class JavaNioFilesystemWalker : FilesystemWalker {
         pathRelativeToBaseFolder = startFolder.relativize(path).pathString,
 
         filename = path.name,
-        fileExtension = path.extension,
+        fileExtension = path.extension.lowercase(),
         fileSize = attributes.size(),
         createdAt = attributes.creationTime().toInstant(),
         lastModifiedAt = attributes.lastModifiedTime().toInstant(),
