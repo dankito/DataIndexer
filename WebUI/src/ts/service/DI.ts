@@ -2,6 +2,7 @@ import type {WebClient} from "../clients/web/WebClient"
 import {FetchWebClient} from "../clients/web/FetchWebClient"
 import {LogService} from "./LogService"
 import {DataIndexerClient} from "../clients/dataIndexer/DataIndexerClient"
+import {DataIndexerService} from "./DataIndexerService"
 
 export class DI {
 
@@ -9,7 +10,9 @@ export class DI {
 
   static readonly webClient: WebClient = new FetchWebClient(DI.getBaseUrl(), DI.log)
 
-  static readonly dataIndexerClient: DataIndexerClient = new DataIndexerClient(this.webClient)
+  private static readonly dataIndexerClient: DataIndexerClient = new DataIndexerClient(this.webClient)
+
+  static readonly dataIndexerService: DataIndexerService = new DataIndexerService(DI.dataIndexerClient)
 
 
   private static getBaseUrl(): string {
