@@ -4,6 +4,7 @@ import net.codinux.log.logger
 import net.dankito.data.filesystem.FileInfo
 import org.apache.tika.detect.DefaultDetector
 import org.apache.tika.detect.Detector
+import org.apache.tika.exception.EncryptedDocumentException
 import org.apache.tika.io.TikaInputStream
 import org.apache.tika.metadata.HttpHeaders
 import org.apache.tika.metadata.Metadata
@@ -48,9 +49,14 @@ open class TikaFileContentExtractor(
         val parseContext: ParseContext = createParseContext()
         var mimeType: String? = null
         var charset: String? = null
+        var isEncrypted = false
 
         TikaInputStream.get(Path(file.absolutePath)).use { inputStream ->
-            parser.parse(inputStream, contentHandler, metadata, parseContext)
+            try {
+                parser.parse(inputStream, contentHandler, metadata, parseContext)
+            } catch (e: EncryptedDocumentException) {
+                isEncrypted = true
+            }
 
             val contentType = metadata.get(HttpHeaders.CONTENT_TYPE)
             mimeType = contentType?.substringBefore(';')?.lowercase()
@@ -62,7 +68,7 @@ open class TikaFileContentExtractor(
                 ?: contentType?.split(';')?.firstOrNull { it.lowercase().startsWith("charset=") }?.substringAfter("charset=")
         }
 
-        FileContentExtractionResult(contentHandler.toString(), mimeType, charset)
+        FileContentExtractionResult(contentHandler.toString(), mimeType, charset, isEncrypted)
     } catch (e: Throwable) {
         log.error(e) { "Could not extract content of file $file" }
         null

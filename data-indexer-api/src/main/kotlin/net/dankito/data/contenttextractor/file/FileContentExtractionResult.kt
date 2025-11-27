@@ -4,6 +4,7 @@ data class FileContentExtractionResult(
     val content: String?,
     val mimeType: String? = null,
     val charset: String? = null,
+    val isEncrypted: Boolean = false,
 ) {
     override fun toString() = content ?: "<No content found>"
 }
