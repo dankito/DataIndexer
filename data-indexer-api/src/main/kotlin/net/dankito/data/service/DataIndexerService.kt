@@ -69,6 +69,14 @@ open class DataIndexerService(
 
 
     private suspend fun fileFound(index: FileDataIndex, file: FileInfo) {
+        if (index.filter.includeExtensions.isNotEmpty() && index.filter.includeExtensions.contains(file.fileExtension) == false) {
+            return
+        } else if (index.filter.excludeExtensions.contains(file.fileExtension)) {
+            return
+        }
+
+
+    private suspend fun fileFound(index: FileDataIndex, file: FileInfo) {
         val fileContent = fileContentExtractor.extractFileContent(file)
 
         if (fileContent != null) {
