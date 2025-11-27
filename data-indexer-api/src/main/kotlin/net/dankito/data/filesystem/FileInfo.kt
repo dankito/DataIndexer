@@ -7,9 +7,10 @@ data class FileInfo(
     val pathRelativeToBaseFolder: String,
 
     val filename: String,
-    val fileExtension: String,
-    val fileSize: Long,
+    val extension: String,
+    val size: Long,
     val createdAt: Instant,
+
     val lastModifiedAt: Instant,
     val lastAccessedAt: Instant? = null,
 ) {

@@ -35,7 +35,7 @@ open class DataIndexerService(
 
         scope.launch(Dispatchers.IO) {
             filesystem.walk(index.baseFolder, index.filter.excludeDirectories) { file ->
-                val result = if (file.fileSize > 100_000) {
+                val result = if (file.size > 100_000) {
                     largeFilesChannel.trySend(file)
                 } else {
                     channel.trySend(file)
@@ -69,9 +69,9 @@ open class DataIndexerService(
 
 
     private suspend fun fileFound(index: FileDataIndex, file: FileInfo) {
-        if (index.filter.includeExtensions.isNotEmpty() && index.filter.includeExtensions.contains(file.fileExtension) == false) {
+        if (index.filter.includeExtensions.isNotEmpty() && index.filter.includeExtensions.contains(file.extension) == false) {
             return
-        } else if (index.filter.excludeExtensions.contains(file.fileExtension)) {
+        } else if (index.filter.excludeExtensions.contains(file.extension)) {
             return
         }
 

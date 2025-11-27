@@ -41,8 +41,8 @@ open class LuceneFullTextSearchService(
 
             listOf(fieldBuilder.keywordField(Fields.Path, file.absolutePath, true)),
             listOf(fieldBuilder.textField(Fields.Filename, file.filename, true)),
-            listOf(fieldBuilder.keywordField(Fields.FileExtension, file.fileExtension, true)),
-            fieldBuilder.longField(Fields.FileSize, file.fileSize, true),
+            listOf(fieldBuilder.keywordField(Fields.FileExtension, file.extension, true)),
+            fieldBuilder.longField(Fields.FileSize, file.size, true),
 
             fieldBuilder.instantField(Fields.CreatedAt, file.createdAt, true),
             fieldBuilder.instantField(Fields.LastModifiedAt, file.lastModifiedAt, true),
