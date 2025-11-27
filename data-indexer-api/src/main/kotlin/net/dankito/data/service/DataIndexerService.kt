@@ -50,7 +50,7 @@ open class DataIndexerService(
             largeFilesChannel.close()
         }
 
-        IntRange(0, workerCount).map {
+        val fastProcessingFilesJobs = IntRange(0, workerCount).map {
             scope.async(Dispatchers.IO) {
                 for (file in channel) {
                     fileFound(index, file)
@@ -63,6 +63,8 @@ open class DataIndexerService(
                 fileFound(index, file)
             }
         }.await()
+
+        fastProcessingFilesJobs.awaitAll()
 
         indexingFinished()
     }
