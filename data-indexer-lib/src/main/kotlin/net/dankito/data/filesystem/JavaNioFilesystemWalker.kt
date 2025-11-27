@@ -1,5 +1,7 @@
 package net.dankito.data.filesystem
 
+import net.codinux.log.logger
+import java.io.IOException
 import java.nio.file.FileVisitResult
 import java.nio.file.Files
 import java.nio.file.Path
@@ -12,6 +14,8 @@ import kotlin.io.path.name
 import kotlin.io.path.pathString
 
 open class JavaNioFilesystemWalker : FilesystemWalker {
+
+    private val log by logger()
 
     override fun walk(startFolder: Path, excludeDirectories: Set<String>, fileFound: (FileInfo) -> Unit) {
         val excludeDirectoriesLc = excludeDirectories.map { it.lowercase() }.toHashSet()
@@ -26,6 +30,11 @@ open class JavaNioFilesystemWalker : FilesystemWalker {
 
             override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
                 fileFound(toFileInfo(file, attrs, startFolder))
+                return FileVisitResult.CONTINUE
+            }
+
+            override fun visitFileFailed(file: Path, exc: IOException): FileVisitResult {
+                log.warn(exc) { "Visiting file failed: $file" }
                 return FileVisitResult.CONTINUE
             }
         })
