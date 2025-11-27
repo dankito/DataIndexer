@@ -2,6 +2,7 @@ package net.dankito.data.contenttextractor.file
 
 import net.codinux.log.logger
 import net.dankito.data.filesystem.FileInfo
+import org.apache.tika.io.TikaInputStream
 import org.apache.tika.metadata.Metadata
 import org.apache.tika.metadata.TikaCoreProperties
 import org.apache.tika.parser.AutoDetectParser
@@ -43,7 +44,7 @@ open class TikaFileContentExtractor(
         }
         val parseContext: ParseContext = createParseContext()
 
-        Path(file.absolutePath).inputStream().use { inputStream ->
+        TikaInputStream.get(Path(file.absolutePath)).use { inputStream ->
             parser.parse(inputStream, contentHandler, metadata, parseContext)
         }
 
