@@ -2,7 +2,10 @@ package net.dankito.data.contenttextractor.file
 
 import net.codinux.log.logger
 import net.dankito.data.filesystem.FileInfo
+import org.apache.tika.detect.DefaultDetector
+import org.apache.tika.detect.Detector
 import org.apache.tika.io.TikaInputStream
+import org.apache.tika.metadata.HttpHeaders
 import org.apache.tika.metadata.Metadata
 import org.apache.tika.metadata.TikaCoreProperties
 import org.apache.tika.parser.AutoDetectParser
@@ -13,10 +16,10 @@ import org.apache.tika.parser.pdf.PDFParserConfig
 import org.apache.tika.sax.BodyContentHandler
 import org.xml.sax.ContentHandler
 import kotlin.io.path.Path
-import kotlin.io.path.inputStream
 
 open class TikaFileContentExtractor(
     protected val parser: Parser = AutoDetectParser(),
+    protected val detector: Detector = DefaultDetector(),
 ) : FileContentExtractor {
 
     companion object {
@@ -37,18 +40,29 @@ open class TikaFileContentExtractor(
     protected val log by logger()
 
 
-    override fun extractFileContent(file: FileInfo): FileContent? = try {
+    override fun extractFileContent(file: FileInfo): FileContentExtractionResult? = try {
         val contentHandler: ContentHandler = BodyContentHandler(-1) // -1 = no limit on text length
         val metadata = Metadata().apply {
             this.set(TikaCoreProperties.RESOURCE_NAME_KEY, file.absolutePath)
         }
         val parseContext: ParseContext = createParseContext()
+        var mimeType: String? = null
+        var charset: String? = null
 
         TikaInputStream.get(Path(file.absolutePath)).use { inputStream ->
             parser.parse(inputStream, contentHandler, metadata, parseContext)
+
+            val contentType = metadata.get(HttpHeaders.CONTENT_TYPE)
+            mimeType = contentType?.substringBefore(';')?.lowercase()
+            if (mimeType == null || mimeType == "text/plain" || mimeType == "application/octet-stream") {
+                mimeType = detector.detect(inputStream, metadata)?.toString()?.lowercase()?.substringBefore(';')
+            }
+
+            charset = metadata.get(Metadata.CONTENT_ENCODING)
+                ?: contentType?.split(';')?.firstOrNull { it.lowercase().startsWith("charset=") }?.substringAfter("charset=")
         }
 
-        FileContent(contentHandler.toString())
+        FileContentExtractionResult(contentHandler.toString(), mimeType, charset)
     } catch (e: Throwable) {
         log.error(e) { "Could not extract content of file $file" }
         null
