@@ -58,11 +58,12 @@ open class IndexFilesProcessor(
         slowProcessingFilesChannel.close()
     }
 
-    open suspend fun processFiles(fileProcessed: (FileInfo) -> Unit) {
+    open suspend fun processFiles(fileProcessed: ((FileInfo) -> Unit)? = null) {
         val fastProcessingFilesJobs = IntRange(0, config.countFastProcessingFilesThreads).map {
             config.scope.async(Dispatchers.IO) {
                 for (file in fastProcessingFilesChannel) {
                     processFile(file)
+                    fileProcessed?.invoke(file)
                 }
             }
         }
@@ -71,6 +72,7 @@ open class IndexFilesProcessor(
             config.scope.async(Dispatchers.Default) {
                 for (file in slowProcessingFilesChannel) {
                     processFile(file)
+                    fileProcessed?.invoke(file)
                 }
             }
         }.awaitAll()
