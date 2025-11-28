@@ -47,6 +47,11 @@ open class DataIndexerService(
         config.scope.launch(Dispatchers.IO) {
             filesystem.walk(index.baseFolder, index.filter.excludeDirectories) { file ->
                 progression.addDiscoveredFile(file)
+                if (index.filter.isFileExcluded(file)) {
+                    progression.addIgnoredFile(file) // TODO: also add ignored folders to IndexFilesProgression
+                    return@walk // then stop file processing here, don't even add it to one of the channels
+                }
+
                 val category = fileTypeCategorizer.categorize(file.extension)
 
                 val result = if (category in SlowProcessingFileTypes) {
@@ -88,12 +93,6 @@ open class DataIndexerService(
 
 
     protected open fun fileFound(index: FileDataIndex, file: FileInfo, progression: IndexFilesProgression) {
-        // TODO: move filtering to FilesystemWalker?
-        if (index.filter.isFileExcluded(file)) {
-            progression.addIgnoredFile(file) // TODO: also add ignored folders to IndexFilesProgression
-            return
-        }
-
         val fileContent = fileContentExtractor.extractFileContent(file)
         if (fileContent != null) {
             fullTextSearch.index(index, file, fileContent)
