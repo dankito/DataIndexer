@@ -1,6 +1,5 @@
 package net.dankito.data.service
 
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -40,13 +39,12 @@ open class DataIndexerService(
         fullTextSearch.search(query)
 
 
-    open fun indexFiles(index: FileDataIndex, workerCount: Int = Runtime.getRuntime().availableProcessors(),
-                   scope: CoroutineScope = CoroutineScope(Dispatchers.IO)) = Stopwatch.logDuration("Indexing files in ${index.name}") { runBlocking {
+    open fun indexFiles(index: FileDataIndex, config: IndexFilesConfig = IndexFilesConfig.Default) = Stopwatch.logDuration("Indexing files in ${index.name}") { runBlocking {
         val progression = IndexFilesProgression()
         val channel = Channel<FileInfo>(Int.MAX_VALUE)
         val slowProcessingFilesChannel = Channel<FileInfo>(Int.MAX_VALUE)
 
-        scope.launch(Dispatchers.IO) {
+        config.scope.launch(Dispatchers.IO) {
             filesystem.walk(index.baseFolder, index.filter.excludeDirectories) { file ->
                 progression.addDiscoveredFile(file)
                 val category = fileTypeCategorizer.categorize(file.extension)
@@ -67,19 +65,21 @@ open class DataIndexerService(
             slowProcessingFilesChannel.close()
         }
 
-        val fastProcessingFilesJobs = IntRange(0, workerCount).map {
-            scope.async(Dispatchers.IO) {
+        val fastProcessingFilesJobs = IntRange(0, config.countFastProcessingFilesThreads).map {
+            config.scope.async(Dispatchers.IO) {
                 for (file in channel) {
                     fileFound(index, file, progression)
                 }
             }
         }
 
-        scope.async(Dispatchers.IO) {
-            for (file in slowProcessingFilesChannel) {
-                fileFound(index, file, progression)
+        IntRange(0, config.countSlowProcessingFilesThreads).map {
+            config.scope.async(Dispatchers.IO) {
+                for (file in slowProcessingFilesChannel) {
+                    fileFound(index, file, progression)
+                }
             }
-        }.await()
+        }.awaitAll()
 
         fastProcessingFilesJobs.awaitAll()
 
