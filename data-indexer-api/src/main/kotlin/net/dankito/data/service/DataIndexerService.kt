@@ -53,8 +53,6 @@ open class DataIndexerService(
 
     protected open fun indexingFinished(progression: IndexFilesProgression) {
         progression.setAllFilesIndexed()
-
-        fullTextSearch.commitChanges()
     }
 
 }
