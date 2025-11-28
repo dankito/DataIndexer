@@ -59,7 +59,7 @@ open class IndexFilesProcessor(
     }
 
     open suspend fun processFiles(fileProcessed: ((FileInfo) -> Unit)? = null) {
-        val fastProcessingFilesJobs = IntRange(0, config.countFastProcessingFilesThreads).map {
+        val fastProcessingFilesJobs = IntRange(0, config.fastProcessingFilesThreadCount).map {
             config.scope.async(Dispatchers.IO) {
                 for (file in fastProcessingFilesChannel) {
                     processFile(file)
@@ -68,7 +68,7 @@ open class IndexFilesProcessor(
             }
         }
 
-        IntRange(0, config.countSlowProcessingFilesThreads).map {
+        IntRange(0, config.slowProcessingFilesThreadCount).map {
             config.scope.async(Dispatchers.Default) {
                 for (file in slowProcessingFilesChannel) {
                     processFile(file)
