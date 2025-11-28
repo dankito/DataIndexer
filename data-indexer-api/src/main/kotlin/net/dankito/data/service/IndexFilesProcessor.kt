@@ -5,6 +5,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
 import net.codinux.log.logger
+import net.codinux.util.stopwatch.Stopwatch
 import net.dankito.data.contenttextractor.file.FileContentExtractionResult
 import net.dankito.data.contenttextractor.file.FileContentExtractor
 import net.dankito.data.file.FileTypeCategorizer
@@ -70,16 +71,17 @@ open class IndexFilesProcessor(
             }
         }
 
-        IntRange(0, config.slowProcessingFilesThreadCount).map {
+        val slowProcessingFilesJobs = IntRange(0, config.slowProcessingFilesThreadCount).map {
             config.scope.async(Dispatchers.Default) {
                 for (file in slowProcessingFilesChannel) {
                     processFile(file)
                     fileProcessed?.invoke(file)
                 }
             }
-        }.awaitAll()
+        }
 
-        fastProcessingFilesJobs.awaitAll()
+        Stopwatch.logDuration("Processing fast files") { fastProcessingFilesJobs.awaitAll() }
+        slowProcessingFilesJobs.awaitAll()
 
         indexingFinished()
     }
