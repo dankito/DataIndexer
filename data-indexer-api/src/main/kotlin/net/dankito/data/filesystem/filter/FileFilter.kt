@@ -6,6 +6,7 @@ data class FileFilter(
     val includeExtensions: Set<String> = emptySet(),
     val excludeExtensions: Set<String> = emptySet(),
     val excludeDirectories: Set<String> = emptySet(),
+    val skipContentExtractionForExtensions: Set<String> = emptySet(),
 ) {
     companion object {
         val Empty = FileFilter()
@@ -20,5 +21,10 @@ data class FileFilter(
         } else {
             extension in excludeExtensions
         }
+
+
+    fun isContentExtractionSkipped(file: FileInfo): Boolean = isContentExtractionSkipped(file.extension)
+
+    fun isContentExtractionSkipped(extension: String): Boolean = extension in skipContentExtractionForExtensions
 
 }

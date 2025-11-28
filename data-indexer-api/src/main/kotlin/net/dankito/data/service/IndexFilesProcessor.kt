@@ -36,7 +36,9 @@ open class IndexFilesProcessor(
 
 
     open fun addFileToProcess(file: FileInfo) {
-        if (file.size <= 0) {
+        if (file.size <= 0) { // there's no content to extract -> index file directly
+            indexFile(file, null)
+        } else if (index.filter.isContentExtractionSkipped(file)) {
             indexFile(file, null)
         } else {
             val category = fileTypeCategorizer.categorize(file.extension)
