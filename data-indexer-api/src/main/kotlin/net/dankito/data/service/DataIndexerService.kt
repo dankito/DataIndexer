@@ -8,6 +8,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.codinux.log.logger
+import net.codinux.util.stopwatch.Stopwatch
 import net.dankito.data.contenttextractor.file.FileContentExtractor
 import net.dankito.data.filesystem.FileInfo
 import net.dankito.data.filesystem.FilesystemWalker
@@ -29,8 +30,8 @@ open class DataIndexerService(
         fullTextSearch.search(query)
 
 
-    fun indexFiles(index: FileDataIndex, workerCount: Int = Runtime.getRuntime().availableProcessors() * 4,
-                   scope: CoroutineScope = CoroutineScope(Dispatchers.IO)) = runBlocking {
+    fun indexFiles(index: FileDataIndex, workerCount: Int = Runtime.getRuntime().availableProcessors(),
+                   scope: CoroutineScope = CoroutineScope(Dispatchers.IO)) = Stopwatch.logDuration("Indexing files in ${index.name}") { runBlocking {
         val progression = IndexFilesProgression()
         val channel = Channel<FileInfo>(Int.MAX_VALUE)
         val largeFilesChannel = Channel<FileInfo>(Int.MAX_VALUE)
@@ -72,7 +73,7 @@ open class DataIndexerService(
         fastProcessingFilesJobs.awaitAll()
 
         indexingFinished(progression)
-    }
+    } }
 
 
     private suspend fun fileFound(index: FileDataIndex, file: FileInfo, progression: IndexFilesProgression) {
