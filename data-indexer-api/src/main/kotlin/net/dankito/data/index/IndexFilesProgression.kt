@@ -1,6 +1,7 @@
 package net.dankito.data.index
 
 import net.dankito.data.filesystem.FileInfo
+import java.nio.file.Path
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -22,6 +23,16 @@ open class IndexFilesProgression {
         haveAllFilesBeenTraversed.set(true)
     }
 
+
+    protected val ignoredDirectories = CopyOnWriteArrayList<Path>()
+
+    open fun getCountIgnoredDirectories(): Int = ignoredDirectories.size
+
+    open fun getIgnoredDirectories(): List<Path> = ignoredDirectories.toList()
+
+    open fun addIgnoredDirectory(directory: Path) {
+        ignoredDirectories.add(directory)
+    }
 
     protected val ignoredFiles = CopyOnWriteArrayList<FileInfo>()
 
