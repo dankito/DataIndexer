@@ -54,8 +54,10 @@ open class TikaFileContentExtractor(
         TikaInputStream.get(Path(file.absolutePath)).use { inputStream ->
             try {
                 parser.parse(inputStream, contentHandler, metadata, parseContext)
-            } catch (e: EncryptedDocumentException) {
+            } catch (_: EncryptedDocumentException) {
                 isEncrypted = true
+            } catch (e: Throwable) {
+                log.error(e) { "Could not extract content of file ${file.absolutePath}" }
             }
 
             val contentType = metadata.get(HttpHeaders.CONTENT_TYPE)
