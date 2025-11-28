@@ -1,5 +1,7 @@
 package net.dankito.data.filesystem.filter
 
+import net.dankito.data.filesystem.FileInfo
+
 data class FileFilter(
     val includeExtensions: Set<String> = emptySet(),
     val excludeExtensions: Set<String> = emptySet(),
@@ -8,4 +10,15 @@ data class FileFilter(
     companion object {
         val Empty = FileFilter()
     }
+
+
+    fun isFileExcluded(file: FileInfo): Boolean = isFileExtensionExcluded(file.extension)
+
+    fun isFileExtensionExcluded(extension: String): Boolean =
+        if (includeExtensions.isNotEmpty()) {
+            extension !in includeExtensions // if includeExtensions is set, then only extensions in includeExtensions will be processed
+        } else {
+            extension in excludeExtensions
+        }
+
 }

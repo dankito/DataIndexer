@@ -89,14 +89,10 @@ open class DataIndexerService(
 
     protected open fun fileFound(index: FileDataIndex, file: FileInfo, progression: IndexFilesProgression) {
         // TODO: move filtering to FilesystemWalker?
-        if (index.filter.includeExtensions.isNotEmpty() && index.filter.includeExtensions.contains(file.extension) == false) {
+        if (index.filter.isFileExcluded(file)) {
             progression.addIgnoredFile(file) // TODO: also add ignored folders to IndexFilesProgression
             return
-        } else if (index.filter.excludeExtensions.contains(file.extension)) {
-            progression.addIgnoredFile(file)
-            return
         }
-
 
         val fileContent = fileContentExtractor.extractFileContent(file)
         if (fileContent != null) {
