@@ -35,7 +35,7 @@ open class LuceneFullTextSearchService(
     private val log by logger()
 
 
-    override fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult) {
+    override fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?) {
         val document = writer.createDocument(
             listOf(fieldBuilder.keywordField(Fields.Index, index.id, true)),
 
@@ -48,7 +48,7 @@ open class LuceneFullTextSearchService(
             fieldBuilder.instantField(Fields.LastModifiedAt, file.lastModifiedAt, true),
         )
 
-        content.content?.let { fileContent ->
+        content?.content?.let { fileContent ->
             document.add(fieldBuilder.fullTextSearchField(Fields.Content, fileContent, true))
         }
 

@@ -77,10 +77,8 @@ open class IndexFilesProcessor(
 
 
     protected open fun processFile(file: FileInfo) {
-        val fileContent = fileContentExtractor.extractFileContent(file)
-        if (fileContent != null) {
-            fullTextSearch.index(index, file, fileContent)
-        }
+        val content = fileContentExtractor.extractFileContent(file)
+        fullTextSearch.index(index, file, content)
     }
 
     protected open fun indexingFinished() {

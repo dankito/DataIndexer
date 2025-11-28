@@ -7,7 +7,7 @@ import java.io.Closeable
 
 interface FullTextSearchService : Closeable {
 
-    fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult)
+    fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?)
 
     fun search(query: IndexQuery): List<FileInfo>
 
