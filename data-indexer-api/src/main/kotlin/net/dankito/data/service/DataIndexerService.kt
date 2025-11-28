@@ -24,8 +24,8 @@ open class DataIndexerService(
         fullTextSearch.search(query)
 
 
-    open fun indexFiles(index: FileDataIndex, config: IndexFilesConfig = IndexFilesConfig.Default) = Stopwatch.logDuration("Indexing files in ${index.name}") { runBlocking {
-        val progression = IndexFilesProgression()
+    open fun indexFiles(index: FileDataIndex, config: IndexFilesConfig = IndexFilesConfig.Default, onProgress: ((IndexFilesProgression) -> Unit)? = null) = Stopwatch.logDuration("Indexing files in ${index.name}") { runBlocking {
+        val progression = IndexFilesProgression(onProgress)
         val processor = IndexFilesProcessor(index, config, fileContentExtractor, fullTextSearch, fileTypeCategorizer)
 
         config.scope.launch(Dispatchers.IO) {
