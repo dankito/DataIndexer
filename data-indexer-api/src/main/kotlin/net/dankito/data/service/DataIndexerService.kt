@@ -74,7 +74,7 @@ open class DataIndexerService(
         }
 
         IntRange(0, config.countSlowProcessingFilesThreads).map {
-            config.scope.async(Dispatchers.IO) {
+            config.scope.async(Dispatchers.Default) {
                 for (file in slowProcessingFilesChannel) {
                     fileFound(index, file, progression)
                 }
