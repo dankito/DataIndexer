@@ -69,7 +69,11 @@ open class TikaFileContentExtractor(
             val contentType = metadata.get(HttpHeaders.CONTENT_TYPE)
             mimeType = contentType?.substringBefore(';')?.lowercase()
             if (mimeType == null || mimeType == "text/plain" || mimeType == "application/octet-stream") {
-                mimeType = detector.detect(inputStream, metadata)?.toString()?.lowercase()?.substringBefore(';')
+                try {
+                    mimeType = detector.detect(inputStream, metadata)?.toString()?.lowercase()?.substringBefore(';')
+                } catch (e: Throwable) {
+                    log.error(e) { "Detecting MimeType of file failed: ${file.absolutePath}" }
+                }
             }
 
             charset = metadata.get(TikaCoreProperties.DETECTED_ENCODING) ?: metadata.get(Metadata.CONTENT_ENCODING)
