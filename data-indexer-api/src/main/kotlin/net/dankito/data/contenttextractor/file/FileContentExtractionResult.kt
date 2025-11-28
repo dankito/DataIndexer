@@ -5,6 +5,7 @@ data class FileContentExtractionResult(
     val mimeType: String? = null,
     val charset: String? = null,
     val isEncrypted: Boolean = false,
+    val extractionError: Throwable? = null,
 ) {
     companion object {
         val NoContent = FileContentExtractionResult(null)

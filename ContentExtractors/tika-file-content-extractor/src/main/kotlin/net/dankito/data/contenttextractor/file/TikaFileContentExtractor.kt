@@ -5,6 +5,7 @@ import net.dankito.data.filesystem.FileInfo
 import org.apache.tika.detect.DefaultDetector
 import org.apache.tika.detect.Detector
 import org.apache.tika.exception.EncryptedDocumentException
+import org.apache.tika.exception.WriteLimitReachedException
 import org.apache.tika.io.TikaInputStream
 import org.apache.tika.metadata.HttpHeaders
 import org.apache.tika.metadata.Metadata
@@ -51,6 +52,7 @@ open class TikaFileContentExtractor(
         var mimeType: String? = null
         var charset: String? = null
         var isEncrypted = false
+        var extractionError: Throwable? = null
 
         TikaInputStream.get(Path(file.absolutePath)).use { inputStream ->
             try {
@@ -60,6 +62,7 @@ open class TikaFileContentExtractor(
             } catch (_: WriteLimitReachedException) {
                 // no-op, this is what we expect to happen when we set a write limit (WriteLimitReachedException = Tika's way to tell write limit reached)
             } catch (e: Throwable) {
+                extractionError = e
                 log.error(e) { "Could not extract content of file ${file.absolutePath}" }
             }
 
@@ -73,7 +76,7 @@ open class TikaFileContentExtractor(
                 ?: contentType?.split(';')?.firstOrNull { it.lowercase().startsWith("charset=") }?.substringAfter("charset=")
         }
 
-        FileContentExtractionResult(contentHandler.toString(), mimeType, charset, isEncrypted)
+        FileContentExtractionResult(contentHandler.toString(), mimeType, charset, isEncrypted, extractionError)
     } catch (e: Throwable) {
         log.error(e) { "Could not extract content of file $file" }
         null
