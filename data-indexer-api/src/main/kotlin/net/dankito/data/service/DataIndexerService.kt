@@ -12,6 +12,7 @@ import net.dankito.data.contenttextractor.file.FileContentExtractor
 import net.dankito.data.filesystem.FileInfo
 import net.dankito.data.filesystem.FilesystemWalker
 import net.dankito.data.index.FileDataIndex
+import net.dankito.data.index.IndexFilesProgression
 import net.dankito.data.search.FullTextSearchService
 import net.dankito.data.search.IndexQuery
 
@@ -30,11 +31,14 @@ open class DataIndexerService(
 
     fun indexFiles(index: FileDataIndex, workerCount: Int = Runtime.getRuntime().availableProcessors() * 4,
                    scope: CoroutineScope = CoroutineScope(Dispatchers.IO)) = runBlocking {
+        val progression = IndexFilesProgression()
         val channel = Channel<FileInfo>(Int.MAX_VALUE)
         val largeFilesChannel = Channel<FileInfo>(Int.MAX_VALUE)
 
         scope.launch(Dispatchers.IO) {
             filesystem.walk(index.baseFolder, index.filter.excludeDirectories) { file ->
+                progression.addDiscoveredFile(file)
+
                 val result = if (file.size > 100_000) {
                     largeFilesChannel.trySend(file)
                 } else {
@@ -46,6 +50,7 @@ open class DataIndexerService(
                 }
             }
 
+            progression.setAllFilesHaveBeenTraversedNow()
             channel.close()
             largeFilesChannel.close()
         }
@@ -53,40 +58,45 @@ open class DataIndexerService(
         val fastProcessingFilesJobs = IntRange(0, workerCount).map {
             scope.async(Dispatchers.IO) {
                 for (file in channel) {
-                    fileFound(index, file)
+                    fileFound(index, file, progression)
                 }
             }
-        }.awaitAll()
+        }
 
         scope.async(Dispatchers.IO) {
             for (file in largeFilesChannel) {
-                fileFound(index, file)
+                fileFound(index, file, progression)
             }
         }.await()
 
         fastProcessingFilesJobs.awaitAll()
 
-        indexingFinished()
+        indexingFinished(progression)
     }
 
 
-    private suspend fun fileFound(index: FileDataIndex, file: FileInfo) {
+    private suspend fun fileFound(index: FileDataIndex, file: FileInfo, progression: IndexFilesProgression) {
+        // TODO: move filtering to FilesystemWalker?
         if (index.filter.includeExtensions.isNotEmpty() && index.filter.includeExtensions.contains(file.extension) == false) {
+            progression.addIgnoredFile(file) // TODO: also add ignored folders to IndexFilesProgression
             return
         } else if (index.filter.excludeExtensions.contains(file.extension)) {
+            progression.addIgnoredFile(file)
             return
         }
 
 
-    private suspend fun fileFound(index: FileDataIndex, file: FileInfo) {
         val fileContent = fileContentExtractor.extractFileContent(file)
-
         if (fileContent != null) {
             fullTextSearch.index(index, file, fileContent)
         }
+
+        progression.addIndexedFile(file)
     }
 
-    private fun indexingFinished() {
+    private fun indexingFinished(progression: IndexFilesProgression) {
+        progression.setAllFilesIndexed()
+
         fullTextSearch.commitChanges()
     }
 
