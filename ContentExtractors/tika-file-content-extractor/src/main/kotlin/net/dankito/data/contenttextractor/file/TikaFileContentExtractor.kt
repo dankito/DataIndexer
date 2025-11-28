@@ -64,7 +64,7 @@ open class TikaFileContentExtractor(
                 mimeType = detector.detect(inputStream, metadata)?.toString()?.lowercase()?.substringBefore(';')
             }
 
-            charset = metadata.get(Metadata.CONTENT_ENCODING)
+            charset = metadata.get(TikaCoreProperties.DETECTED_ENCODING) ?: metadata.get(Metadata.CONTENT_ENCODING)
                 ?: contentType?.split(';')?.firstOrNull { it.lowercase().startsWith("charset=") }?.substringAfter("charset=")
         }
 
