@@ -5,6 +5,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
 import net.codinux.log.logger
+import net.dankito.data.contenttextractor.file.FileContentExtractionResult
 import net.dankito.data.contenttextractor.file.FileContentExtractor
 import net.dankito.data.file.FileTypeCategorizer
 import net.dankito.data.file.FileTypeCategory
@@ -35,16 +36,20 @@ open class IndexFilesProcessor(
 
 
     open fun addFileToProcess(file: FileInfo) {
-        val category = fileTypeCategorizer.categorize(file.extension)
-
-        val result = if (category in SlowProcessingFileTypes) {
-            slowProcessingFilesChannel.trySend(file)
+        if (file.size <= 0) {
+            indexFile(file, null)
         } else {
-            fastProcessingFilesChannel.trySend(file)
-        }
+            val category = fileTypeCategorizer.categorize(file.extension)
 
-        if (result.isFailure) {
-            log.error(result.exceptionOrNull()) { "Could not add file to Channel: ${file.absolutePath}" }
+            val result = if (category in SlowProcessingFileTypes) {
+                slowProcessingFilesChannel.trySend(file)
+            } else {
+                fastProcessingFilesChannel.trySend(file)
+            }
+
+            if (result.isFailure) {
+                log.error(result.exceptionOrNull()) { "Could not add file to Channel: ${file.absolutePath}" }
+            }
         }
     }
 
@@ -78,6 +83,10 @@ open class IndexFilesProcessor(
 
     protected open fun processFile(file: FileInfo) {
         val content = fileContentExtractor.extractFileContent(file)
+        indexFile(file, content)
+    }
+
+    protected open fun indexFile(file: FileInfo, content: FileContentExtractionResult?) {
         fullTextSearch.index(index, file, content)
     }
 
