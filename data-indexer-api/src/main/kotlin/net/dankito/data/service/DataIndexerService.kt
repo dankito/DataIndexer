@@ -26,11 +26,11 @@ open class DataIndexerService(
     protected val log by logger()
 
 
-    fun search(query: IndexQuery): List<FileInfo> =
+    open fun search(query: IndexQuery): List<FileInfo> =
         fullTextSearch.search(query)
 
 
-    fun indexFiles(index: FileDataIndex, workerCount: Int = Runtime.getRuntime().availableProcessors(),
+    open fun indexFiles(index: FileDataIndex, workerCount: Int = Runtime.getRuntime().availableProcessors(),
                    scope: CoroutineScope = CoroutineScope(Dispatchers.IO)) = Stopwatch.logDuration("Indexing files in ${index.name}") { runBlocking {
         val progression = IndexFilesProgression()
         val channel = Channel<FileInfo>(Int.MAX_VALUE)
@@ -76,7 +76,7 @@ open class DataIndexerService(
     } }
 
 
-    private suspend fun fileFound(index: FileDataIndex, file: FileInfo, progression: IndexFilesProgression) {
+    protected open fun fileFound(index: FileDataIndex, file: FileInfo, progression: IndexFilesProgression) {
         // TODO: move filtering to FilesystemWalker?
         if (index.filter.includeExtensions.isNotEmpty() && index.filter.includeExtensions.contains(file.extension) == false) {
             progression.addIgnoredFile(file) // TODO: also add ignored folders to IndexFilesProgression
@@ -95,7 +95,7 @@ open class DataIndexerService(
         progression.addIndexedFile(file)
     }
 
-    private fun indexingFinished(progression: IndexFilesProgression) {
+    protected open fun indexingFinished(progression: IndexFilesProgression) {
         progression.setAllFilesIndexed()
 
         fullTextSearch.commitChanges()
