@@ -22,7 +22,7 @@ open class DataIndexerService(
     protected val filesystem: FilesystemWalker,
     protected val fileContentExtractor: FileContentExtractor,
     protected val fullTextSearch: FullTextSearchService,
-    protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default
+    protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default,
 ) {
 
     companion object {
@@ -41,7 +41,7 @@ open class DataIndexerService(
 
     open fun indexFiles(index: FileDataIndex, config: IndexFilesConfig = IndexFilesConfig.Default) = Stopwatch.logDuration("Indexing files in ${index.name}") { runBlocking {
         val progression = IndexFilesProgression()
-        val channel = Channel<FileInfo>(Int.MAX_VALUE)
+        val fastProcessingFilesChannel = Channel<FileInfo>(Int.MAX_VALUE)
         val slowProcessingFilesChannel = Channel<FileInfo>(Int.MAX_VALUE)
 
         config.scope.launch(Dispatchers.IO) {
@@ -57,7 +57,7 @@ open class DataIndexerService(
                 val result = if (category in SlowProcessingFileTypes) {
                     slowProcessingFilesChannel.trySend(file)
                 } else {
-                    channel.trySend(file)
+                    fastProcessingFilesChannel.trySend(file)
                 }
 
                 if (result.isFailure) {
@@ -66,13 +66,13 @@ open class DataIndexerService(
             }
 
             progression.setAllFilesHaveBeenTraversedNow()
-            channel.close()
+            fastProcessingFilesChannel.close()
             slowProcessingFilesChannel.close()
         }
 
         val fastProcessingFilesJobs = IntRange(0, config.countFastProcessingFilesThreads).map {
             config.scope.async(Dispatchers.IO) {
-                for (file in channel) {
+                for (file in fastProcessingFilesChannel) {
                     fileFound(index, file, progression)
                 }
             }
