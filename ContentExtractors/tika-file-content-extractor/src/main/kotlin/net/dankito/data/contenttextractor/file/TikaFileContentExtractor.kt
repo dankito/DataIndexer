@@ -41,12 +41,13 @@ open class TikaFileContentExtractor(
     protected val log by logger()
 
 
-    override fun extractFileContent(file: FileInfo): FileContentExtractionResult? = try {
-        val contentHandler: ContentHandler = BodyContentHandler(-1) // -1 = no limit on text length
+    override fun extractFileContent(file: FileInfo, extractOnlyMetadata: Boolean): FileContentExtractionResult? = { try {
+        val contentHandler: ContentHandler = BodyContentHandler(if (extractOnlyMetadata) 0 else -1) // -1 = no limit on text length
         val metadata = Metadata().apply {
             this.set(TikaCoreProperties.RESOURCE_NAME_KEY, file.absolutePath)
         }
         val parseContext: ParseContext = createParseContext()
+
         var mimeType: String? = null
         var charset: String? = null
         var isEncrypted = false
@@ -56,6 +57,8 @@ open class TikaFileContentExtractor(
                 parser.parse(inputStream, contentHandler, metadata, parseContext)
             } catch (_: EncryptedDocumentException) {
                 isEncrypted = true
+            } catch (_: WriteLimitReachedException) {
+                // no-op, this is what we expect to happen when we set a write limit (WriteLimitReachedException = Tika's way to tell write limit reached)
             } catch (e: Throwable) {
                 log.error(e) { "Could not extract content of file ${file.absolutePath}" }
             }

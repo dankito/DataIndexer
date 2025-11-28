@@ -6,6 +6,7 @@ import jakarta.inject.Singleton
 import net.dankito.data.filesystem.FileInfo
 import net.dankito.data.filesystem.filter.FileFilter
 import net.dankito.data.index.FileDataIndex
+import net.dankito.data.index.IndexFilesProgression
 import net.dankito.data.search.FullTextSearchService
 import net.dankito.data.search.IndexQuery
 import net.dankito.data.service.DataIndexerService

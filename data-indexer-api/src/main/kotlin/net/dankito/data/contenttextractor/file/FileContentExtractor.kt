@@ -4,6 +4,6 @@ import net.dankito.data.filesystem.FileInfo
 
 interface FileContentExtractor {
 
-    fun extractFileContent(file: FileInfo): FileContentExtractionResult?
+    fun extractFileContent(file: FileInfo, extractOnlyMetadata: Boolean = false): FileContentExtractionResult?
 
 }
