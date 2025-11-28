@@ -1,16 +1,11 @@
 package net.dankito.data.service
 
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import net.codinux.log.logger
 import net.codinux.util.stopwatch.Stopwatch
 import net.dankito.data.contenttextractor.file.FileContentExtractor
 import net.dankito.data.file.FileTypeCategorizer
-import net.dankito.data.file.FileTypeCategory
 import net.dankito.data.filesystem.FileInfo
 import net.dankito.data.filesystem.FilesystemWalker
 import net.dankito.data.index.FileDataIndex
@@ -25,24 +20,13 @@ open class DataIndexerService(
     protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default,
 ) {
 
-    companion object {
-        // TODO: test processing time of audio and video files and may add here
-        val SlowProcessingFileTypes = setOf(FileTypeCategory.Image, FileTypeCategory.Document, FileTypeCategory.Office,
-            FileTypeCategory.Ebook, FileTypeCategory.Archive, FileTypeCategory.Email) // processing time of emails actually depends on the attachments
-    }
-
-
-    protected val log by logger()
-
-
     open fun search(query: IndexQuery): List<FileInfo> =
         fullTextSearch.search(query)
 
 
     open fun indexFiles(index: FileDataIndex, config: IndexFilesConfig = IndexFilesConfig.Default) = Stopwatch.logDuration("Indexing files in ${index.name}") { runBlocking {
         val progression = IndexFilesProgression()
-        val fastProcessingFilesChannel = Channel<FileInfo>(Int.MAX_VALUE)
-        val slowProcessingFilesChannel = Channel<FileInfo>(Int.MAX_VALUE)
+        val processor = IndexFilesProcessor(index, config, fileContentExtractor, fullTextSearch, fileTypeCategorizer)
 
         config.scope.launch(Dispatchers.IO) {
             filesystem.walk(index.baseFolder, index.filter.excludeDirectories) { file ->
@@ -52,54 +36,20 @@ open class DataIndexerService(
                     return@walk // then stop file processing here, don't even add it to one of the channels
                 }
 
-                val category = fileTypeCategorizer.categorize(file.extension)
-
-                val result = if (category in SlowProcessingFileTypes) {
-                    slowProcessingFilesChannel.trySend(file)
-                } else {
-                    fastProcessingFilesChannel.trySend(file)
-                }
-
-                if (result.isFailure) {
-                    log.error(result.exceptionOrNull()) { "Could not add file to Channel: ${file.absolutePath}" }
-                }
+                processor.addFileToProcess(file)
             }
 
             progression.setAllFilesHaveBeenTraversedNow()
-            fastProcessingFilesChannel.close()
-            slowProcessingFilesChannel.close()
+            processor.lastFileToProcessAdded()
         }
 
-        val fastProcessingFilesJobs = IntRange(0, config.countFastProcessingFilesThreads).map {
-            config.scope.async(Dispatchers.IO) {
-                for (file in fastProcessingFilesChannel) {
-                    fileFound(index, file, progression)
-                }
-            }
+        processor.processFiles { processedFile ->
+            progression.addIndexedFile(processedFile)
         }
-
-        IntRange(0, config.countSlowProcessingFilesThreads).map {
-            config.scope.async(Dispatchers.Default) {
-                for (file in slowProcessingFilesChannel) {
-                    fileFound(index, file, progression)
-                }
-            }
-        }.awaitAll()
-
-        fastProcessingFilesJobs.awaitAll()
 
         indexingFinished(progression)
     } }
 
-
-    protected open fun fileFound(index: FileDataIndex, file: FileInfo, progression: IndexFilesProgression) {
-        val fileContent = fileContentExtractor.extractFileContent(file)
-        if (fileContent != null) {
-            fullTextSearch.index(index, file, fileContent)
-        }
-
-        progression.addIndexedFile(file)
-    }
 
     protected open fun indexingFinished(progression: IndexFilesProgression) {
         progression.setAllFilesIndexed()

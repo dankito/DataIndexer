@@ -1,0 +1,90 @@
+package net.dankito.data.service
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
+import net.codinux.log.logger
+import net.dankito.data.contenttextractor.file.FileContentExtractor
+import net.dankito.data.file.FileTypeCategorizer
+import net.dankito.data.file.FileTypeCategory
+import net.dankito.data.filesystem.FileInfo
+import net.dankito.data.index.FileDataIndex
+import net.dankito.data.search.FullTextSearchService
+
+open class IndexFilesProcessor(
+    protected val index: FileDataIndex,
+    protected val config: IndexFilesConfig = IndexFilesConfig.Default,
+    protected val fileContentExtractor: FileContentExtractor,
+    protected val fullTextSearch: FullTextSearchService,
+    protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default,
+) {
+
+    companion object {
+        // TODO: test processing time of audio and video files and may add here
+        val SlowProcessingFileTypes = setOf(FileTypeCategory.Image, FileTypeCategory.Document, FileTypeCategory.Office,
+            FileTypeCategory.Ebook, FileTypeCategory.Archive, FileTypeCategory.Email) // processing time of emails actually depends on the attachments
+    }
+
+
+    protected val fastProcessingFilesChannel = Channel<FileInfo>(Int.MAX_VALUE)
+
+    protected val slowProcessingFilesChannel = Channel<FileInfo>(Int.MAX_VALUE)
+
+    protected val log by logger()
+
+
+    open fun addFileToProcess(file: FileInfo) {
+        val category = fileTypeCategorizer.categorize(file.extension)
+
+        val result = if (category in SlowProcessingFileTypes) {
+            slowProcessingFilesChannel.trySend(file)
+        } else {
+            fastProcessingFilesChannel.trySend(file)
+        }
+
+        if (result.isFailure) {
+            log.error(result.exceptionOrNull()) { "Could not add file to Channel: ${file.absolutePath}" }
+        }
+    }
+
+    open fun lastFileToProcessAdded() {
+        fastProcessingFilesChannel.close()
+        slowProcessingFilesChannel.close()
+    }
+
+    open suspend fun processFiles(fileProcessed: (FileInfo) -> Unit) {
+        val fastProcessingFilesJobs = IntRange(0, config.countFastProcessingFilesThreads).map {
+            config.scope.async(Dispatchers.IO) {
+                for (file in fastProcessingFilesChannel) {
+                    processFile(file)
+                }
+            }
+        }
+
+        IntRange(0, config.countSlowProcessingFilesThreads).map {
+            config.scope.async(Dispatchers.Default) {
+                for (file in slowProcessingFilesChannel) {
+                    processFile(file)
+                }
+            }
+        }.awaitAll()
+
+        fastProcessingFilesJobs.awaitAll()
+
+        indexingFinished()
+    }
+
+
+    protected open fun processFile(file: FileInfo) {
+        val fileContent = fileContentExtractor.extractFileContent(file)
+        if (fileContent != null) {
+            fullTextSearch.index(index, file, fileContent)
+        }
+    }
+
+    protected open fun indexingFinished() {
+        fullTextSearch.commitChanges()
+    }
+
+}
