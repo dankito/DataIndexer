@@ -41,7 +41,7 @@ open class IndexFilesProcessor(
         } else {
             val category = fileTypeCategorizer.categorize(file.extension)
 
-            val result = if (category in SlowProcessingFileTypes || file.size > config.addFilesWithSizeLargerThanToSlowProcessingFilesQueue) {
+            val result = if (category in SlowProcessingFileTypes || file.size > config.maxFastProcessingFileSizeBytes) {
                 slowProcessingFilesChannel.trySend(file)
             } else {
                 fastProcessingFilesChannel.trySend(file)
