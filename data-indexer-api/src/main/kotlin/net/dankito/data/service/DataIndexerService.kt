@@ -10,6 +10,8 @@ import kotlinx.coroutines.runBlocking
 import net.codinux.log.logger
 import net.codinux.util.stopwatch.Stopwatch
 import net.dankito.data.contenttextractor.file.FileContentExtractor
+import net.dankito.data.file.FileTypeCategorizer
+import net.dankito.data.file.FileTypeCategory
 import net.dankito.data.filesystem.FileInfo
 import net.dankito.data.filesystem.FilesystemWalker
 import net.dankito.data.index.FileDataIndex
@@ -21,7 +23,15 @@ open class DataIndexerService(
     protected val filesystem: FilesystemWalker,
     protected val fileContentExtractor: FileContentExtractor,
     protected val fullTextSearch: FullTextSearchService,
+    protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default
 ) {
+
+    companion object {
+        // TODO: test processing time of audio and video files and may add here
+        val SlowProcessingFileTypes = setOf(FileTypeCategory.Image, FileTypeCategory.Document, FileTypeCategory.Office,
+            FileTypeCategory.Ebook, FileTypeCategory.Archive, FileTypeCategory.Email) // processing time of emails actually depends on the attachments
+    }
+
 
     protected val log by logger()
 
@@ -34,14 +44,15 @@ open class DataIndexerService(
                    scope: CoroutineScope = CoroutineScope(Dispatchers.IO)) = Stopwatch.logDuration("Indexing files in ${index.name}") { runBlocking {
         val progression = IndexFilesProgression()
         val channel = Channel<FileInfo>(Int.MAX_VALUE)
-        val largeFilesChannel = Channel<FileInfo>(Int.MAX_VALUE)
+        val slowProcessingFilesChannel = Channel<FileInfo>(Int.MAX_VALUE)
 
         scope.launch(Dispatchers.IO) {
             filesystem.walk(index.baseFolder, index.filter.excludeDirectories) { file ->
                 progression.addDiscoveredFile(file)
+                val category = fileTypeCategorizer.categorize(file.extension)
 
-                val result = if (file.size > 100_000) {
-                    largeFilesChannel.trySend(file)
+                val result = if (category in SlowProcessingFileTypes) {
+                    slowProcessingFilesChannel.trySend(file)
                 } else {
                     channel.trySend(file)
                 }
@@ -53,7 +64,7 @@ open class DataIndexerService(
 
             progression.setAllFilesHaveBeenTraversedNow()
             channel.close()
-            largeFilesChannel.close()
+            slowProcessingFilesChannel.close()
         }
 
         val fastProcessingFilesJobs = IntRange(0, workerCount).map {
@@ -65,7 +76,7 @@ open class DataIndexerService(
         }
 
         scope.async(Dispatchers.IO) {
-            for (file in largeFilesChannel) {
+            for (file in slowProcessingFilesChannel) {
                 fileFound(index, file, progression)
             }
         }.await()

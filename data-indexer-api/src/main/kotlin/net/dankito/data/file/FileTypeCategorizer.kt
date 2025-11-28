@@ -1,0 +1,56 @@
+package net.dankito.data.file
+
+open class FileTypeCategorizer {
+
+    companion object {
+        val imageExtensions = setOf("png", "jpg", "jpeg", "jpe", "gif", "tif", "tiff", "webp", "heic", "bmp", "ico", "svg")
+        val audioExtensions = setOf("mp3", "ogg", "wav", "flac", "aac", "wma")
+        val videoExtensions = setOf("mp4", "avi", "mkv", "mov", "flv", "wmv")
+        val documentExtensions = setOf("pdf", "xps")
+        val uncompressedOfficeExtensions = setOf("doc", "xls", "ppt", "dot")
+        val compressedOfficeExtensions = setOf("docx", "xlsx", "pptx", "potx", "odt", "ods", "odp", "ott", "pages", "rtf")
+        val officeExtensions = uncompressedOfficeExtensions + compressedOfficeExtensions
+        val ebookExtensions = setOf("epub", "mobi", "azw", "fb2")
+        val emailExtensions = setOf("msg", "eml")
+        val compressedFilesExtensions = setOf("zip", "7z", "rar", "tar", "gz", "jar", "war", "deb")
+
+
+        val Default = FileTypeCategorizer()
+    }
+
+
+    open fun categorize(fileExtension: String, mimeType: String? = null): FileTypeCategory =
+        categorizeByMimeType(mimeType) ?: when (fileExtension) {
+            in imageExtensions -> FileTypeCategory.Image
+            in audioExtensions -> FileTypeCategory.Audio
+            in videoExtensions -> FileTypeCategory.Video
+            in documentExtensions -> FileTypeCategory.Document
+            in officeExtensions -> FileTypeCategory.Office
+            in ebookExtensions -> FileTypeCategory.Ebook
+            in emailExtensions -> FileTypeCategory.Email
+            in compressedFilesExtensions -> FileTypeCategory.Archive
+            "txt" -> FileTypeCategory.Textfile
+            "log", "journal" -> FileTypeCategory.Logfile
+            else -> FileTypeCategory.Unknown
+        }
+
+    protected open fun categorizeByMimeType(mimeType: String?): FileTypeCategory? = when {
+        mimeType == null -> null
+        mimeType.startsWith("image/") -> FileTypeCategory.Image
+        mimeType.startsWith("audio/") -> FileTypeCategory.Audio
+        mimeType.startsWith("video/") -> FileTypeCategory.Video
+        mimeType == "application/pdf" -> FileTypeCategory.Document
+        mimeType.startsWith("application/vnd.openxmlformats-officedocument.") ||
+             mimeType.startsWith("application/vnd.oasis.opendocument.") -> FileTypeCategory.Office
+        mimeType in setOf(
+            // application/vnd.apple.pages.13, ...
+            "application/msword",
+            "application/vnd.ms-excel",
+        ) -> FileTypeCategory.Office
+        // TODO: differentiate between structured text files like yaml, xml, ... and source code files (.java, .rs, .py, ...)
+        // TODO: summarize structured text files and source code files?
+        mimeType.startsWith("text/") -> FileTypeCategory.Textfile
+        else -> null
+    }
+
+}
