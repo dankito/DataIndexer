@@ -86,7 +86,7 @@ open class IndexFilesProcessor(
 
 
     protected open fun processFile(file: FileInfo) {
-        val content = fileContentExtractor.extractFileContent(file, index.filter.isContentExtractionSkipped(file))
+        val content = fileContentExtractor.extractFileContent(file, index.filter.isContentExtractionSkipped(file), config.maxExtractedCharacters)
         indexFile(file, content)
     }
 
