@@ -17,8 +17,6 @@ val imageioJpeg2000Version: String by project
 
 val coroutinesVersion: String by project
 
-val klfVersion: String by project
-
 val assertKVersion: String by project
 
 dependencies {
@@ -30,7 +28,7 @@ dependencies {
     implementation("org.apache.tika:tika-parsers-standard-package:$tikaVersion")
     implementation("com.github.jai-imageio:jai-imageio-jpeg2000:$imageioJpeg2000Version")
 
-    implementation("net.codinux.log:klf:$klfVersion")
+    implementation(libs.klf)
 
 
     testImplementation(kotlin("test"))

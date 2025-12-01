@@ -17,8 +17,6 @@ val luceneVersion: String by project
 
 val coroutinesVersion: String by project
 
-val klfVersion: String by project
-
 val assertKVersion: String by project
 
 dependencies {
@@ -32,7 +30,7 @@ dependencies {
     // required for org.apache.lucene.codecs.idversion.IDVersionPostingsFormat
     implementation("org.apache.lucene:lucene-sandbox:$luceneVersion")
 
-    implementation("net.codinux.log:klf:$klfVersion")
+    implementation(libs.klf)
 
 
     testImplementation(kotlin("test"))
