@@ -14,6 +14,7 @@ import kotlin.io.path.extension
 import kotlin.io.path.name
 import kotlin.io.path.pathString
 
+@Suppress("NewApi") // TODO: fix for Android: Call requires API level 26 (current min is 24)
 open class JavaNioFilesystemWalker : FilesystemWalker {
 
     private val log by logger()

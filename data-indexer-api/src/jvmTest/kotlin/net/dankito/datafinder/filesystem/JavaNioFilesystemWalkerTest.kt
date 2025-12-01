@@ -10,6 +10,7 @@ import org.junit.AfterClass
 import org.junit.BeforeClass
 import java.nio.file.Files
 import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.absolutePathString
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createFile
 import kotlin.io.path.deleteRecursively
@@ -54,7 +55,7 @@ class JavaNioFilesystemWalkerTest {
 
     @Test
     fun walk() {
-        underTest.walk(TestConstants.IndexBasePath) { file ->
+        underTest.walk(TestConstants.IndexBasePath.absolutePathString()) { file ->
             log.info(file.toString())
         }
     }
@@ -63,7 +64,7 @@ class JavaNioFilesystemWalkerTest {
     fun excludeDirectories() {
         val retrievedFiles = mutableListOf<FileInfo>()
 
-        underTest.walk(ExcludeDirectoriesTestFolder, setOf(".git", "node_modules")) { file ->
+        underTest.walk(ExcludeDirectoriesTestFolder.absolutePathString(), setOf(".git", "node_modules")) { file ->
             retrievedFiles.add(file)
         }
 
@@ -75,7 +76,7 @@ class JavaNioFilesystemWalkerTest {
 
     @Test
     fun getSubDirectories() {
-        val subDirectories = underTest.getSubDirectories(TestConstants.IndexBasePath)
+        val subDirectories = underTest.getSubDirectories(TestConstants.IndexBasePath.absolutePathString())
 
         assertThat(subDirectories).isNotEmpty()
     }
