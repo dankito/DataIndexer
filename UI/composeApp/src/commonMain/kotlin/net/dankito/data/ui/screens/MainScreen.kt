@@ -2,19 +2,14 @@ package net.dankito.data.ui.screens
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import net.dankito.data.composeapp.generated.resources.Res
-import net.dankito.data.composeapp.generated.resources.search
+import androidx.compose.ui.unit.dp
 import net.dankito.data.ui.config.Colors
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun MainScreen() {
@@ -25,10 +20,8 @@ fun MainScreen() {
         containerColor = Colors.MainBackgroundColor
     ) { scaffoldPadding ->
 
-        Column(Modifier.fillMaxSize().paddingForKeyboardState(isKeyboardVisible, scaffoldPadding)) {
-            Row(Modifier.fillMaxWidth()) {
-                Text(stringResource(Res.string.search))
-            }
+        Column(Modifier.fillMaxSize().paddingForKeyboardState(isKeyboardVisible, scaffoldPadding).padding(10.dp)) {
+            SearchPanel()
         }
     }
 }

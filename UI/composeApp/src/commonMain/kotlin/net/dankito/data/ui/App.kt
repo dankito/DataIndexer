@@ -23,7 +23,7 @@ fun App() {
     LoggerFactory.debugConfig.useCallerMethodIfLoggerNameNotSet = true
 
     val colors = MaterialTheme.colorScheme.copy(primary = Colors.Primary, primaryContainer = Colors.PrimaryDark, onPrimary = Color.White,
-        secondary = Colors.Accent, secondaryContainer = Colors.Accent, onSecondary = Color.White)
+        secondary = Colors.Accent, secondaryContainer = Colors.Accent, onSecondary = Color.White, surface = Color.White)
 
     MaterialTheme(colors, typography = typography) {
         MainScreen()
