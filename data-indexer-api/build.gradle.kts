@@ -13,7 +13,7 @@ kotlin {
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
-    jvmToolchain(21)
+    jvmToolchain(11) // for composeApp Android
 
     jvm()
 
@@ -42,6 +42,9 @@ kotlin {
             isStatic = true
         }
     }
+
+    applyDefaultHierarchyTemplate()
+
 
     sourceSets {
         val coroutinesVersion: String by project

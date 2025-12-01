@@ -1,4 +1,5 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -23,6 +24,13 @@ repositories {
 
 
 kotlin {
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    compilerOptions {
+        // suppresses compiler warning: [EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING] 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
+
     androidTarget {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_11)
@@ -51,9 +59,14 @@ kotlin {
         browser()
         binaries.executable()
     }
+
+    applyDefaultHierarchyTemplate()
+
     
     sourceSets {
         commonMain.dependencies {
+            implementation(project(":data-indexer-api"))
+
             implementation(libs.klf)
 
             implementation(compose.runtime)
@@ -69,15 +82,41 @@ kotlin {
             implementation(libs.kotlin.test)
         }
 
-        androidMain.dependencies {
-            implementation(compose.preview)
-            implementation(libs.androidx.activity.compose)
-        }
-        jvmMain.dependencies {
-            implementation(libs.logback)
 
-            implementation(compose.desktop.currentOs)
-            implementation(libs.kotlinx.coroutinesSwing)
+        val javaCommonMain by creating {
+            dependsOn(commonMain.get())
+
+            dependencies {
+                implementation(project(":tika-file-content-extractor"))
+                implementation(project(":LuceneFullTextSearchService"))
+            }
+        }
+        val javaCommonTest by creating {
+            dependsOn(commonTest.get())
+        }
+        androidMain {
+            dependsOn(javaCommonMain)
+
+            dependencies {
+                implementation(compose.preview)
+                implementation(libs.androidx.activity.compose)
+            }
+        }
+        androidUnitTest {
+            dependsOn(javaCommonTest)
+        }
+        jvmMain {
+            dependsOn(javaCommonMain)
+
+            dependencies {
+                implementation(libs.logback)
+
+                implementation(compose.desktop.currentOs)
+                implementation(libs.kotlinx.coroutinesSwing)
+            }
+        }
+        jvmTest {
+            dependsOn(javaCommonTest)
         }
     }
 }

@@ -1,0 +1,20 @@
+package net.dankito.datafinder.search
+
+import net.dankito.datafinder.contenttextractor.file.FileContentExtractionResult
+import net.dankito.datafinder.filesystem.FileInfo
+import net.dankito.datafinder.index.DataIndex
+
+class NoOpFullTextSearchService : FullTextSearchService {
+
+    override fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?) {
+    }
+
+    override fun search(query: IndexQuery): List<FileInfo> = emptyList()
+
+    override fun commitChanges() {
+    }
+
+    override fun close() {
+    }
+
+}
