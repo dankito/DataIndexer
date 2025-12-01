@@ -1,4 +1,4 @@
-package net.dankito.data.ui.screens
+package net.dankito.datafinder.ui.screens
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,11 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import net.dankito.data.composeapp.generated.resources.Res
-import net.dankito.data.composeapp.generated.resources.search
-import net.dankito.data.ui.composables.ComposableOfMaxWidth
-import net.dankito.data.ui.composables.forms.Card
-import net.dankito.data.ui.composables.forms.OutlinedTextField
+import net.dankito.datafinder.composeapp.generated.resources.Res
+import net.dankito.datafinder.composeapp.generated.resources.search
+import net.dankito.datafinder.ui.composables.ComposableOfMaxWidth
+import net.dankito.datafinder.ui.composables.forms.Card
+import net.dankito.datafinder.ui.composables.forms.OutlinedTextField
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 

@@ -1,4 +1,4 @@
-package net.dankito.data.ui.composables.forms
+package net.dankito.datafinder.ui.composables.forms
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card

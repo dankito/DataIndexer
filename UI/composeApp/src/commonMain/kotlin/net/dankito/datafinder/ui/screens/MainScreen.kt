@@ -1,4 +1,4 @@
-package net.dankito.data.ui.screens
+package net.dankito.datafinder.ui.screens
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,7 +9,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import net.dankito.data.ui.config.Colors
+import net.dankito.datafinder.ui.config.Colors
 
 @Composable
 fun MainScreen() {

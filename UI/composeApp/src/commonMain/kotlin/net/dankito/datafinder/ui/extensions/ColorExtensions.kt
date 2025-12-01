@@ -1,4 +1,4 @@
-package net.dankito.data.ui.extensions
+package net.dankito.datafinder.ui.extensions
 
 import androidx.compose.ui.graphics.Color
 

@@ -1,4 +1,4 @@
-package net.dankito.data.ui.composables
+package net.dankito.datafinder.ui.composables
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text

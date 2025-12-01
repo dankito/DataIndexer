@@ -1,9 +1,9 @@
-package net.dankito.data.ui
+package net.dankito.datafinder.ui
 
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
-import net.dankito.data.composeapp.generated.resources.Res
-import net.dankito.data.composeapp.generated.resources.app_name
+import net.dankito.datafinder.composeapp.generated.resources.Res
+import net.dankito.datafinder.composeapp.generated.resources.app_name
 import org.jetbrains.compose.resources.stringResource
 
 fun main() = application {

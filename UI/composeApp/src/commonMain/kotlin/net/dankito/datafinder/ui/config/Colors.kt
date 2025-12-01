@@ -1,7 +1,7 @@
-package net.dankito.data.ui.config
+package net.dankito.datafinder.ui.config
 
 import androidx.compose.ui.graphics.Color
-import net.dankito.data.ui.extensions.Color
+import net.dankito.datafinder.ui.extensions.Color
 
 object Colors {
 

@@ -1,4 +1,4 @@
-package net.dankito.data.ui
+package net.dankito.datafinder.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -7,8 +7,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import net.codinux.log.LoggerFactory
-import net.dankito.data.ui.config.Colors
-import net.dankito.data.ui.screens.MainScreen
+import net.dankito.datafinder.ui.config.Colors
+import net.dankito.datafinder.ui.screens.MainScreen
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 

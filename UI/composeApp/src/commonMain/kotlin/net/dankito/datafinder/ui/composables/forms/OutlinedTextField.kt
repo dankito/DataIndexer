@@ -1,4 +1,4 @@
-package net.dankito.data.ui.composables.forms
+package net.dankito.datafinder.ui.composables.forms
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.text.KeyboardActions
@@ -13,7 +13,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
-import net.dankito.data.ui.config.Colors
+import net.dankito.datafinder.ui.config.Colors
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -65,7 +65,7 @@ fun OutlinedTextField(
     }
 
 
-    androidx.compose.material3.OutlinedTextField(
+    OutlinedTextField(
         value = value,
         onValueChange = {
             if (required && wasFocusedBefore && it.isBlank()) {

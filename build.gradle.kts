@@ -10,7 +10,7 @@ plugins {
 }
 
 allprojects {
-    group = "net.dankito.data"
+    group = "net.dankito.datafinder"
     version = "1.0.0-SNAPSHOT"
 
     repositories {

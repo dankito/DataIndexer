@@ -1,4 +1,4 @@
-package net.dankito.data.ui
+package net.dankito.datafinder.ui
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport

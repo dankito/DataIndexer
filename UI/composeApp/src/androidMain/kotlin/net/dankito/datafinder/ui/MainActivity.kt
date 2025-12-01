@@ -1,4 +1,4 @@
-package net.dankito.data.ui
+package net.dankito.datafinder.ui
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
