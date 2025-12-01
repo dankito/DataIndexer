@@ -82,7 +82,7 @@ val buildWebAppTask = tasks.register<NpxTask>("buildWebApp") {
     group = "frontend"
     description = "Transpiles Svelte components to standard JavaScript and CSS files and copies them to src/resources/META-INF/resources"
 
-    workingDir.set(File("$projectDir/../WebUI"))
+    workingDir.set(File("$projectDir/../UI/WebUI"))
 
     command.set("bun")
     args.addAll("run", "buildQuarkusDist")
