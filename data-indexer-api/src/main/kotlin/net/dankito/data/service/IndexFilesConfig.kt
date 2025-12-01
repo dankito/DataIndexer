@@ -9,8 +9,8 @@ data class IndexFilesConfig(
     val scope: CoroutineScope = CoroutineScope(Dispatchers.IO),
     val fastProcessingFilesThreadCount: Int = Runtime.getRuntime().availableProcessors() * 4,
     // use 1 (few CPU cores) to 4 (many CPU cores) cores
-    val slowProcessingFilesThreadCount: Int = max(1, min(4, Runtime.getRuntime().availableProcessors() / 2)),
-    val maxFastProcessingFileSizeBytes: Int = 250_000,
+    val slowProcessingFilesThreadCount: Int = max(1, min(2, Runtime.getRuntime().availableProcessors() / 2)),
+    val maxFastProcessingFileSizeBytes: Int = 100_000,
     /**
      * The maximum number of characters of the file content to extract.
      * Set to a negative number to disable the max extracted characters limit.
