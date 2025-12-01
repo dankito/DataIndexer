@@ -1,8 +1,19 @@
+rootProject.name = "DataFinder"
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
+
 pluginManagement {
     val kotlinVersion: String by settings
     val quarkusVersion: String by settings
 
     repositories {
+        google {
+            mavenContent {
+                includeGroupAndSubgroups("androidx")
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google")
+            }
+        }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -12,6 +23,19 @@ pluginManagement {
         kotlin("plugin.allopen") version kotlinVersion
 
         id("io.quarkus") version quarkusVersion
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        google {
+            mavenContent {
+                includeGroupAndSubgroups("androidx")
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google")
+            }
+        }
+        mavenCentral()
     }
 }
 
@@ -31,3 +55,6 @@ include("LuceneFullTextSearchService")
 project(":LuceneFullTextSearchService").projectDir = file("FullTextSearch/LuceneFullTextSearchService")
 
 include("DataIndexerWebUI")
+
+include("composeApp")
+project(":composeApp").projectDir = file("UI/composeApp")
