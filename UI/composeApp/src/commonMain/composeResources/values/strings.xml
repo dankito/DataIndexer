@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Data Finder</string>
+
+
+    <!-- common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+
+    <string name="search">Search</string>
+</resources>
