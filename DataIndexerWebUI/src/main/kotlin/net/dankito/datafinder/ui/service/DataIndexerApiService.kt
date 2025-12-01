@@ -1,0 +1,35 @@
+package net.dankito.datafinder.ui.service
+
+import io.quarkus.runtime.ShutdownEvent
+import jakarta.enterprise.event.Observes
+import jakarta.inject.Singleton
+import net.dankito.datafinder.filesystem.FileInfo
+import net.dankito.datafinder.filesystem.filter.FileFilter
+import net.dankito.datafinder.index.FileDataIndex
+import net.dankito.datafinder.index.IndexFilesProgression
+import net.dankito.datafinder.search.FullTextSearchService
+import net.dankito.datafinder.search.IndexQuery
+import net.dankito.datafinder.service.DataIndexerService
+import net.dankito.datafinder.ui.api.dto.FileDataIndexDto
+import kotlin.io.path.Path
+
+@Singleton
+class DataIndexerApiService(
+    private val indexerService: DataIndexerService,
+    private val fullTextSearch: FullTextSearchService,
+) {
+
+    protected fun onStop(@Observes event: ShutdownEvent) {
+        fullTextSearch.close()
+    }
+
+
+    fun indexAsync(dto: FileDataIndexDto, onProgress: ((IndexFilesProgression) -> Unit)? = null) {
+        indexerService.indexFiles(FileDataIndex(dto.name, Path(dto.path),
+            FileFilter(excludeDirectories = dto.excludeDirectories)), onProgress = onProgress)
+    }
+
+    fun search(query: IndexQuery): List<FileInfo> =
+        indexerService.search(query)
+
+}

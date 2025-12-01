@@ -83,11 +83,11 @@ kotlin {
 }
 
 android {
-    namespace = "net.dankito.data.ui"
+    namespace = "net.dankito.datafinder.ui"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "net.dankito.data.ui"
+        applicationId = "net.dankito.datafinder.ui"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
@@ -115,11 +115,11 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "net.dankito.data.ui.MainKt"
+        mainClass = "net.dankito.datafinder.ui.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "net.dankito.data.ui"
+            packageName = "net.dankito.datafinder.ui"
             packageVersion = "1.0.0"
         }
     }

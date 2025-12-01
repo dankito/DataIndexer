@@ -1,0 +1,58 @@
+package net.dankito.datafinder.service
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import net.codinux.util.stopwatch.Stopwatch
+import net.dankito.datafinder.contenttextractor.file.FileContentExtractor
+import net.dankito.datafinder.file.FileTypeCategorizer
+import net.dankito.datafinder.filesystem.FileInfo
+import net.dankito.datafinder.filesystem.FilesystemWalker
+import net.dankito.datafinder.index.FileDataIndex
+import net.dankito.datafinder.index.IndexFilesProgression
+import net.dankito.datafinder.search.FullTextSearchService
+import net.dankito.datafinder.search.IndexQuery
+
+open class DataIndexerService(
+    protected val filesystem: FilesystemWalker,
+    protected val fileContentExtractor: FileContentExtractor,
+    protected val fullTextSearch: FullTextSearchService,
+    protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default,
+) {
+
+    open fun search(query: IndexQuery): List<FileInfo> =
+        fullTextSearch.search(query)
+
+
+    open fun indexFiles(index: FileDataIndex, config: IndexFilesConfig = IndexFilesConfig.Default, onProgress: ((IndexFilesProgression) -> Unit)? = null) = Stopwatch.logDuration("Indexing files in ${index.name}") { runBlocking {
+        val progression = IndexFilesProgression(onProgress)
+        val processor = IndexFilesProcessor(index, config, fileContentExtractor, fullTextSearch, fileTypeCategorizer)
+
+        config.scope.launch(Dispatchers.IO) {
+            filesystem.walk(index.baseFolder, index.filter.excludeDirectories, { excludedDir -> progression.addIgnoredDirectory(excludedDir)}) { file ->
+                progression.addDiscoveredFile(file)
+                if (index.filter.isFileExcluded(file)) {
+                    progression.addIgnoredFile(file) // TODO: also add ignored folders to IndexFilesProgression
+                    return@walk // then stop file processing here, don't even add it to one of the channels
+                }
+
+                processor.addFileToProcess(file)
+            }
+
+            progression.setAllFilesHaveBeenTraversedNow()
+            processor.lastFileToProcessAdded()
+        }
+
+        processor.processFiles { processedFile ->
+            progression.addIndexedFile(processedFile)
+        }
+
+        indexingFinished(progression)
+    } }
+
+
+    protected open fun indexingFinished(progression: IndexFilesProgression) {
+        progression.setAllFilesIndexed()
+    }
+
+}
