@@ -3,9 +3,8 @@ package net.dankito.datafinder.search
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractionResult
 import net.dankito.datafinder.filesystem.FileInfo
 import net.dankito.datafinder.index.DataIndex
-import java.io.Closeable
 
-interface FullTextSearchService : Closeable {
+interface FullTextSearchService {
 
     fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?)
 
@@ -18,5 +17,7 @@ interface FullTextSearchService : Closeable {
      * they would be lost on next app start).
      */
     fun commitChanges()
+
+    fun close()
 
 }

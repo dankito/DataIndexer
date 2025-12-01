@@ -1,15 +1,17 @@
 package net.dankito.datafinder.index
 
+import net.codinux.kotlin.concurrent.collections.ConcurrentList
 import net.dankito.datafinder.filesystem.FileInfo
-import java.nio.file.Path
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.atomic.AtomicBoolean
+import net.dankito.datafinder.filesystem.Path
+import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
+@OptIn(ExperimentalAtomicApi::class)
 open class IndexFilesProgression(
     protected val onProgress: ((IndexFilesProgression) -> Unit)? = null,
 ) {
     
-    protected val discoveredFiles = CopyOnWriteArrayList<FileInfo>()
+    protected val discoveredFiles = ConcurrentList<FileInfo>()
     
     open fun getCountDiscoveredFiles(): Int = discoveredFiles.size
 
@@ -22,15 +24,15 @@ open class IndexFilesProgression(
 
     protected val haveAllFilesBeenTraversed: AtomicBoolean = AtomicBoolean(false)
     
-    open fun haveAllFilesBeenTraversed(): Boolean = haveAllFilesBeenTraversed.get()
+    open fun haveAllFilesBeenTraversed(): Boolean = haveAllFilesBeenTraversed.load()
     
     open fun setAllFilesHaveBeenTraversedNow() {
-        haveAllFilesBeenTraversed.set(true)
+        haveAllFilesBeenTraversed.store(true)
         callProcessProgressed()
     }
 
 
-    protected val ignoredDirectories = CopyOnWriteArrayList<Path>()
+    protected val ignoredDirectories = ConcurrentList<Path>()
 
     open fun getCountIgnoredDirectories(): Int = ignoredDirectories.size
 
@@ -41,7 +43,7 @@ open class IndexFilesProgression(
         callProcessProgressed()
     }
 
-    protected val ignoredFiles = CopyOnWriteArrayList<FileInfo>()
+    protected val ignoredFiles = ConcurrentList<FileInfo>()
 
     open fun getCountIgnoredFiles(): Int = ignoredFiles.size
 
@@ -53,7 +55,7 @@ open class IndexFilesProgression(
     }
 
     
-    protected val indexedFiles = CopyOnWriteArrayList<FileInfo>()
+    protected val indexedFiles = ConcurrentList<FileInfo>()
     
     open fun getCountIndexedFiles(): Int = indexedFiles.size
     
@@ -65,10 +67,10 @@ open class IndexFilesProgression(
 
     protected val indexingFinished: AtomicBoolean = AtomicBoolean(false)
     
-    open fun isIndexingFinished(): Boolean = indexingFinished.get()
+    open fun isIndexingFinished(): Boolean = indexingFinished.load()
     
     open fun setAllFilesIndexed() {
-        indexingFinished.set(true)
+        indexingFinished.store(true)
         callProcessProgressed()
     }
 

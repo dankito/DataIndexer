@@ -12,6 +12,7 @@ import net.dankito.datafinder.file.FileTypeCategorizer
 import net.dankito.datafinder.file.FileTypeCategory
 import net.dankito.datafinder.filesystem.FileInfo
 import net.dankito.datafinder.index.FileDataIndex
+import net.dankito.datafinder.platform.IoOrDefault
 import net.dankito.datafinder.search.FullTextSearchService
 
 open class IndexFilesProcessor(
@@ -61,7 +62,7 @@ open class IndexFilesProcessor(
 
     open suspend fun processFiles(fileProcessed: ((FileInfo) -> Unit)? = null) {
         val fastProcessingFilesJobs = IntRange(0, config.fastProcessingFilesThreadCount).map {
-            config.scope.async(Dispatchers.IO) {
+            config.scope.async(Dispatchers.IoOrDefault) {
                 for (file in fastProcessingFilesChannel) {
                     processFile(file)
                     fileProcessed?.invoke(file)

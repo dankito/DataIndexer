@@ -8,6 +8,9 @@ import jakarta.ws.rs.Produces
 import jakarta.ws.rs.QueryParam
 import jakarta.ws.rs.core.MediaType
 import jakarta.ws.rs.core.Response
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import net.dankito.datafinder.search.IndexQuery
 import net.dankito.datafinder.ui.api.dto.FileDataIndexDto
 import net.dankito.datafinder.ui.service.DataIndexerApiService
@@ -19,6 +22,8 @@ class DataIndexerResource(
     private val service: DataIndexerApiService,
 ) {
 
+    private val scope = CoroutineScope(Dispatchers.IO)
+
     @GET
     @Path("/index")
     fun search(@QueryParam("query") query: String) =
@@ -27,7 +32,9 @@ class DataIndexerResource(
     @POST
     @Path("/index")
     fun index(dto: FileDataIndexDto): Response {
-        service.indexAsync(dto)
+        scope.launch {
+            service.indexAsync(dto)
+        }
 
         return Response.accepted().build()
     }

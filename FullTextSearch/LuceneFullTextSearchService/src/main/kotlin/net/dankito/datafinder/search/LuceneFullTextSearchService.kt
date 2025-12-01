@@ -4,6 +4,8 @@ import net.codinux.log.logger
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractionResult
 import net.dankito.datafinder.filesystem.FileInfo
 import net.dankito.datafinder.index.DataIndex
+import net.dankito.datetime.Instant
+import net.dankito.datetime.toJavaInstant
 import net.dankito.utils.lucene.index.DocumentsWriter
 import net.dankito.utils.lucene.index.FieldBuilder
 import net.dankito.utils.lucene.search.FieldMapper
@@ -15,7 +17,6 @@ import org.apache.lucene.search.BooleanClause
 import org.apache.lucene.search.BooleanQuery
 import org.apache.lucene.search.Query
 import java.nio.file.Path
-import java.time.Instant
 import kotlin.io.path.createDirectories
 
 open class LuceneFullTextSearchService(
@@ -44,8 +45,8 @@ open class LuceneFullTextSearchService(
             listOf(fieldBuilder.keywordField(Fields.FileExtension, file.extension, true)),
             fieldBuilder.longField(Fields.FileSize, file.size, true),
 
-            fieldBuilder.instantField(Fields.CreatedAt, file.createdAt, true),
-            fieldBuilder.instantField(Fields.LastModifiedAt, file.lastModifiedAt, true),
+            fieldBuilder.instantField(Fields.CreatedAt, file.createdAt.toJavaInstant(), true),
+            fieldBuilder.instantField(Fields.LastModifiedAt, file.lastModifiedAt.toJavaInstant(), true),
         )
 
         content?.content?.let { fileContent ->

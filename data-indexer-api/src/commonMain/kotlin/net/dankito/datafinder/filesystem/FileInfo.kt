@@ -1,6 +1,6 @@
 package net.dankito.datafinder.filesystem
 
-import java.time.Instant
+import net.dankito.datetime.Instant
 
 data class FileInfo(
     val absolutePath: String,

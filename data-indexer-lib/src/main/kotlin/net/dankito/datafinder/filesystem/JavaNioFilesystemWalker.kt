@@ -1,13 +1,14 @@
 package net.dankito.datafinder.filesystem
 
 import net.codinux.log.logger
+import net.dankito.datetime.toKmpInstant
 import java.io.IOException
 import java.nio.file.FileVisitResult
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
-import java.time.Instant
+import kotlin.io.path.Path
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.extension
 import kotlin.io.path.name
@@ -17,13 +18,17 @@ open class JavaNioFilesystemWalker : FilesystemWalker {
 
     private val log by logger()
 
-    override fun walk(startFolder: Path, excludeDirectories: Set<String>, directoryExcluded: ((Path) -> Unit)?, fileFound: (FileInfo) -> Unit) {
+    override fun walk(startFolder: net.dankito.datafinder.filesystem.Path, excludeDirectories: Set<String>,
+                      directoryExcluded: ((net.dankito.datafinder.filesystem.Path) -> Unit)?, fileFound: (FileInfo) -> Unit) =
+        walk(Path(startFolder), excludeDirectories, directoryExcluded, fileFound)
+
+    private fun walk(startFolder: Path, excludeDirectories: Set<String>, directoryExcluded: ((net.dankito.datafinder.filesystem.Path) -> Unit)?, fileFound: (FileInfo) -> Unit) {
         val excludeDirectoriesLc = excludeDirectories.map { it.lowercase() }.toHashSet()
 
         Files.walkFileTree(startFolder, object : SimpleFileVisitor<Path>() {
             override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult =
                 if (excludeDirectoriesLc.contains(dir.name.lowercase())) {
-                    directoryExcluded?.invoke(dir)
+                    directoryExcluded?.invoke(dir.absolutePathString())
                     FileVisitResult.SKIP_SUBTREE
                 } else {
                     FileVisitResult.CONTINUE
@@ -48,13 +53,16 @@ open class JavaNioFilesystemWalker : FilesystemWalker {
         filename = path.name,
         extension = path.extension.lowercase(),
         size = attributes.size(),
-        createdAt = attributes.creationTime().toInstant(),
-        lastModifiedAt = attributes.lastModifiedTime().toInstant(),
-        lastAccessedAt = attributes.lastAccessTime()?.toInstant()?.takeUnless { Instant.EPOCH.equals(it) },
+        createdAt = attributes.creationTime().toInstant().toKmpInstant(),
+        lastModifiedAt = attributes.lastModifiedTime().toInstant().toKmpInstant(),
+        lastAccessedAt = attributes.lastAccessTime()?.toInstant()?.takeUnless { java.time.Instant.EPOCH.equals(it) }?.toKmpInstant(),
     )
 
 
-    override fun getSubDirectories(folder: Path): List<Path> {
+    override fun getSubDirectories(folder: net.dankito.datafinder.filesystem.Path): List<net.dankito.datafinder.filesystem.Path> =
+        getSubDirectories(Path(folder)).map { it.absolutePathString() }
+
+    private fun getSubDirectories(folder: Path): List<Path> {
         val folders = mutableListOf<Path>()
 
         Files.walkFileTree(folder, object : SimpleFileVisitor<Path>() {

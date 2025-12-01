@@ -1,6 +1,6 @@
 package net.dankito.datafinder.index
 
-import java.time.Instant
+import net.dankito.datetime.Instant
 
 open class DataIndex(
     var name: String,

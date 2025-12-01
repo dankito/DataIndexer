@@ -24,8 +24,8 @@ class DataIndexerApiService(
     }
 
 
-    fun indexAsync(dto: FileDataIndexDto, onProgress: ((IndexFilesProgression) -> Unit)? = null) {
-        indexerService.indexFiles(FileDataIndex(dto.name, Path(dto.path),
+    suspend fun indexAsync(dto: FileDataIndexDto, onProgress: ((IndexFilesProgression) -> Unit)? = null) {
+        indexerService.indexFiles(FileDataIndex(dto.name, dto.path,
             FileFilter(excludeDirectories = dto.excludeDirectories)), onProgress = onProgress)
     }
 
