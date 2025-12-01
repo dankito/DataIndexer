@@ -30,6 +30,7 @@ import net.dankito.datafinder.platform.IoOrDefault
 import net.dankito.datafinder.ui.composables.ComposableOfMaxWidth
 import net.dankito.datafinder.ui.composables.forms.Card
 import net.dankito.datafinder.ui.composables.forms.OutlinedTextField
+import net.dankito.datafinder.ui.composables.search.IndexSearchResultList
 import net.dankito.datafinder.ui.service.DI
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -57,14 +58,14 @@ fun SearchPanel() {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(Res.string.search), Modifier.padding(end = 6.dp))
 
-                    OutlinedTextField(searchTerm, { searchTerm = it }, Modifier.fillMaxWidth().height(56.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search))
+                    OutlinedTextField(searchTerm, { searchTerm = it }, Modifier.fillMaxWidth().height(64.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search))
                 }
             }
 
             Spacer(Modifier.height(12.dp))
 
             Card {
-                // TODO: show search result
+                IndexSearchResultList(searchResult)
             }
         }
     }
