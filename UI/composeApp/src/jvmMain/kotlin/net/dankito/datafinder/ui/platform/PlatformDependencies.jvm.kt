@@ -6,20 +6,24 @@ import net.dankito.datafinder.filesystem.FilesystemWalker
 import net.dankito.datafinder.filesystem.JavaNioFilesystemWalker
 import net.dankito.datafinder.search.FullTextSearchService
 import net.dankito.datafinder.search.LuceneFullTextSearchService
-import java.nio.file.Path
+import net.dankito.datafinder.serialization.JacksonJsonSerializer
+import net.dankito.datafinder.serialization.Serializer
 import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
 
 actual object PlatformDependencies {
+
+    // TODO: get platform specific path also for macOS and Windows
+    val applicationDataDirectory = Path(System.getProperty("user.home")).resolve(".local/share/DataFinder")
+
+
+    actual fun createSerializer(): Serializer = JacksonJsonSerializer()
 
     actual fun createFilesystemWalker(): FilesystemWalker = JavaNioFilesystemWalker()
 
     actual fun createFileContentExtractor(): FileContentExtractor = TikaFileContentExtractor()
 
     actual fun createFullTextSearchService(): FullTextSearchService =
-        LuceneFullTextSearchService(getIndexDirectory().also { it.createDirectories() })
-
-    private fun getIndexDirectory(): Path = // TODO: get platform specific path also for macOS and Windows
-        Path(System.getProperty("user.home")).resolve(".local/share/DataFinder/index")
+        LuceneFullTextSearchService(applicationDataDirectory.resolve("index").also { it.createDirectories() })
 
 }
