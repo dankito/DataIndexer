@@ -16,12 +16,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 import net.dankito.datafinder.composeapp.generated.resources.Res
 import net.dankito.datafinder.composeapp.generated.resources.search
@@ -34,7 +38,9 @@ import net.dankito.datafinder.ui.composables.search.IndexSearchResultList
 import net.dankito.datafinder.ui.service.DI
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import kotlin.time.Duration.Companion.milliseconds
 
+@OptIn(FlowPreview::class)
 @Composable
 @Preview
 fun SearchPanel() {
@@ -45,10 +51,14 @@ fun SearchPanel() {
 
     val coroutineScope = rememberCoroutineScope()
 
-    LaunchedEffect(searchTerm) {
-        coroutineScope.launch(Dispatchers.IoOrDefault) {
-            searchResult = DI.service.search(searchTerm)
-        }
+    LaunchedEffect(Unit) {
+        snapshotFlow { searchTerm }
+            .debounce(300.milliseconds)
+            .collectLatest {
+                coroutineScope.launch(Dispatchers.IoOrDefault) {
+                    searchResult = DI.service.search(searchTerm)
+                }
+            }
     }
 
 
