@@ -1,41 +1,35 @@
 package net.dankito.datafinder.ui.dataaccess
 
 import net.codinux.log.logger
+import net.dankito.datafinder.persistence.DataStore
 import net.dankito.datafinder.serialization.Serializer
 import net.dankito.datafinder.ui.model.WindowState
-import java.nio.file.Path
-import kotlin.io.path.createDirectories
-import kotlin.io.path.exists
-import kotlin.io.path.readText
-import kotlin.io.path.writeText
 
 class WindowStateRepository(
-    applicationDataDirectory: Path,
+    private val dataStore: DataStore,
     private val serializer: Serializer,
 ) {
-    private val jsonDataDirectory = applicationDataDirectory.resolve("data").also { it.createDirectories() }
-
-    private val persistedWindowStateFile = jsonDataDirectory.resolve("WindowState.json")
+    companion object {
+        const val WindowStateKey = "WindowState.json"
+    }
 
     private val log by logger()
 
 
     fun load(): WindowState? = try {
-        if (persistedWindowStateFile.exists()) {
-            serializer.deserialize(persistedWindowStateFile.readText(), WindowState::class)
-        } else {
-            null
+        dataStore.get(WindowStateKey)?.let { json ->
+            serializer.deserialize(json, WindowState::class)
         }
     } catch (e: Throwable) {
-        log.error(e) { "Could not load persisted WindowState from '$persistedWindowStateFile'" }
+        log.error(e) { "Could not load persisted WindowState" }
         null
     }
 
     fun save(windowState: WindowState): Boolean = try {
-        persistedWindowStateFile.writeText(serializer.serialize(windowState))
+        dataStore.store(WindowStateKey, serializer.serialize(windowState))
         true
     } catch (e: Throwable) {
-        log.error(e) { "Could not persist WindowState to file '$persistedWindowStateFile'" }
+        log.error(e) { "Could not persist WindowState to file" }
         false
     }
 

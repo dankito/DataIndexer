@@ -67,6 +67,7 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":data-indexer-api"))
 
+            implementation(libs.kmpBase)
             implementation(libs.klf)
 
             implementation(compose.runtime)

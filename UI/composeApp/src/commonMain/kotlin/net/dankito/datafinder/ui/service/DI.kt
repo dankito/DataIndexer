@@ -1,5 +1,6 @@
 package net.dankito.datafinder.ui.service
 
+import net.dankito.datafinder.persistence.DataStore
 import net.dankito.datafinder.serialization.Serializer
 import net.dankito.datafinder.service.DataIndexerService
 import net.dankito.datafinder.ui.platform.PlatformDependencies
@@ -7,6 +8,8 @@ import net.dankito.datafinder.ui.platform.PlatformDependencies
 object DI {
 
     val serializer: Serializer = PlatformDependencies.createSerializer()
+
+    val dataStore: DataStore = PlatformDependencies.createDataStore()
 
     private val indexerService: DataIndexerService = DataIndexerService(
         PlatformDependencies.createFilesystemWalker(),

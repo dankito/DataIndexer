@@ -68,5 +68,13 @@ kotlin {
 
             implementation("com.willowtreeapps.assertk:assertk:$assertKVersion")
         }
+
+        jvmMain.dependencies {
+            implementation(libs.jackson)
+        }
+
+        webMain.dependencies {
+            implementation(libs.kotlinx.browser)
+        }
     }
 }

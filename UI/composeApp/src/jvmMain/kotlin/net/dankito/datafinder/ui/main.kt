@@ -14,14 +14,13 @@ import net.dankito.datafinder.composeapp.generated.resources.Res
 import net.dankito.datafinder.composeapp.generated.resources.app_name
 import net.dankito.datafinder.ui.dataaccess.WindowStateRepository
 import net.dankito.datafinder.ui.model.WindowState
-import net.dankito.datafinder.ui.platform.PlatformDependencies
 import net.dankito.datafinder.ui.service.DI
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(FlowPreview::class)
 fun main() = application {
-    val repository = WindowStateRepository(PlatformDependencies.applicationDataDirectory, DI.serializer)
+    val repository = WindowStateRepository(DI.dataStore, DI.serializer)
     val persistedWindowState = repository.load() ?: WindowState(800, 600)
 
     val windowState = rememberWindowState(size = persistedWindowState.toSize(),
