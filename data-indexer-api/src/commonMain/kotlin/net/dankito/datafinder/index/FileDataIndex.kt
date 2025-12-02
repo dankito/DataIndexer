@@ -7,6 +7,6 @@ open class FileDataIndex(
     name: String,
     val baseFolder: Path,
     val filter: FileFilter = FileFilter.Empty
-): DataIndex(name) {
+): DataIndex(IndexType.File, name) {
     override fun toString() = "$name ($baseFolder)"
 }
