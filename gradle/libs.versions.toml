@@ -17,6 +17,7 @@ kotlinx-coroutines = "1.10.2"
 
 kmpDateTime = "2.2.1"
 concurrentCollections = "1.1.0"
+jackson = "2.20.1"
 klf = "1.8.3"
 logback = "1.5.21"
 
@@ -24,6 +25,7 @@ logback = "1.5.21"
 [libraries]
 kmpDateTime = { module = "net.dankito.datetime:kmp-datetime", version.ref = "kmpDateTime" }
 concurrentCollections = { module = "net.codinux.collections:concurrent-collections", version.ref = "concurrentCollections" }
+jackson = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "jackson" }
 klf = { module = "net.codinux.log:klf", version.ref = "klf" }
 logback = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 

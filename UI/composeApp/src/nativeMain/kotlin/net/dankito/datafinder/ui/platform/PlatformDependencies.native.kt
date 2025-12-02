@@ -6,8 +6,12 @@ import net.dankito.datafinder.filesystem.FilesystemWalker
 import net.dankito.datafinder.filesystem.NoOpFilesystemWalker
 import net.dankito.datafinder.search.FullTextSearchService
 import net.dankito.datafinder.search.NoOpFullTextSearchService
+import net.dankito.datafinder.serialization.NoOpSerializer
+import net.dankito.datafinder.serialization.Serializer
 
 actual object PlatformDependencies {
+
+    actual fun createSerializer(): Serializer = NoOpSerializer()
 
     actual fun createFilesystemWalker(): FilesystemWalker = NoOpFilesystemWalker()
 

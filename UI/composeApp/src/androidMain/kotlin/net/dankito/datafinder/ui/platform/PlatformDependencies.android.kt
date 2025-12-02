@@ -6,11 +6,15 @@ import net.dankito.datafinder.filesystem.FilesystemWalker
 import net.dankito.datafinder.filesystem.JavaNioFilesystemWalker
 import net.dankito.datafinder.search.FullTextSearchService
 import net.dankito.datafinder.search.LuceneFullTextSearchService
+import net.dankito.datafinder.serialization.JacksonJsonSerializer
+import net.dankito.datafinder.serialization.Serializer
 import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
 
 actual object PlatformDependencies {
+
+    actual fun createSerializer(): Serializer = JacksonJsonSerializer()
 
     actual fun createFilesystemWalker(): FilesystemWalker = JavaNioFilesystemWalker()
 
