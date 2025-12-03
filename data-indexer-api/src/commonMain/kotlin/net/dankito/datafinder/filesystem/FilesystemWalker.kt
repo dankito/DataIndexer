@@ -2,6 +2,9 @@ package net.dankito.datafinder.filesystem
 
 import net.dankito.datafinder.index.FileDataIndex
 import net.dankito.datafinder.index.statistics.FileIndexFolderStats
+import net.dankito.datafinder.index.statistics.FileIndexStats
+import net.dankito.datafinder.index.statistics.FileStats
+import net.dankito.datafinder.index.statistics.IndexFilesStats
 
 interface FilesystemWalker {
 
@@ -16,7 +19,7 @@ interface FilesystemWalker {
 
 
 
-    fun getFileIndexStats(index: FileDataIndex): FileIndexFolderStats {
+    fun getFileIndexStats(index: FileDataIndex): FileIndexStats {
         val files = mutableMapOf<Path, MutableList<FileInfo>>()
         val excludedDirectories = mutableMapOf<Path, MutableList<Path>>()
 
@@ -24,7 +27,8 @@ interface FilesystemWalker {
             ensureFolder(files, file.pathRelativeToBaseFolder).add(file)
         }
 
-        return FileIndexFolderStats("", files[""] ?: emptyList(), getSubFolders("", files, excludedDirectories), excludedDirectories[""] ?: emptyList())
+        return FileIndexStats("", files[""] ?: emptyList(),
+            getSubFolders("", files, excludedDirectories), excludedDirectories[""] ?: emptyList(), getFilesStats(files.values.flatten()))
     }
 
     private fun <T> ensureFolder(folderMap: MutableMap<Path, MutableList<T>>, folder: Path): MutableList<T> {
@@ -41,6 +45,13 @@ interface FilesystemWalker {
         return files.entries.filter { it.key != "" && it.key.parent == parentFolderPath }.map { (folder, folderFiles) ->
             FileIndexFolderStats(folder, folderFiles, getSubFolders(folder, files, excludedDirectories), excludedDirectories[folder] ?: emptyList())
         }
+    }
+
+    private fun getFilesStats(files: List<FileInfo>): IndexFilesStats {
+        val byFileExtension = files.groupBy { it.extension }
+            .mapValues { (_, files) -> FileStats(files) }
+
+        return IndexFilesStats(byFileExtension)
     }
 
 }

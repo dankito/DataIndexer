@@ -4,6 +4,7 @@ import assertk.assertThat
 import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
+import assertk.assertions.isEqualTo
 import assertk.assertions.isNotEmpty
 import net.codinux.log.logger
 import net.dankito.datafinder.filesystem.filter.FileFilter
@@ -20,6 +21,7 @@ import kotlin.io.path.createFile
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.pathString
 import kotlin.io.path.relativeTo
+import kotlin.io.path.writeText
 import kotlin.test.Test
 
 class JavaNioFilesystemWalkerTest {
@@ -34,8 +36,8 @@ class JavaNioFilesystemWalkerTest {
             val gitDir = ExcludeDirectoriesTestFolder.resolve(".git").also { it.createDirectories() }
             val nodeModulesDir = ExcludeDirectoriesTestFolder.resolve("node_modules").also { it.createDirectories() }
             (1..20).forEach { index ->
-                gitDir.resolve("filtered_out_$index").createFile()
-                nodeModulesDir.resolve("filtered_out_$index").createFile()
+                gitDir.resolve("filtered_out_$index.tmp").writeText(index.toString().padStart(2, '0'))
+                nodeModulesDir.resolve("filtered_out_$index.tmp").writeText(index.toString().padStart(2, '0'))
             }
 
             ExcludeDirectoriesTestFolder.resolve("settings.gradle.kts").createFile()
@@ -150,6 +152,15 @@ class JavaNioFilesystemWalkerTest {
         assertThat(srcMainKotlinFolder.files).hasSize(1)
         assertThat(srcMainKotlinFolder.subFolders).isEmpty()
         assertThat(srcMainKotlinFolder.files.map { it.filename }).containsExactlyInAnyOrder("Main.kt")
+
+
+        // file stats
+        assertThat(stats.filesStats.filesByExtension.entries).hasSize(3)
+        assertThat(stats.filesStats.filesByExtension.keys).containsExactlyInAnyOrder("kt", "kts", "tmp")
+        assertThat(stats.filesStats.filesByExtension["kt"]!!.files).hasSize(1)
+        assertThat(stats.filesStats.filesByExtension["kts"]!!.files).hasSize(2)
+        assertThat(stats.filesStats.filesByExtension["tmp"]!!.files).hasSize(20)
+        assertThat(stats.filesStats.filesByExtension["tmp"]!!.size).isEqualTo(40)
     }
 
 }
