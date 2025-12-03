@@ -95,7 +95,7 @@ open class TikaFileContentExtractor(
                 ?: contentType?.split(';')?.firstOrNull { it.lowercase().startsWith("charset=") }?.substringAfter("charset=")
         }
 
-        FileContentExtractionResult(contentHandler.toString(), mimeType, charset, isEncrypted, extractionError)
+        FileContentExtractionResult(contentHandler.toString(), FileMetadata(mimeType, charset, isEncrypted, extractionError))
     } catch (e: Throwable) {
         log.error(e) { "Could not extract content of file $file" }
         null
