@@ -29,6 +29,9 @@ dependencies {
     implementation("org.apache.tika:tika-core:$tikaVersion")
     implementation("org.apache.tika:tika-parsers-standard-package:$tikaVersion")
     implementation("com.github.jai-imageio:jai-imageio-jpeg2000:$imageioJpeg2000Version")
+    implementation("org.apache.tika:tika-langdetect:$tikaVersion")
+    implementation("org.apache.tika:tika-langdetect-optimaize:$tikaVersion")
+//    implementation("org.apache.tika:tika-langdetect-opennlp:$tikaVersion")
 
     implementation(libs.klf)
 

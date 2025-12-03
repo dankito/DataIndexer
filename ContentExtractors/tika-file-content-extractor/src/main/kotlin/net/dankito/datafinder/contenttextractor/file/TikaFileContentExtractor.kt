@@ -8,6 +8,8 @@ import org.apache.tika.detect.Detector
 import org.apache.tika.exception.EncryptedDocumentException
 import org.apache.tika.exception.WriteLimitReachedException
 import org.apache.tika.io.TikaInputStream
+import org.apache.tika.langdetect.optimaize.OptimaizeLangDetector
+import org.apache.tika.language.detect.LanguageDetector
 import org.apache.tika.metadata.HttpHeaders
 import org.apache.tika.metadata.Metadata
 import org.apache.tika.metadata.TikaCoreProperties
@@ -24,6 +26,7 @@ import kotlin.io.path.Path
 open class TikaFileContentExtractor(
     protected val parser: Parser = AutoDetectParser(),
     protected val detector: Detector = DefaultDetector(),
+    protected val languageDetector: LanguageDetector = OptimaizeLangDetector().loadModels(),
 ) : FileContentExtractor {
 
     companion object {
@@ -95,11 +98,27 @@ open class TikaFileContentExtractor(
                 ?: contentType?.split(';')?.firstOrNull { it.lowercase().startsWith("charset=") }?.substringAfter("charset=")
         }
 
-        FileContentExtractionResult(contentHandler.toString(), FileMetadata(mimeType, charset, isEncrypted, extractionError))
+        val content = contentHandler.toString()
+        val language = detectLanguage(content, metadata, config)
+
+        FileContentExtractionResult(content, FileMetadata(mimeType, charset, language, isEncrypted, extractionError))
     } catch (e: Throwable) {
         log.error(e) { "Could not extract content of file $file" }
         null
     } }
+
+
+    protected open fun detectLanguage(content: String, metadata: Metadata, config: ExtractFileContentConfig): String? {
+        if (config.detectLanguage && content.isNotBlank()) {
+            val languageDetectResult = languageDetector.detect(content)
+            if (languageDetectResult != null && languageDetectResult.isReasonablyCertain) {
+                return languageDetectResult.language
+            }
+        }
+
+        // TODO: unify values like these: en, "en", en-US, 'en, en_US', en-au, EN
+        return metadata[HttpHeaders.CONTENT_LANGUAGE]?.replace("\"", "") // sometimes language is wrapped in quotes like '"en"'
+    }
 
     protected open fun createParseContext(enableOcr: Boolean): ParseContext = defaultParseContext(enableOcr)
 

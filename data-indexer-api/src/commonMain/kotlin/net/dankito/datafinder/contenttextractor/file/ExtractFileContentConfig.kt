@@ -19,6 +19,8 @@ data class ExtractFileContentConfig(
      * If OCR should be applied on images and images in PDFs.
      */
     val applyOcrIfApplicable: Boolean = true,
+
+    val detectLanguage: Boolean = false,
 ) {
     companion object {
         val Default = ExtractFileContentConfig()
