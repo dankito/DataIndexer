@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import net.codinux.kotlin.platform.Platform
@@ -71,7 +72,7 @@ fun BaseDialog(
                     content()
                 }
 
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp).height(if (showProgressIndicatorOnConfirmButton) 44.dp else 32.dp)) {
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp).height(if (showProgressIndicatorOnConfirmButton) 44.dp else 36.dp)) {
                     TextButton(onClick = onDismiss, Modifier.weight(0.5f)) {
                         DialogButtonText(dismissButtonTitle)
                     }
@@ -105,5 +106,6 @@ fun BaseDialog(
 
 @Composable
 private fun DialogButtonText(title: String) {
-    Text(title, color = Colors.HighlightedTextColor, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    Text(title, color = Colors.HighlightedTextColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 }
