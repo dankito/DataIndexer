@@ -17,7 +17,6 @@ import net.dankito.datafinder.search.FullTextSearchService
 
 open class IndexFilesProcessor(
     protected val index: FileDataIndex,
-    protected val config: IndexFilesConfig = IndexFilesConfig.Default,
     protected val fileContentExtractor: FileContentExtractor,
     protected val fullTextSearch: FullTextSearchService,
     protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default,
@@ -43,7 +42,7 @@ open class IndexFilesProcessor(
         } else {
             val category = fileTypeCategorizer.categorize(file.extension)
 
-            val result = if (category in SlowProcessingFileTypes || file.size > config.maxFastProcessingFileSizeBytes) {
+            val result = if (category in SlowProcessingFileTypes || file.size > index.config.maxFastProcessingFileSizeBytes) {
                 slowProcessingFilesChannel.trySend(file)
             } else {
                 fastProcessingFilesChannel.trySend(file)
@@ -61,8 +60,8 @@ open class IndexFilesProcessor(
     }
 
     open suspend fun processFiles(fileProcessed: ((FileInfo) -> Unit)? = null) {
-        val fastProcessingFilesJobs = IntRange(0, config.fastProcessingFilesThreadCount).map {
-            config.scope.async(Dispatchers.IoOrDefault) {
+        val fastProcessingFilesJobs = IntRange(0, index.config.fastProcessingFilesThreadCount).map {
+            index.config.scope.async(Dispatchers.IoOrDefault) {
                 for (file in fastProcessingFilesChannel) {
                     processFile(file)
                     fileProcessed?.invoke(file)
@@ -70,8 +69,8 @@ open class IndexFilesProcessor(
             }
         }
 
-        val slowProcessingFilesJobs = IntRange(0, config.slowProcessingFilesThreadCount).map {
-            config.scope.async(Dispatchers.Default) {
+        val slowProcessingFilesJobs = IntRange(0, index.config.slowProcessingFilesThreadCount).map {
+            index.config.scope.async(Dispatchers.Default) {
                 for (file in slowProcessingFilesChannel) {
                     processFile(file)
                     fileProcessed?.invoke(file)
@@ -87,7 +86,7 @@ open class IndexFilesProcessor(
 
 
     protected open fun processFile(file: FileInfo) {
-        val content = fileContentExtractor.extractFileContent(file, index.filter.isContentExtractionSkipped(file), config.maxExtractedCharacters)
+        val content = fileContentExtractor.extractFileContent(file, index.filter.isContentExtractionSkipped(file), index.config.maxExtractedCharacters)
         indexFile(file, content)
     }
 

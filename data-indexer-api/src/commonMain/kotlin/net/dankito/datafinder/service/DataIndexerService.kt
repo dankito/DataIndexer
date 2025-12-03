@@ -24,11 +24,11 @@ open class DataIndexerService(
         fullTextSearch.search(query)
 
 
-    open suspend fun indexFiles(index: FileDataIndex, config: IndexFilesConfig = IndexFilesConfig.Default, onProgress: ((IndexFilesProgression) -> Unit)? = null) = Stopwatch.logDuration("Indexing files in ${index.name}") {
+    open suspend fun indexFiles(index: FileDataIndex, onProgress: ((IndexFilesProgression) -> Unit)? = null) = Stopwatch.logDuration("Indexing files in ${index.name}") {
         val progression = IndexFilesProgression(onProgress)
-        val processor = IndexFilesProcessor(index, config, fileContentExtractor, fullTextSearch, fileTypeCategorizer)
+        val processor = IndexFilesProcessor(index, fileContentExtractor, fullTextSearch, fileTypeCategorizer)
 
-        config.scope.launch(Dispatchers.IoOrDefault) {
+        index.config.scope.launch(Dispatchers.IoOrDefault) {
             filesystem.walk(index.baseFolder, index.filter.excludeDirectories, { excludedDir -> progression.addIgnoredDirectory(excludedDir)}) { file ->
                 progression.addDiscoveredFile(file)
                 if (index.filter.isFileExcluded(file)) {
