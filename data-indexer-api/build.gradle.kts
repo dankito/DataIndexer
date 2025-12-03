@@ -13,7 +13,7 @@ kotlin {
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
-    jvmToolchain(11) // for composeApp Android
+    jvmToolchain(21)
 
     jvm()
 
