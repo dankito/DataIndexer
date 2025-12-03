@@ -14,6 +14,8 @@ import net.dankito.utils.lucene.search.QueryBuilder
 import net.dankito.utils.lucene.search.SearchConfig
 import net.dankito.utils.lucene.search.SearchResults
 import net.dankito.utils.lucene.search.Searcher
+import org.apache.lucene.analysis.standard.StandardAnalyzer
+import org.apache.lucene.index.IndexWriterConfig
 import org.apache.lucene.index.IndexableField
 import org.apache.lucene.index.Term
 import org.apache.lucene.search.BooleanClause
@@ -28,7 +30,11 @@ open class LuceneFullTextSearchService(
     indexFolder: Path,
 ) : FullTextSearchService {
 
-    private val writer = DocumentsWriter(indexFolder.also { it.createDirectories() })
+    private val writer = DocumentsWriter(indexFolder.also { it.createDirectories() }, config = IndexWriterConfig(StandardAnalyzer()).apply {
+        openMode = IndexWriterConfig.OpenMode.CREATE_OR_APPEND
+
+        maxBufferedDocs = 1_000 // writing index more often from memory to disk to minimize risk of OutOfMemoryException
+    })
 
     private val fieldBuilder = FieldBuilder()
 
