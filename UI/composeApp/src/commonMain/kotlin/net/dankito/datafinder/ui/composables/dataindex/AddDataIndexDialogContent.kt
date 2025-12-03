@@ -35,6 +35,10 @@ fun AddDataIndexDialogContent(viewModel: AddDataIndexViewModel) {
     val openDirectoryLauncher = rememberDirectoryPickerLauncher(stringResource(Res.string.select_folder_to_index_content_description), folder.takeUnless { it.isBlank() }) { selectedFolder ->
         selectedFolder?.path?.let {
             viewModel.updateFolder(it)
+
+            if (name.isBlank()) {
+                viewModel.updateName(it.substringAfterLast('/').substringAfterLast('\\'))
+            }
         }
     }
 
