@@ -1,5 +1,6 @@
 package net.dankito.datafinder.service
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -20,6 +21,7 @@ open class IndexFilesProcessor(
     protected val fileContentExtractor: FileContentExtractor,
     protected val fullTextSearch: FullTextSearchService,
     protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default,
+    protected val scope: CoroutineScope = CoroutineScope(Dispatchers.IoOrDefault),
 ) {
 
     companion object {
@@ -61,7 +63,7 @@ open class IndexFilesProcessor(
 
     open suspend fun processFiles(fileProcessed: ((FileInfo) -> Unit)? = null) {
         val fastProcessingFilesJobs = IntRange(0, index.config.fastProcessingFilesThreadCount).map {
-            index.config.scope.async(Dispatchers.IoOrDefault) {
+            scope.async(Dispatchers.IoOrDefault) {
                 for (file in fastProcessingFilesChannel) {
                     processFile(file)
                     fileProcessed?.invoke(file)
@@ -70,7 +72,7 @@ open class IndexFilesProcessor(
         }
 
         val slowProcessingFilesJobs = IntRange(0, index.config.slowProcessingFilesThreadCount).map {
-            index.config.scope.async(Dispatchers.Default) {
+            scope.async(Dispatchers.Default) {
                 for (file in slowProcessingFilesChannel) {
                     processFile(file)
                     fileProcessed?.invoke(file)

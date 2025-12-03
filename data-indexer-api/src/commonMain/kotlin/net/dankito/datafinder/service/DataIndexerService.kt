@@ -1,5 +1,6 @@
 package net.dankito.datafinder.service
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.codinux.util.stopwatch.Stopwatch
@@ -18,6 +19,7 @@ open class DataIndexerService(
     protected val fileContentExtractor: FileContentExtractor,
     protected val fullTextSearch: FullTextSearchService,
     protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default,
+    protected val scope: CoroutineScope = CoroutineScope(Dispatchers.IoOrDefault),
 ) {
 
     open fun search(query: IndexQuery): List<FileInfo> =
@@ -26,9 +28,9 @@ open class DataIndexerService(
 
     open suspend fun indexFiles(index: FileDataIndex, onProgress: ((IndexFilesProgression) -> Unit)? = null) = Stopwatch.logDuration("Indexing files in ${index.name}") {
         val progression = IndexFilesProgression(onProgress)
-        val processor = IndexFilesProcessor(index, fileContentExtractor, fullTextSearch, fileTypeCategorizer)
+        val processor = IndexFilesProcessor(index, fileContentExtractor, fullTextSearch, fileTypeCategorizer, scope)
 
-        index.config.scope.launch(Dispatchers.IoOrDefault) {
+        scope.launch(Dispatchers.IoOrDefault) {
             filesystem.walk(index.baseFolder, index.filter.excludeDirectories, { excludedDir -> progression.addIgnoredDirectory(excludedDir)}) { file ->
                 progression.addDiscoveredFile(file)
                 if (index.filter.isFileExcluded(file)) {
