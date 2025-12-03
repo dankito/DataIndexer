@@ -1,4 +1,4 @@
-package net.dankito.datafinder.service
+package net.dankito.datafinder.index
 
 import net.dankito.datafinder.platform.Platform
 import kotlin.math.max

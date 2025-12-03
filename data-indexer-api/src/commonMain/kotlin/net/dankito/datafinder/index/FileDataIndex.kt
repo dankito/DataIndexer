@@ -2,7 +2,6 @@ package net.dankito.datafinder.index
 
 import net.dankito.datafinder.filesystem.Path
 import net.dankito.datafinder.filesystem.filter.FileFilter
-import net.dankito.datafinder.service.IndexFilesConfig
 
 open class FileDataIndex(
     name: String,
