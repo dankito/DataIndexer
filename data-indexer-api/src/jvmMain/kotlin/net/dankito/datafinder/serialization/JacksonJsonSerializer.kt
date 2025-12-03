@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.databind.ObjectMapper
 import net.codinux.log.logger
+import net.dankito.datafinder.index.DataIndex
+import net.dankito.datafinder.index.DataIndexMixIn
 import net.dankito.datetime.serialization.KmpDateTimeModule
 import kotlin.reflect.KClass
 import kotlin.reflect.full.isSubclassOf
@@ -13,6 +15,8 @@ class JacksonJsonSerializer : Serializer {
     protected val objectMapper = ObjectMapper().apply {
         findAndRegisterModules()
         registerModule(KmpDateTimeModule()) // findAndRegisterModules() works for KmpDateTimeModule only in JVM but not in native mode, so add explicitly
+
+        addMixIn(DataIndex::class.java, DataIndexMixIn::class.java)
 
         disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
 

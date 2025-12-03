@@ -8,19 +8,32 @@ import net.dankito.datafinder.contenttextractor.file.FileContentExtractor
 import net.dankito.datafinder.file.FileTypeCategorizer
 import net.dankito.datafinder.filesystem.FileInfo
 import net.dankito.datafinder.filesystem.FilesystemWalker
+import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.index.FileDataIndex
 import net.dankito.datafinder.index.IndexFilesProgression
+import net.dankito.datafinder.persistence.DataIndexRepository
 import net.dankito.datafinder.platform.IoOrDefault
 import net.dankito.datafinder.search.FullTextSearchService
 import net.dankito.datafinder.search.IndexQuery
 
 open class DataIndexerService(
+    protected val repository: DataIndexRepository,
     protected val filesystem: FilesystemWalker,
     protected val fileContentExtractor: FileContentExtractor,
     protected val fullTextSearch: FullTextSearchService,
     protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default,
     protected val scope: CoroutineScope = CoroutineScope(Dispatchers.IoOrDefault),
 ) {
+
+    open fun getAllIndices(): List<DataIndex> = repository.getAll()
+
+    open suspend fun addIndex(index: DataIndex) {
+        repository.add(index)
+
+        if (index is FileDataIndex) {
+            indexFiles(index)
+        }
+    }
 
     open fun search(query: IndexQuery): List<FileInfo> =
         fullTextSearch.search(query)

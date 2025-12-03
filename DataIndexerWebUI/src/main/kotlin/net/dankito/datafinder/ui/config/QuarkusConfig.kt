@@ -7,10 +7,14 @@ import net.dankito.datafinder.contenttextractor.file.FileContentExtractor
 import net.dankito.datafinder.contenttextractor.file.TikaFileContentExtractor
 import net.dankito.datafinder.filesystem.FilesystemWalker
 import net.dankito.datafinder.filesystem.JavaNioFilesystemWalker
+import net.dankito.datafinder.persistence.DataIndexRepository
+import net.dankito.datafinder.persistence.DataStore
+import net.dankito.datafinder.persistence.FileSystemDataStore
 import net.dankito.datafinder.search.FullTextSearchService
 import net.dankito.datafinder.search.LuceneFullTextSearchService
+import net.dankito.datafinder.serialization.JacksonJsonSerializer
+import net.dankito.datafinder.serialization.Serializer
 import net.dankito.datafinder.service.DataIndexerService
-import org.apache.pdfbox.jbig2.JBIG2ImageReaderSpi
 import kotlin.io.path.Path
 
 @RegisterForReflection(
@@ -20,6 +24,22 @@ import kotlin.io.path.Path
     ]
 )
 class QuarkusConfig {
+
+    private val applicationDataDirectory = Path("./data")
+
+
+    @Produces
+    @Singleton
+    fun serializer(): Serializer = JacksonJsonSerializer()
+
+    @Produces
+    @Singleton
+    fun dataStore(): DataStore = FileSystemDataStore(applicationDataDirectory.resolve("data"))
+
+    @Produces
+    @Singleton
+    fun dataIndexRepository(dataStore: DataStore, serializer: Serializer): DataIndexRepository =
+        DataIndexRepository(dataStore, serializer)
 
     @Produces
     @Singleton
@@ -31,11 +51,12 @@ class QuarkusConfig {
 
     @Produces
     @Singleton
-    fun fullTextSearch(): FullTextSearchService = LuceneFullTextSearchService(Path("./data/searchIndex").toAbsolutePath())
+    fun fullTextSearch(): FullTextSearchService = LuceneFullTextSearchService(applicationDataDirectory.resolve("searchIndex").toAbsolutePath())
 
     @Produces
     @Singleton
-    fun indexerService(filesystemWalker: FilesystemWalker, fileContentExtractor: FileContentExtractor, fullTextSearch: FullTextSearchService): DataIndexerService =
-        DataIndexerService(filesystemWalker, fileContentExtractor, fullTextSearch)
+    fun indexerService(dataIndexRepository: DataIndexRepository, filesystemWalker: FilesystemWalker,
+                       fileContentExtractor: FileContentExtractor, fullTextSearch: FullTextSearchService): DataIndexerService =
+        DataIndexerService(dataIndexRepository, filesystemWalker, fileContentExtractor, fullTextSearch)
 
 }
