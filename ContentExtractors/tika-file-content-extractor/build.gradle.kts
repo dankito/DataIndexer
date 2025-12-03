@@ -17,8 +17,6 @@ val imageioJpeg2000Version: String by project
 
 val coroutinesVersion: String by project
 
-val stopwatchVersion: String by project
-
 val assertKVersion: String by project
 
 dependencies {
@@ -35,7 +33,7 @@ dependencies {
 
     implementation(libs.klf)
 
-    implementation("net.codinux.util:stopwatch:$stopwatchVersion")
+    implementation(libs.stopwatch)
 
 
     testImplementation(kotlin("test"))

@@ -49,8 +49,6 @@ kotlin {
     sourceSets {
         val coroutinesVersion: String by project
 
-        val stopwatchVersion: String by project
-
         val assertKVersion: String by project
 
         commonMain.dependencies {
@@ -61,7 +59,7 @@ kotlin {
 
             implementation(libs.klf)
 
-            implementation("net.codinux.util:stopwatch:$stopwatchVersion")
+            implementation(libs.stopwatch)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
