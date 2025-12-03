@@ -85,17 +85,9 @@ open class TikaFileContentExtractor(
             }
 
             val contentType = metadata.get(HttpHeaders.CONTENT_TYPE)
-            mimeType = contentType?.substringBefore(';')?.lowercase()
-            if (mimeType == null || mimeType == "text/plain" || mimeType == "application/octet-stream") {
-                try {
-                    mimeType = detector.detect(inputStream, metadata)?.toString()?.lowercase()?.substringBefore(';')
-                } catch (e: Throwable) {
-                    log.error(e) { "Detecting MimeType of file failed: ${file.absolutePath}" }
-                }
-            }
+            mimeType = detectMimeType(file, inputStream, metadata, contentType)
 
-            charset = metadata.get(TikaCoreProperties.DETECTED_ENCODING) ?: metadata.get(Metadata.CONTENT_ENCODING)
-                ?: contentType?.split(';')?.firstOrNull { it.lowercase().startsWith("charset=") }?.substringAfter("charset=")
+            charset = detectCharset(metadata, contentType)
         }
 
         val content = contentHandler.toString()
@@ -107,6 +99,23 @@ open class TikaFileContentExtractor(
         null
     } }
 
+
+    protected open fun detectMimeType(file: FileInfo, inputStream: TikaInputStream, metadata: Metadata, contentType: String?): String? {
+        var mimeType = contentType?.substringBefore(';')?.lowercase()
+        if (mimeType == null || mimeType == "text/plain" || mimeType == "application/octet-stream") {
+            try {
+                mimeType = detector.detect(inputStream, metadata)?.toString()?.lowercase()?.substringBefore(';')
+            } catch (e: Throwable) {
+                log.error(e) { "Detecting MimeType of file failed: ${file.absolutePath}" }
+            }
+        }
+
+        return mimeType
+    }
+
+    protected open fun detectCharset(metadata: Metadata, contentType: String?): String? =
+        (metadata.get(TikaCoreProperties.DETECTED_ENCODING) ?: metadata.get(Metadata.CONTENT_ENCODING)
+            ?: contentType?.split(';')?.firstOrNull { it.lowercase().startsWith("charset=") }?.substringAfter("charset="))
 
     protected open fun detectLanguage(content: String, metadata: Metadata, config: ExtractFileContentConfig): String? {
         if (config.detectLanguage && content.isNotBlank()) {
