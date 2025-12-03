@@ -99,10 +99,9 @@ open class TikaFileContentExtractor(
 
         val content = contentHandler.toString()
         val extractionState = determineContentExtractionState(config, hasMoreContent, extractionError)
-        val language = detectLanguage(content, metadata, config)
-        extractionError = determineExtractionError(extractionError, parseRecord)
 
-        FileContentExtractionResult(content, extractionState, FileMetadata(mimeType, charset, language, isEncrypted, extractionError))
+        FileContentExtractionResult(content, extractionState,
+            determineMetadata(content, metadata, config, mimeType, charset, isEncrypted, extractionError, parseRecord))
     } catch (e: Throwable) {
         log.error(e) { "Could not extract content of file $file" }
         null
@@ -133,6 +132,14 @@ open class TikaFileContentExtractor(
         (metadata.get(TikaCoreProperties.DETECTED_ENCODING) ?: metadata.get(Metadata.CONTENT_ENCODING)
             ?: contentType?.split(';')?.firstOrNull { it.lowercase().startsWith("charset=") }?.substringAfter("charset="))
 
+    protected open fun determineMetadata(content: String, metadata: Metadata, config: ExtractFileContentConfig,
+        mimeType: String?, charset: String?, isEncrypted: Boolean, extractionError: Throwable?, parseRecord: ParseRecord): FileMetadata {
+        val language = detectLanguage(content, metadata, config)
+        val extractionError = extractionError ?: parseRecord.exceptions?.firstOrNull()
+
+        return FileMetadata(mimeType, charset, language, isEncrypted, extractionError)
+    }
+
     protected open fun detectLanguage(content: String, metadata: Metadata, config: ExtractFileContentConfig): String? {
         if (config.detectLanguage && content.isNotBlank()) {
             val languageDetectResult = languageDetector.detect(content)
@@ -144,9 +151,6 @@ open class TikaFileContentExtractor(
         // TODO: unify values like these: en, "en", en-US, 'en, en_US', en-au, EN
         return metadata[HttpHeaders.CONTENT_LANGUAGE]?.replace("\"", "") // sometimes language is wrapped in quotes like '"en"'
     }
-
-    fun determineExtractionError(extractionError: Throwable?, parseRecord: ParseRecord): Throwable? =
-        extractionError ?: parseRecord.exceptions?.firstOrNull()
 
 
     protected open fun createParseContext(enableOcr: Boolean): ParseContext = defaultParseContext(enableOcr)
