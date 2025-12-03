@@ -19,18 +19,18 @@ import net.dankito.datafinder.ui.composables.ListView
 import net.dankito.datafinder.ui.composables.dataindex.DataIndexListItem
 import net.dankito.datafinder.ui.composables.forms.Card
 import net.dankito.datafinder.ui.dialogs.AddDataIndexDialog
-import net.dankito.datafinder.ui.service.DI
+import net.dankito.datafinder.ui.state.UiState
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun DataIndicesPanel() {
+fun DataIndicesPanel(uiState: UiState) {
 
-    val indices = DI.uiState.indices.collectAsState().value
+    val indices = uiState.indices.collectAsState().value
 
-    val showAddDataIndexDialog by DI.uiState.showAddDataIndexDialog.collectAsState()
+    val showAddDataIndexDialog by uiState.showAddDataIndexDialog.collectAsState()
 
     fun showAddDataIndexDialog() {
-        DI.uiState.showAddDataIndexDialog.value = true
+        uiState.showAddDataIndexDialog.value = true
     }
 
 
@@ -46,7 +46,7 @@ fun DataIndicesPanel() {
 
             Row(Modifier.padding(top = 6.dp)) {
                 ListView(indices, { it.id }) { dataIndex ->
-                    DataIndexListItem(dataIndex)
+                    DataIndexListItem(dataIndex, uiState)
                 }
             }
         }

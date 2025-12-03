@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import net.dankito.datafinder.ui.config.Colors
+import net.dankito.datafinder.ui.service.DI
 
 @Composable
 fun MainScreen() {
@@ -24,7 +25,7 @@ fun MainScreen() {
 
         Row(Modifier.fillMaxSize().paddingForKeyboardState(isKeyboardVisible, scaffoldPadding).padding(10.dp)) {
             Column(Modifier.width(300.dp)) {
-                DataIndicesPanel()
+                DataIndicesPanel(DI.uiState)
             }
 
             Column(Modifier.fillMaxSize().weight(1f).padding(start = 12.dp)) {

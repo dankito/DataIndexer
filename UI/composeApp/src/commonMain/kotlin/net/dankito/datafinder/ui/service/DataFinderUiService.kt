@@ -5,6 +5,7 @@ import net.dankito.datafinder.index.FileDataIndex
 import net.dankito.datafinder.index.IndexedItem
 import net.dankito.datafinder.search.IndexQuery
 import net.dankito.datafinder.service.DataIndexerService
+import net.dankito.datafinder.ui.model.IndexFilesProgressionModel
 import net.dankito.datafinder.ui.state.UiState
 
 class DataFinderUiService(
@@ -15,7 +16,11 @@ class DataFinderUiService(
     fun getFileIndexStats(index: FileDataIndex) = service.getFileIndexStats(index)
 
     suspend fun addIndex(index: DataIndex) {
-        service.addIndex(index)
+        service.addIndex(index) { progression ->
+            val progressionMap = uiState.indexingProgression.value.toMutableMap()
+            progressionMap[index] = IndexFilesProgressionModel.from(progression)
+            uiState.indexingProgression.tryEmit(progressionMap)
+        }
 
         updateIndicesInUi()
     }

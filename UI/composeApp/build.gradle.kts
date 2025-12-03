@@ -78,6 +78,7 @@ kotlin {
 
             implementation(libs.kmpBase)
             implementation(libs.klf)
+            implementation(libs.concurrentCollections)
 
             // UI
             implementation(libs.filekit)

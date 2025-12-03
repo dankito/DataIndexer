@@ -8,18 +8,24 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.index.FileDataIndex
+import net.dankito.datafinder.ui.composables.LabelledValue
 import net.dankito.datafinder.ui.composables.forms.Card
 import net.dankito.datafinder.ui.config.Colors
 import net.dankito.datafinder.ui.config.Style
+import net.dankito.datafinder.ui.state.UiState
 
 @Composable
-fun DataIndexListItem(index: DataIndex) {
+fun DataIndexListItem(index: DataIndex, uiState: UiState) {
+
+    val progression = uiState.indexingProgression.collectAsState().value[index]
+
 
     Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Column(Modifier.fillMaxWidth().background(Colors.ListItemOnWhiteBackground).padding(horizontal = 6.dp, vertical = 6.dp)) {
@@ -31,6 +37,16 @@ fun DataIndexListItem(index: DataIndex) {
             Row(Modifier.fillMaxWidth().height(24.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (index is FileDataIndex) {
                     Text(index.baseFolder, fontSize = Style.ListItemFontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+
+            if (progression != null) {
+                Column(Modifier.padding(top = 6.dp).fillMaxWidth()) {
+                    LabelledValue("Discovered files", progression.countDiscoveredFiles.toString())
+
+                    LabelledValue("Indexed files", progression.countIndexedFiles.toString())
+
+                    LabelledValue("Progress", progression.progressPercent.toString())
                 }
             }
         }

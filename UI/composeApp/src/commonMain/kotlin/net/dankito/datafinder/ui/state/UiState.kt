@@ -3,7 +3,9 @@ package net.dankito.datafinder.ui.state
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import net.codinux.kotlin.concurrent.collections.ConcurrentMap
 import net.dankito.datafinder.index.DataIndex
+import net.dankito.datafinder.ui.model.IndexFilesProgressionModel
 
 class UiState(persistedIndices: List<DataIndex>) : ViewModel() {
 
@@ -18,6 +20,8 @@ class UiState(persistedIndices: List<DataIndex>) : ViewModel() {
 
 
     val indices = MutableStateFlow<List<DataIndex>>(persistedIndices)
+
+    val indexingProgression = MutableStateFlow<MutableMap<DataIndex, IndexFilesProgressionModel>>(ConcurrentMap())
 
     val showAddDataIndexDialog = MutableStateFlow(false)
 

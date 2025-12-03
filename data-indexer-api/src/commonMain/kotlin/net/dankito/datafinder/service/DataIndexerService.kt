@@ -30,11 +30,13 @@ open class DataIndexerService(
 
     open fun getAllIndices(): List<DataIndex> = repository.getAll()
 
-    open suspend fun addIndex(index: DataIndex) {
+    open suspend fun addIndex(index: DataIndex, onProgress: ((IndexFilesProgression) -> Unit)? = null) {
         repository.add(index)
 
         if (index is FileDataIndex) {
-            indexFiles(index)
+            scope.launch { // do not block till indexing is done, otherwise UI will not be updated of added DataIndex. Listen to onProgress for changes
+                indexFiles(index, onProgress)
+            }
         }
     }
 
