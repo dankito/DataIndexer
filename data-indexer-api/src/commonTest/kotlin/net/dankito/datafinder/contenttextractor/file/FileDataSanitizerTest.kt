@@ -37,4 +37,47 @@ class FileDataSanitizerTest {
         assertThat(result).isEqualTo(FileDataSanitizer.FileExtensionNotFound)
     }
 
+
+    @Test
+    fun languageIsoCode_wrappedInQuotes() {
+        val result = underTest.sanitizeLanguageIsoCode("\"en\"")
+
+        assertThat(result).isEqualTo("en")
+    }
+
+    @Test
+    fun languageIsoCode_wrappedInQuotesWithBackslashes() {
+        val result = underTest.sanitizeLanguageIsoCode("\\\"de\\\"")
+
+        assertThat(result).isEqualTo("de")
+    }
+
+    @Test
+    fun languageIsoCode_underscoreInsteadOfDash() {
+        val result = underTest.sanitizeLanguageIsoCode("de_DE")
+
+        assertThat(result).isEqualTo("de-DE")
+    }
+
+    @Test
+    fun languageIsoCode_languageCodeUppercase() {
+        val result = underTest.sanitizeLanguageIsoCode("EN")
+
+        assertThat(result).isEqualTo("en")
+    }
+
+    @Test
+    fun languageIsoCode_countryCodeLowercase() {
+        val result = underTest.sanitizeLanguageIsoCode("en-us")
+
+        assertThat(result).isEqualTo("en-US")
+    }
+
+    @Test
+    fun languageIsoCode_multipleCommaSeparatedValues() {
+        val result = underTest.sanitizeLanguageIsoCode("en, en_US")
+
+        assertThat(result).isEqualTo("en-US")
+    }
+
 }

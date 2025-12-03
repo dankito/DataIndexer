@@ -29,6 +29,7 @@ open class TikaFileContentExtractor(
     protected val parser: Parser = AutoDetectParser(),
     protected val detector: Detector = DefaultDetector(),
     protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default,
+    protected val dataSanitizer: FileDataSanitizer = FileDataSanitizer.Default,
     protected val languageDetector: LanguageDetector = OptimaizeLangDetector().loadModels(),
 ) : FileContentExtractor {
 
@@ -147,12 +148,12 @@ open class TikaFileContentExtractor(
         if (config.detectLanguage && content.isNotBlank()) {
             val languageDetectResult = languageDetector.detect(content)
             if (languageDetectResult != null && languageDetectResult.isReasonablyCertain) {
-                return languageDetectResult.language
+                return dataSanitizer.sanitizeLanguageIsoCode(languageDetectResult.language)
             }
         }
 
-        // TODO: unify values like these: en, "en", en-US, 'en, en_US', en-au, EN
-        return metadata[HttpHeaders.CONTENT_LANGUAGE]?.replace("\"", "") // sometimes language is wrapped in quotes like '"en"'
+        // unify values like these: en, "en", en-US, 'en, en_US', en-au, EN
+        return metadata[HttpHeaders.CONTENT_LANGUAGE]?.let { dataSanitizer.sanitizeLanguageIsoCode(it) }
     }
 
 

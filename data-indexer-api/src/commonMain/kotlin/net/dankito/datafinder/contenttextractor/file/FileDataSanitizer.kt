@@ -32,4 +32,21 @@ open class FileDataSanitizer {
         return FileExtensionNotFound
     }
 
+
+    open fun sanitizeLanguageIsoCode(isoCode: String): String {
+        var sanitized = isoCode.replace('_', '-').replace("\"", "").replace("\\", "") // sometimes language is wrapped in quotes like '"en"'
+
+        if (sanitized.contains(',')) {
+            val singleValues = sanitized.split(',').map { it.trim() }
+            sanitized = singleValues.firstOrNull { it.contains('-') } ?: singleValues.first()
+        }
+
+        return if (sanitized.contains('-') == false) { // only language code which is lowercase
+            sanitized.lowercase()
+        } else { // language code (lowercase) and country code (uppercase)
+            val (languageCode, countryCode) = sanitized.split('-', limit = 2)
+            "${languageCode.lowercase()}-${countryCode.uppercase()}"
+        }
+    }
+
 }
