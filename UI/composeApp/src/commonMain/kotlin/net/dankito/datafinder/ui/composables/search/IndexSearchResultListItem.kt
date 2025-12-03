@@ -1,5 +1,6 @@
 package net.dankito.datafinder.ui.composables.search
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,7 +22,7 @@ private val service = DI.service
 @Composable
 fun IndexSearchResultListItem(item: IndexedItem) {
 
-    Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp)) {
+    Column(Modifier.fillMaxWidth().clickable { DI.uiState.selectedItem.value = item }.padding(horizontal = 6.dp, vertical = 6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(item.file?.filename ?: "", color = Style.ListItemHeaderTextColor, fontSize = Style.ListItemFontSize,
                 fontWeight = Style.ListItemHeaderWeight, maxLines = 1, overflow = TextOverflow.Ellipsis)

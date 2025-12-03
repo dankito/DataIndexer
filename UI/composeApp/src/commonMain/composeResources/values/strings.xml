@@ -5,9 +5,13 @@
     <!-- common -->
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
     <string name="close">Close</string>
     <string name="add">Add</string>
     <string name="name">Name</string>
+
+    <string name="index">Index</string>
     <string name="folder">Folder</string>
     <string name="folders">Folders</string>
     <string name="files">Files</string>
@@ -31,4 +35,19 @@
     <string name="discovered_files">Discovered files</string>
     <string name="indexed_files">Indexed files</string>
     <string name="progress">Progress</string>
+
+
+    <!-- IndexedItem details -->
+    <string name="details">Details</string>
+    <string name="path">Path</string>
+    <string name="size">Size</string>
+    <string name="created_at">Created</string>
+    <string name="last_modified_at">Last modified</string>
+
+    <string name="file_category">Category</string>
+    <string name="mime_type">MimeType</string>
+    <string name="charset">Charset</string>
+    <string name="language_iso_code">Language</string>
+    <string name="is_encrypted">Is Encrypted?</string>
+    <string name="content_extraction_error">Content Extraction Error</string>
 </resources>

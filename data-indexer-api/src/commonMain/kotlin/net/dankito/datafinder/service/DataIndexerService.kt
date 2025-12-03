@@ -17,6 +17,7 @@ import net.dankito.datafinder.platform.IoOrDefault
 import net.dankito.datafinder.search.FullTextSearchService
 import net.dankito.datafinder.search.IndexData
 import net.dankito.datafinder.search.IndexQuery
+import net.dankito.datetime.Instant
 
 open class DataIndexerService(
     protected val repository: DataIndexRepository,
@@ -82,5 +83,7 @@ open class DataIndexerService(
     open fun formatFileSize(sizeInBytes: Long) = formatService.formatFileSize(sizeInBytes)
 
     open fun formatPercentage(percent: Float) = formatService.formatPercentage(percent)
+
+    open fun formatDateTime(instant: Instant) = formatService.formatDateTime(instant)
 
 }

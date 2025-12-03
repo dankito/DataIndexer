@@ -9,13 +9,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import net.dankito.datafinder.ui.composables.search.IndexedItemDetailsPanel
 import net.dankito.datafinder.ui.config.Colors
 import net.dankito.datafinder.ui.service.DI
 
 @Composable
 fun MainScreen() {
+
+    val selectedItem = DI.uiState.selectedItem.collectAsState().value
 
     val isKeyboardVisible = false // TODO
 
@@ -30,6 +34,12 @@ fun MainScreen() {
 
             Column(Modifier.fillMaxSize().weight(1f).padding(start = 12.dp)) {
                 SearchPanel()
+            }
+
+            if (selectedItem != null) {
+                Column(Modifier.width(350.dp).padding(start = 12.dp)) {
+                    IndexedItemDetailsPanel(selectedItem)
+                }
             }
         }
     }

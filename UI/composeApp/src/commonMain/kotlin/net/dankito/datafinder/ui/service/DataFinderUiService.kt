@@ -7,6 +7,7 @@ import net.dankito.datafinder.search.IndexQuery
 import net.dankito.datafinder.service.DataIndexerService
 import net.dankito.datafinder.ui.model.IndexFilesProgressionModel
 import net.dankito.datafinder.ui.state.UiState
+import net.dankito.datetime.Instant
 
 class DataFinderUiService(
     private val uiState: UiState,
@@ -38,6 +39,8 @@ class DataFinderUiService(
     fun formatFileSize(sizeInBytes: Long) = service.formatFileSize(sizeInBytes)
 
     fun formatPercentage(percent: Float) = service.formatPercentage(percent)
+
+    fun formatDateTime(instant: Instant) = service.formatDateTime(instant)
 
 
     suspend fun search(searchTerm: String): List<IndexedItem> = service.search(IndexQuery(searchTerm))

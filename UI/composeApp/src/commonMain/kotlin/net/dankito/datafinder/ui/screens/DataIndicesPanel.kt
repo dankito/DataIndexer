@@ -34,7 +34,7 @@ fun DataIndicesPanel(uiState: UiState) {
     }
 
 
-    Card(Modifier.fillMaxHeight().fillMaxWidth()) {
+    Card {
         Column(Modifier.fillMaxSize().padding(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(Res.string.indices), style = MaterialTheme.typography.titleMedium)

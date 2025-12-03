@@ -1,0 +1,80 @@
+package net.dankito.datafinder.ui.composables.search
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import net.dankito.datafinder.composeapp.generated.resources.*
+import net.dankito.datafinder.file.FileTypeCategory
+import net.dankito.datafinder.index.IndexedItem
+import net.dankito.datafinder.ui.composables.CloseButton
+import net.dankito.datafinder.ui.composables.LabelledValue
+import net.dankito.datafinder.ui.composables.forms.Card
+import net.dankito.datafinder.ui.service.DI
+import org.jetbrains.compose.resources.stringResource
+
+private val service = DI.service
+
+@Composable
+fun IndexedItemDetailsPanel(item: IndexedItem) {
+
+    Card {
+        Column(Modifier.fillMaxSize().padding(8.dp)) {
+            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(Res.string.details), style = MaterialTheme.typography.titleMedium)
+
+                Spacer(Modifier.weight(1f))
+
+                CloseButton { DI.uiState.selectedItem.value = null }
+            }
+
+            DetailsSections {
+                LabelledValue(Res.string.index, service.getIndexForItem(item).name)
+            }
+
+            item.file?.let { file ->
+                DetailsSections {
+                    LabelledValue(Res.string.name, file.filename)
+                    LabelledValue(Res.string.path, file.pathRelativeToBaseFolder, maxLines = 2, TextOverflow.MiddleEllipsis)
+                }
+
+                // TODO: show ContentExtractionState and content length
+
+                DetailsSections {
+                    LabelledValue(Res.string.size, service.formatFileSize(file.size))
+                    LabelledValue(Res.string.created_at, service.formatDateTime(file.createdAt))
+                    LabelledValue(Res.string.last_modified_at, service.formatDateTime(file.lastModifiedAt))
+                }
+            }
+
+            item.fileMetadata?.let { metadata ->
+                DetailsSections {
+                    // TODO: translate FileTypeCategories
+                    LabelledValue(Res.string.file_category, metadata.category.takeUnless { it == FileTypeCategory.Unknown }?.name)
+                    LabelledValue(Res.string.mime_type, metadata.mimeType)
+                    LabelledValue(Res.string.charset, metadata.charset)
+                    LabelledValue(Res.string.language_iso_code, metadata.languageIsoCode)
+
+                    if (metadata.isEncrypted) {
+                        LabelledValue(Res.string.is_encrypted, stringResource(Res.string.yes))
+                    }
+                    if (metadata.extractionError != null) {
+                        // TODO: make extractionError (de-)serializable
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun DetailsSections(content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        content()
+    }
+}

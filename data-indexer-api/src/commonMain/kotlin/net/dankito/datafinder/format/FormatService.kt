@@ -1,11 +1,19 @@
 package net.dankito.datafinder.format
 
+import net.dankito.datetime.Instant
+import net.dankito.datetime.LocalDateTime
+import net.dankito.datetime.format.pattern.DateTimeComponentFormatter
+import net.dankito.datetime.format.pattern.DateTimeFormatPatternParser
+
 open class FormatService {
 
     companion object {
         private const val unit = 1024.0
 
         private val units = listOf("KB", "MB", "GB", "TB", "PB", "EB")
+
+        // TODO: localize
+        private val dateTimeFormat = DateTimeFormatPatternParser.Default.parse("HH:mm:ss dd.MM.yy")
 
         val Default = FormatService()
     }
@@ -30,6 +38,12 @@ open class FormatService {
 
     open fun formatPercentage(percent: Float): String =
         formatWithTwoDecimals(percent.toDouble()) + " %"
+
+    open fun formatDateTime(instant: Instant): String =
+        formatDateTime(instant.toLocalDateTimeAtSystemTimeZone())
+
+    open fun formatDateTime(dateTime: LocalDateTime): String =
+        DateTimeComponentFormatter.Default.format(dateTime, dateTimeFormat)
 
 
     protected open fun formatWithTwoDecimals(value: Double): String {
