@@ -1,0 +1,103 @@
+package net.dankito.datafinder.ui.dialogs
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import net.codinux.kotlin.platform.Platform
+import net.codinux.kotlin.platform.PlatformType
+import net.dankito.datafinder.composeapp.generated.resources.*
+import net.dankito.datafinder.ui.composables.CloseButton
+import net.dankito.datafinder.ui.composables.HeaderText
+import net.dankito.datafinder.ui.composables.forms.Card
+import net.dankito.datafinder.ui.config.Colors
+import net.dankito.datafinder.ui.config.Style
+import net.dankito.datafinder.ui.extensions.applyPlatformSpecificPaddingIf
+import net.dankito.datafinder.ui.extensions.copy
+import net.dankito.datafinder.ui.service.DI
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun BaseDialog(
+    title: String? = null,
+    centerTitle: Boolean = false,
+    titleBarVisible: Boolean = true,
+    confirmButtonVisible: Boolean = true,
+    confirmButtonTitle: String = stringResource(Res.string.ok),
+    confirmButtonEnabled: Boolean = true,
+    dismissButtonTitle: String = stringResource(Res.string.cancel),
+    showProgressIndicatorOnConfirmButton: Boolean = false,
+    useMoreThanPlatformDefaultWidthOnSmallScreens: Boolean = false,
+    restrictMaxHeightForFullHeightDialogs: Boolean = false,
+    backgroundColor: Color = Colors.MainBackgroundColor,
+    callOnDismissAfterOnConfirm: Boolean = true,
+    onDismiss: () -> Unit,
+    onConfirm: (() -> Unit)? = null,
+    properties: DialogProperties = DialogProperties(),
+    content: @Composable () -> Unit
+) {
+
+    val isCompactScreen = DI.uiState.uiType.collectAsState().value.isCompactScreen
+
+    val overwriteDefaultWidth = useMoreThanPlatformDefaultWidthOnSmallScreens && isCompactScreen
+
+    val isKeyboardVisible = DI.uiState.isKeyboardVisible.collectAsState().value
+
+
+    Dialog(onDismissRequest = onDismiss, if (overwriteDefaultWidth) properties.copy(usePlatformDefaultWidth = false) else properties) {
+        Card(Modifier.let { if (overwriteDefaultWidth) it.fillMaxWidth(0.95f) else it }.let { if (restrictMaxHeightForFullHeightDialogs) it.fillMaxHeight(0.97f) else it },
+            backgroundColor = backgroundColor) {
+            Column(Modifier.applyPlatformSpecificPaddingIf(overwriteDefaultWidth && isKeyboardVisible, 8.dp).background(backgroundColor).padding(horizontal = 8.dp)) {
+
+                if (titleBarVisible) {
+                    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp).height(32.dp), verticalAlignment = Alignment.CenterVertically) {
+                        HeaderText(title ?: "", Modifier.fillMaxWidth().weight(1f), textColor = Style.DialogTitleTextColor, textAlign = if (centerTitle) TextAlign.Center else TextAlign.Start)
+
+                        if (Platform.type != PlatformType.Android) { // for iOS it's also relevant due to the missing back gesture / back button
+                            CloseButton(onClick = onDismiss)
+                        }
+                    }
+                }
+
+                Row(Modifier.fillMaxWidth().weight(0.5f, false)) {
+                    content()
+                }
+
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp).height(if (showProgressIndicatorOnConfirmButton) 44.dp else 32.dp)) {
+                    TextButton(onClick = onDismiss, Modifier.weight(0.5f)) {
+                        Text(dismissButtonTitle, color = Colors.HighlightedTextColor, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    }
+
+                    if (confirmButtonVisible) {
+                        TextButton(
+                            modifier = Modifier.weight(0.5f),
+                            enabled = confirmButtonEnabled && showProgressIndicatorOnConfirmButton == false,
+                            onClick = {
+                                onConfirm?.invoke()
+                                if (callOnDismissAfterOnConfirm) {
+                                    onDismiss()
+                                }
+                            }
+                        ) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                if (showProgressIndicatorOnConfirmButton) {
+                                    CircularProgressIndicator(Modifier.padding(end = 6.dp).size(36.dp), color = Colors.HighlightedTextColor)
+                                }
+
+                                Text(confirmButtonTitle, color = Colors.HighlightedTextColor, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

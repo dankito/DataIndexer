@@ -6,8 +6,19 @@
     <string name="ok">OK</string>
     <string name="cancel">Abbrechen</string>
     <string name="close">Schließen</string>
+    <string name="add">Hinzufügen</string>
+    <string name="name">Name</string>
+    <string name="folder">Ordner</string>
+
+    <string name="close_dialog_content_description">Dialog schließen</string>
+
 
     <string name="search">Suche</string>
 
+
+    <!-- Data index -->
     <string name="indices">Indices</string>
+
+    <string name="add_data_index_dialog_title">Index hinzufügen</string>
+    <string name="add_data_index_content_description">Index hinzufügen</string>
 </resources>

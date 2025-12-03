@@ -7,7 +7,18 @@ import androidx.compose.ui.unit.sp
 
 object Style {
 
-    val ListItemHeaderTextColor: Color = Colors.Zinc500
+
+    val DialogTitleTextColor: Color = Colors.Zinc500
+
+
+    val HeaderFontSize = 20.sp
+
+    val HeaderTextColor: Color = Color.Black // TODO: find a better one like a dark gray
+
+    val HeaderFontWeight: FontWeight = FontWeight.SemiBold
+
+
+    val ListItemHeaderTextColor: Color = Colors.Zinc700
 
     val ListItemHeaderWeight = FontWeight.SemiBold // couldn't believe it, the FontWeights look different on Desktop and Android
 
