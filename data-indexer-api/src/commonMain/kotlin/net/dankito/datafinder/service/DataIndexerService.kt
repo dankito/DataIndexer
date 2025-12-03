@@ -39,6 +39,8 @@ open class DataIndexerService(
         fullTextSearch.search(query)
 
 
+    open fun getFileIndexStats(index: FileDataIndex) = filesystem.getFileIndexStats(index)
+
     open suspend fun indexFiles(index: FileDataIndex, onProgress: ((IndexFilesProgression) -> Unit)? = null) = Stopwatch.logDuration("Indexing files in ${index.name}") {
         val progression = IndexFilesProgression(onProgress)
         val processor = IndexFilesProcessor(index, fileContentExtractor, fullTextSearch, fileTypeCategorizer, scope)
@@ -64,7 +66,6 @@ open class DataIndexerService(
 
         indexingFinished(progression)
     }
-
 
     protected open fun indexingFinished(progression: IndexFilesProgression) {
         progression.setAllFilesIndexed()

@@ -3,8 +3,11 @@ package net.dankito.datafinder.filesystem
 import assertk.assertThat
 import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.hasSize
+import assertk.assertions.isEmpty
 import assertk.assertions.isNotEmpty
 import net.codinux.log.logger
+import net.dankito.datafinder.filesystem.filter.FileFilter
+import net.dankito.datafinder.index.FileDataIndex
 import net.dankito.datafinder.test.TestConstants
 import org.junit.AfterClass
 import org.junit.BeforeClass
@@ -117,6 +120,36 @@ class JavaNioFilesystemWalkerTest {
         val subDirectories = underTest.getSubDirectories(TestConstants.IndexBasePath.absolutePathString())
 
         assertThat(subDirectories).isNotEmpty()
+    }
+
+
+    @Test
+    fun getFileIndexStats() {
+        val stats = underTest.getFileIndexStats(FileDataIndex("", ExcludeDirectoriesTestFolder.absolutePathString(),
+            FileFilter(excludeDirectories = setOf("node_modules"))))
+
+        assertThat(stats.files).hasSize(2)
+        assertThat(stats.files.map { it.filename }).containsExactlyInAnyOrder("settings.gradle.kts", "build.gradle.kts")
+
+        assertThat(stats.subFolders).hasSize(2)
+        assertThat(stats.subFolders.map { it.pathRelativeToBaseFolder }).containsExactlyInAnyOrder(".git", "src")
+        assertThat(stats.subFolders.first { it.pathRelativeToBaseFolder == ".git" }.files).hasSize(20)
+        assertThat(stats.excludedDirectories).containsExactlyInAnyOrder("node_modules")
+
+        val srcFolder = stats.subFolders.first { it.pathRelativeToBaseFolder == "src" }
+        assertThat(srcFolder.files).isEmpty()
+        assertThat(srcFolder.subFolders).hasSize(1)
+        assertThat(srcFolder.subFolders.map { it.pathRelativeToBaseFolder }).containsExactlyInAnyOrder("src/main")
+
+        val srcMainFolder = srcFolder.subFolders.first { it.pathRelativeToBaseFolder == "src/main" }
+        assertThat(srcMainFolder.files).isEmpty()
+        assertThat(srcMainFolder.subFolders).hasSize(1)
+        assertThat(srcMainFolder.subFolders.map { it.pathRelativeToBaseFolder }).containsExactlyInAnyOrder("src/main/kotlin")
+
+        val srcMainKotlinFolder = srcMainFolder.subFolders.first { it.pathRelativeToBaseFolder == "src/main/kotlin" }
+        assertThat(srcMainKotlinFolder.files).hasSize(1)
+        assertThat(srcMainKotlinFolder.subFolders).isEmpty()
+        assertThat(srcMainKotlinFolder.files.map { it.filename }).containsExactlyInAnyOrder("Main.kt")
     }
 
 }
