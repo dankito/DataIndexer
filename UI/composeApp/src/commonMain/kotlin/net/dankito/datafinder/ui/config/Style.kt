@@ -13,7 +13,7 @@ object Style {
 
     val HeaderFontSize = 20.sp
 
-    val HeaderTextColor: Color = Color.Black // TODO: find a better one like a dark gray
+    val HeaderTextColor: Color = Colors.Zinc500
 
     val HeaderFontWeight: FontWeight = FontWeight.SemiBold
 

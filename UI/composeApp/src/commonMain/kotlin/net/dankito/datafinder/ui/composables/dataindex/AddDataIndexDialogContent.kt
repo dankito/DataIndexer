@@ -2,7 +2,9 @@ package net.dankito.datafinder.ui.composables.dataindex
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -38,8 +40,8 @@ fun AddDataIndexDialogContent(viewModel: AddDataIndexViewModel) {
 
 
     Column {
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.fillMaxWidth().padding(4.dp)) {
+        Card(Modifier) {
+            Column(Modifier.padding(4.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     AddDataIndexTextField(name, Res.string.name) { viewModel.updateName(it) }
                 }
@@ -52,6 +54,12 @@ fun AddDataIndexDialogContent(viewModel: AddDataIndexViewModel) {
                     }
                 }
             }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        Card(Modifier) {
+            DataIndexPreview(viewModel.toDataIndex())
         }
     }
 }

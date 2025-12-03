@@ -8,6 +8,7 @@ import net.dankito.datafinder.contenttextractor.file.FileContentExtractor
 import net.dankito.datafinder.file.FileTypeCategorizer
 import net.dankito.datafinder.filesystem.FileInfo
 import net.dankito.datafinder.filesystem.FilesystemWalker
+import net.dankito.datafinder.format.FileSizeFormatter
 import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.index.FileDataIndex
 import net.dankito.datafinder.index.IndexFilesProgression
@@ -22,6 +23,7 @@ open class DataIndexerService(
     protected val fileContentExtractor: FileContentExtractor,
     protected val fullTextSearch: FullTextSearchService,
     protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default,
+    protected val fileSizeFormatter: FileSizeFormatter = FileSizeFormatter.Default,
     protected val scope: CoroutineScope = CoroutineScope(Dispatchers.IoOrDefault),
 ) {
 
@@ -70,5 +72,8 @@ open class DataIndexerService(
     protected open fun indexingFinished(progression: IndexFilesProgression) {
         progression.setAllFilesIndexed()
     }
+
+
+    fun formatFileSize(sizeInBytes: Long) = fileSizeFormatter.formatFileSize(sizeInBytes)
 
 }
