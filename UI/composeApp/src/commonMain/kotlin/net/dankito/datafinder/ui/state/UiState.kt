@@ -21,6 +21,8 @@ class UiState(persistedIndices: List<DataIndex>) : ViewModel() {
 
     val indices = MutableStateFlow<List<DataIndex>>(persistedIndices)
 
+    val indicesById = MutableStateFlow<Map<String, DataIndex>>(persistedIndices.associateBy { it.id })
+
     val indexingProgression = MutableStateFlow<MutableMap<DataIndex, IndexFilesProgressionModel>>(ConcurrentMap())
 
     val showAddDataIndexDialog = MutableStateFlow(false)

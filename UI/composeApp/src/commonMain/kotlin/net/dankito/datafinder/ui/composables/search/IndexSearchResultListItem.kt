@@ -14,6 +14,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.dankito.datafinder.index.IndexedItem
 import net.dankito.datafinder.ui.config.Style
+import net.dankito.datafinder.ui.service.DI
+
+private val service = DI.service
 
 @Composable
 fun IndexSearchResultListItem(item: IndexedItem) {
@@ -27,6 +30,9 @@ fun IndexSearchResultListItem(item: IndexedItem) {
         Spacer(Modifier.height(6.dp))
 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(service.getIndexForItem(item).name, Modifier.padding(end = 4.dp), color = Style.ListItemHeaderTextColor, fontSize = Style.ListItemFontSize,
+                fontWeight = Style.ListItemHeaderWeight, maxLines = 1, overflow = TextOverflow.Ellipsis)
+
             Text(item.file?.pathRelativeToBaseFolder ?: "", fontSize = Style.ListItemFontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

@@ -26,8 +26,13 @@ class DataFinderUiService(
     }
 
     private suspend fun updateIndicesInUi() {
-        uiState.indices.emit(service.getAllIndices())
+        val indices = service.getAllIndices()
+        uiState.indices.emit(indices)
+        uiState.indicesById.emit(indices.associateBy { it.id })
     }
+
+    fun getIndexForItem(item: IndexedItem): DataIndex =
+        uiState.indicesById.value[item.indexId]!!
 
 
     fun formatFileSize(sizeInBytes: Long) = service.formatFileSize(sizeInBytes)
