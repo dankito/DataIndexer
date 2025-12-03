@@ -2,7 +2,6 @@ package net.dankito.datafinder.ui.composables
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,7 +21,7 @@ fun IconButton(icon: ImageVector, contentDescription: StringResource, color: Col
 
 @Composable
 fun IconButton(icon: ImageVector, contentDescription: String, color: Color = Colors.HighlightedTextColor, size: Dp = 28.dp, onClick: () -> Unit) {
-    TextButton(onClick, colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent), contentPadding = PaddingValues(0.dp), modifier = Modifier.size(size)) {
+    TextButton(onClick, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(size)) {
         Icon(icon, contentDescription, Modifier.size(size), tint = color)
     }
 }
