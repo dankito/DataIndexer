@@ -14,6 +14,7 @@ import org.apache.tika.metadata.TikaCoreProperties
 import org.apache.tika.parser.AutoDetectParser
 import org.apache.tika.parser.ParseContext
 import org.apache.tika.parser.Parser
+import org.apache.tika.parser.ocr.TesseractOCRConfig
 import org.apache.tika.parser.pdf.OCRPageCounter
 import org.apache.tika.parser.pdf.PDFParserConfig
 import org.apache.tika.sax.BodyContentHandler
@@ -26,15 +27,25 @@ open class TikaFileContentExtractor(
 ) : FileContentExtractor {
 
     companion object {
-        fun defaultParseContext(): ParseContext {
+        fun defaultParseContext(enableOcr: Boolean): ParseContext {
             val config = PDFParserConfig()
-            config.setOcrStrategy(PDFParserConfig.OCR_STRATEGY.AUTO)
-            config.ocrDPI = 600
-            config.ocrImageType = PDFParserConfig.TikaImageType.RGB
+            if (enableOcr) {
+                config.setOcrStrategy(PDFParserConfig.OCR_STRATEGY.AUTO)
+                config.ocrDPI = 300
+                config.ocrImageType = PDFParserConfig.TikaImageType.GRAY
+            } else {
+                config.setOcrStrategy(PDFParserConfig.OCR_STRATEGY.NO_OCR)
+                config.imageStrategy = PDFParserConfig.IMAGE_STRATEGY.NONE
+            }
+
+            val ocrConfig = TesseractOCRConfig().apply {
+                isSkipOcr = !!!enableOcr
+            }
 
             return ParseContext().apply {
                 this.set(PDFParserConfig::class.java, config)
                 this.set(OCRPageCounter::class.java, OCRPageCounter())
+                this.set(TesseractOCRConfig::class.java, ocrConfig)
             }
         }
     }
@@ -50,7 +61,8 @@ open class TikaFileContentExtractor(
         val metadata = Metadata().apply {
             this.set(TikaCoreProperties.RESOURCE_NAME_KEY, file.absolutePath)
         }
-        val parseContext: ParseContext = createParseContext()
+        val parseContext: ParseContext = createParseContext(config.applyOcrIfApplicable)
+
 
         var mimeType: String? = null
         var charset: String? = null
@@ -89,6 +101,6 @@ open class TikaFileContentExtractor(
         null
     } }
 
-    protected open fun createParseContext(): ParseContext = defaultParseContext()
+    protected open fun createParseContext(enableOcr: Boolean): ParseContext = defaultParseContext(enableOcr)
 
 }

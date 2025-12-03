@@ -13,7 +13,12 @@ data class ExtractFileContentConfig(
      * Choose this number wisely. If you set it too high, for a large amount to index files and large files this
      * will cause an out of memory exception otherwise.
      */
-    val maxExtractedCharacters: Int = 100_000
+    val maxExtractedCharacters: Int = 100_000,
+
+    /**
+     * If OCR should be applied on images and images in PDFs.
+     */
+    val applyOcrIfApplicable: Boolean = true,
 ) {
     companion object {
         val Default = ExtractFileContentConfig()
