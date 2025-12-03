@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import net.dankito.datafinder.composeapp.generated.resources.*
 import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.index.FileDataIndex
 import net.dankito.datafinder.ui.composables.LabelledValue
@@ -45,11 +46,11 @@ fun DataIndexListItem(index: DataIndex, uiState: UiState) {
 
             if (progression != null) {
                 Column(Modifier.padding(top = 6.dp).fillMaxWidth()) {
-                    LabelledValue("Discovered files", progression.countDiscoveredFiles.toString())
+                    LabelledValue(Res.string.discovered_files, progression.countDiscoveredFiles.toString())
 
-                    LabelledValue("Indexed files", progression.countIndexedFiles.toString())
+                    LabelledValue(Res.string.indexed_files, progression.countIndexedFiles.toString())
 
-                    LabelledValue("Progress", service.formatPercentage(progression.progressPercent))
+                    LabelledValue(Res.string.progress, service.formatPercentage(progression.progressPercent))
                 }
             }
         }
