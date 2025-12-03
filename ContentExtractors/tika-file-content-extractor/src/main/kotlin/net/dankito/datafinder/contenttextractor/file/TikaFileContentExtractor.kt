@@ -70,6 +70,7 @@ open class TikaFileContentExtractor(
         var mimeType: String? = null
         var charset: String? = null
         var isEncrypted = false
+        var hasMoreContent = false
         var extractionError: Throwable? = null
 
         TikaInputStream.get(Path(file.absolutePath)).use { inputStream ->
@@ -79,6 +80,9 @@ open class TikaFileContentExtractor(
                 isEncrypted = true
             } catch (_: WriteLimitReachedException) {
                 // no-op, this is what we expect to happen when we set a write limit (WriteLimitReachedException = Tika's way to tell write limit reached)
+                if (config.extractOnlyMetadata == false) {
+                    hasMoreContent = true
+                }
             } catch (e: Throwable) {
                 extractionError = e
                 log.error(e) { "Could not extract content of file ${file.absolutePath}" }
@@ -91,14 +95,22 @@ open class TikaFileContentExtractor(
         }
 
         val content = contentHandler.toString()
+        val extractionState = determineContentExtractionState(config, hasMoreContent, extractionError)
         val language = detectLanguage(content, metadata, config)
 
-        FileContentExtractionResult(content, FileMetadata(mimeType, charset, language, isEncrypted, extractionError))
+        FileContentExtractionResult(content, extractionState, FileMetadata(mimeType, charset, language, isEncrypted, extractionError))
     } catch (e: Throwable) {
         log.error(e) { "Could not extract content of file $file" }
         null
     } }
 
+
+    protected open fun determineContentExtractionState(config: ExtractFileContentConfig, hasMoreContent: Boolean, extractionError: Throwable?): ContentExtractionState = when {
+        config.extractOnlyMetadata -> ContentExtractionState.NotTriedToExtractContentYet
+        extractionError != null -> ContentExtractionState.ContentExtractionFailed
+        hasMoreContent -> ContentExtractionState.ContentPartiallyExtracted
+        else -> ContentExtractionState.ContentFullyExtracted
+    }
 
     protected open fun detectMimeType(file: FileInfo, inputStream: TikaInputStream, metadata: Metadata, contentType: String?): String? {
         var mimeType = contentType?.substringBefore(';')?.lowercase()
