@@ -7,6 +7,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
 import net.codinux.log.logger
 import net.codinux.util.stopwatch.Stopwatch
+import net.dankito.datafinder.contenttextractor.file.ExtractFileContentConfig
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractionResult
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractor
 import net.dankito.datafinder.file.FileTypeCategorizer
@@ -88,7 +89,7 @@ open class IndexFilesProcessor(
 
 
     protected open fun processFile(file: FileInfo) {
-        val content = fileContentExtractor.extractFileContent(file, index.filter.isContentExtractionSkipped(file), index.config.maxExtractedCharacters)
+        val content = fileContentExtractor.extractFileContent(file, ExtractFileContentConfig(index.filter.isContentExtractionSkipped(file), index.config.maxExtractedCharacters))
         indexFile(file, content)
     }
 

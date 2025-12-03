@@ -43,8 +43,10 @@ open class TikaFileContentExtractor(
     protected val log by logger()
 
 
-    override fun extractFileContent(file: FileInfo, extractOnlyMetadata: Boolean, maxExtractedCharacters: Int): FileContentExtractionResult? = Stopwatch.measureAndToStatistics("Extract ${file.extension}") { try {
-        val contentHandler: ContentHandler = BodyContentHandler(if (extractOnlyMetadata) 0 else if (maxExtractedCharacters < 0) -1 else maxExtractedCharacters) // -1 = Tika's value for: no limit on text length
+    override fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? = Stopwatch.measureAndToStatistics("Extract ${file.extension}") { try {
+        val contentHandler: ContentHandler = BodyContentHandler(if (config.extractOnlyMetadata) 0
+                                            else if (config.maxExtractedCharacters < 0) -1 // -1 = Tika's value for: no limit on text length
+                                            else config.maxExtractedCharacters)
         val metadata = Metadata().apply {
             this.set(TikaCoreProperties.RESOURCE_NAME_KEY, file.absolutePath)
         }
