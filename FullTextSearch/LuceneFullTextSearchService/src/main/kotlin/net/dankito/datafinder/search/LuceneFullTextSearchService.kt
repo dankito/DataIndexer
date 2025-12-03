@@ -61,7 +61,7 @@ open class LuceneFullTextSearchService(
             // FileInfo
             listOf(fieldBuilder.keywordField(Fields.Path, file.absolutePath, false)),
             listOf(fieldBuilder.textField(Fields.Filename, file.filename, false)),
-            listOf(fieldBuilder.keywordField(Fields.FileExtension, file.extension, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.FileExtension, file.extension, false)),
             fieldBuilder.longField(Fields.FileSize, file.size, false),
 
             fieldBuilder.instantField(Fields.CreatedAt, file.createdAt.toJavaInstant(), false),

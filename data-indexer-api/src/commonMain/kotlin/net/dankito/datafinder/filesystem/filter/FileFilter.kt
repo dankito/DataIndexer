@@ -16,7 +16,7 @@ data class FileFilter(
 
     fun isFileExcluded(file: FileInfo): Boolean = isFileExtensionExcluded(file.extension)
 
-    fun isFileExtensionExcluded(extension: String): Boolean =
+    fun isFileExtensionExcluded(extension: String?): Boolean =
         if (includeExtensions.isNotEmpty()) {
             extension !in includeExtensions // if includeExtensions is set, then only extensions in includeExtensions will be processed
         } else {
@@ -26,6 +26,6 @@ data class FileFilter(
 
     fun isContentExtractionSkipped(file: FileInfo): Boolean = isContentExtractionSkipped(file.extension)
 
-    fun isContentExtractionSkipped(extension: String): Boolean = extension in skipContentExtractionForExtensions
+    fun isContentExtractionSkipped(extension: String?): Boolean = extension in skipContentExtractionForExtensions
 
 }

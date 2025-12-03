@@ -22,9 +22,9 @@ import org.jetbrains.compose.resources.stringResource
 private val service = DI.service
 
 @Composable
-fun DataIndexFileStatsListItem(fileExtension: String, fileStats: FileStats) {
+fun DataIndexFileStatsListItem(fileExtension: String?, fileStats: FileStats) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(fileExtension, fontWeight = FontWeight.SemiBold)
+        Text(fileExtension ?: "", fontWeight = FontWeight.SemiBold)
 
         Spacer(Modifier.weight(1f))
 

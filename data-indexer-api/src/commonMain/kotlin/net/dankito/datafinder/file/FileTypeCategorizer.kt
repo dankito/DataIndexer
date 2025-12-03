@@ -19,7 +19,7 @@ open class FileTypeCategorizer {
     }
 
 
-    open fun categorize(fileExtension: String, mimeType: String? = null): FileTypeCategory =
+    open fun categorize(fileExtension: String?, mimeType: String? = null): FileTypeCategory =
         categorizeByMimeType(mimeType) ?: when (fileExtension) {
             in imageExtensions -> FileTypeCategory.Image
             in audioExtensions -> FileTypeCategory.Audio
