@@ -31,6 +31,9 @@ dependencies {
     implementation("org.apache.tika:tika-langdetect-optimaize:$tikaVersion")
 //    implementation("org.apache.tika:tika-langdetect-opennlp:$tikaVersion")
 
+    // Bridge Apache POI's Log4j API calls into SLF4J
+    implementation("org.apache.logging.log4j:log4j-to-slf4j:2.25.2")
+
     implementation(libs.klf)
 
     implementation(libs.stopwatch)
