@@ -29,7 +29,10 @@ class DataFinderUiService(
         uiState.indices.emit(service.getAllIndices())
     }
 
+
     fun formatFileSize(sizeInBytes: Long) = service.formatFileSize(sizeInBytes)
+
+    fun formatPercentage(percent: Float) = service.formatPercentage(percent)
 
 
     suspend fun search(searchTerm: String): List<IndexedItem> = service.search(IndexQuery(searchTerm))

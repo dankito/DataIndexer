@@ -1,17 +1,17 @@
 package net.dankito.datafinder.format
 
-class FileSizeFormatter {
+open class FormatService {
 
     companion object {
         private const val unit = 1024.0
 
         private val units = listOf("KB", "MB", "GB", "TB", "PB", "EB")
 
-        val Default = FileSizeFormatter()
+        val Default = FormatService()
     }
 
 
-    fun formatFileSize(sizeInBytes: Long): String {
+    open fun formatFileSize(sizeInBytes: Long): String {
         if (sizeInBytes < 1024) {
             return "$sizeInBytes B"
         }
@@ -27,7 +27,12 @@ class FileSizeFormatter {
         return formatWithTwoDecimals(value) + " " + units[index - 1]
     }
 
-    private fun formatWithTwoDecimals(value: Double): String {
+
+    open fun formatPercentage(percent: Float): String =
+        formatWithTwoDecimals(percent.toDouble()) + " %"
+
+
+    protected open fun formatWithTwoDecimals(value: Double): String {
         val rounded = kotlin.math.round(value * 100.0) / 100.0
         var text = rounded.toString()
 

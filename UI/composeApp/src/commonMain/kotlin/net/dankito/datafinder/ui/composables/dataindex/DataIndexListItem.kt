@@ -19,7 +19,10 @@ import net.dankito.datafinder.ui.composables.LabelledValue
 import net.dankito.datafinder.ui.composables.forms.Card
 import net.dankito.datafinder.ui.config.Colors
 import net.dankito.datafinder.ui.config.Style
+import net.dankito.datafinder.ui.service.DI
 import net.dankito.datafinder.ui.state.UiState
+
+private val service = DI.service
 
 @Composable
 fun DataIndexListItem(index: DataIndex, uiState: UiState) {
@@ -46,7 +49,7 @@ fun DataIndexListItem(index: DataIndex, uiState: UiState) {
 
                     LabelledValue("Indexed files", progression.countIndexedFiles.toString())
 
-                    LabelledValue("Progress", progression.progressPercent.toString())
+                    LabelledValue("Progress", service.formatPercentage(progression.progressPercent))
                 }
             }
         }

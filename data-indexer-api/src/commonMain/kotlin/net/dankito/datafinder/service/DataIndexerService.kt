@@ -7,7 +7,7 @@ import net.codinux.util.stopwatch.Stopwatch
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractor
 import net.dankito.datafinder.file.FileTypeCategorizer
 import net.dankito.datafinder.filesystem.FilesystemWalker
-import net.dankito.datafinder.format.FileSizeFormatter
+import net.dankito.datafinder.format.FormatService
 import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.index.FileDataIndex
 import net.dankito.datafinder.index.IndexFilesProgression
@@ -24,7 +24,7 @@ open class DataIndexerService(
     protected val fileContentExtractor: FileContentExtractor,
     protected val fullTextSearch: FullTextSearchService,
     protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default,
-    protected val fileSizeFormatter: FileSizeFormatter = FileSizeFormatter.Default,
+    protected val formatService: FormatService = FormatService.Default,
     protected val scope: CoroutineScope = CoroutineScope(Dispatchers.IoOrDefault),
 ) {
 
@@ -79,6 +79,8 @@ open class DataIndexerService(
     }
 
 
-    fun formatFileSize(sizeInBytes: Long) = fileSizeFormatter.formatFileSize(sizeInBytes)
+    open fun formatFileSize(sizeInBytes: Long) = formatService.formatFileSize(sizeInBytes)
+
+    open fun formatPercentage(percent: Float) = formatService.formatPercentage(percent)
 
 }
