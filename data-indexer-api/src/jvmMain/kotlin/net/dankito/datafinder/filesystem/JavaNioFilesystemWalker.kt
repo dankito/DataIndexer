@@ -1,6 +1,7 @@
 package net.dankito.datafinder.filesystem
 
 import net.codinux.log.logger
+import net.dankito.datafinder.contenttextractor.file.FileDataSanitizer
 import net.dankito.datetime.toKmpInstant
 import java.io.IOException
 import java.nio.file.FileVisitResult
@@ -13,9 +14,10 @@ import kotlin.io.path.absolutePathString
 import kotlin.io.path.extension
 import kotlin.io.path.name
 import kotlin.io.path.pathString
-import kotlin.io.path.relativeTo
 
-open class JavaNioFilesystemWalker : FilesystemWalker {
+open class JavaNioFilesystemWalker(
+    protected val dataSanitizer: FileDataSanitizer = FileDataSanitizer.Default,
+) : FilesystemWalker {
 
     private val log by logger()
 
@@ -53,7 +55,7 @@ open class JavaNioFilesystemWalker : FilesystemWalker {
         pathRelativeToBaseFolder = startFolder.relativize(path).pathString,
 
         filename = path.name,
-        extension = path.extension.lowercase(),
+        extension = dataSanitizer.validateFileExtension(path.extension.lowercase()),
         size = attributes.size(),
         createdAt = attributes.creationTime().toInstant().toKmpInstant(),
         lastModifiedAt = attributes.lastModifiedTime().toInstant().toKmpInstant(),
