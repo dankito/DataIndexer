@@ -70,6 +70,9 @@ kotlin {
             implementation(libs.kmpBase)
             implementation(libs.klf)
 
+            // UI
+            implementation(libs.filekit)
+
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
@@ -162,6 +165,10 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "net.dankito.datafinder.ui"
             packageVersion = "1.0.0"
+
+            linux {
+                modules("jdk.security.auth") // required by FileKit
+            }
         }
     }
 }
