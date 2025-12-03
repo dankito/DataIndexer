@@ -73,7 +73,7 @@ fun BaseDialog(
 
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp).height(if (showProgressIndicatorOnConfirmButton) 44.dp else 32.dp)) {
                     TextButton(onClick = onDismiss, Modifier.weight(0.5f)) {
-                        Text(dismissButtonTitle, color = Colors.HighlightedTextColor, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                        DialogButtonText(dismissButtonTitle)
                     }
 
                     if (confirmButtonVisible) {
@@ -92,7 +92,7 @@ fun BaseDialog(
                                     CircularProgressIndicator(Modifier.padding(end = 6.dp).size(36.dp), color = Colors.HighlightedTextColor)
                                 }
 
-                                Text(confirmButtonTitle, color = Colors.HighlightedTextColor, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                                DialogButtonText(confirmButtonTitle)
                             }
                         }
                     }
@@ -100,4 +100,10 @@ fun BaseDialog(
             }
         }
     }
+}
+
+
+@Composable
+private fun DialogButtonText(title: String) {
+    Text(title, color = Colors.HighlightedTextColor, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 }
