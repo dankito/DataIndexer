@@ -2,6 +2,9 @@ package net.dankito.datafinder.search
 
 object Fields {
 
+    const val IndexedItem = "_source"
+
+
     // Index
 
     const val IndexId = "index.id"

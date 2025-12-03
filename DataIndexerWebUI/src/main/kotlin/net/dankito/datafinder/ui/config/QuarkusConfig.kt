@@ -51,7 +51,8 @@ class QuarkusConfig {
 
     @Produces
     @Singleton
-    fun fullTextSearch(): FullTextSearchService = LuceneFullTextSearchService(applicationDataDirectory.resolve("searchIndex").toAbsolutePath())
+    fun fullTextSearch(serializer: Serializer): FullTextSearchService =
+        LuceneFullTextSearchService(applicationDataDirectory.resolve("searchIndex").toAbsolutePath(), serializer)
 
     @Produces
     @Singleton

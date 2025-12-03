@@ -6,12 +6,12 @@ import kotlinx.coroutines.launch
 import net.codinux.util.stopwatch.Stopwatch
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractor
 import net.dankito.datafinder.file.FileTypeCategorizer
-import net.dankito.datafinder.filesystem.FileInfo
 import net.dankito.datafinder.filesystem.FilesystemWalker
 import net.dankito.datafinder.format.FileSizeFormatter
 import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.index.FileDataIndex
 import net.dankito.datafinder.index.IndexFilesProgression
+import net.dankito.datafinder.index.IndexedItem
 import net.dankito.datafinder.persistence.DataIndexRepository
 import net.dankito.datafinder.platform.IoOrDefault
 import net.dankito.datafinder.search.FullTextSearchService
@@ -38,7 +38,7 @@ open class DataIndexerService(
         }
     }
 
-    open fun search(query: IndexQuery): List<FileInfo> =
+    open fun search(query: IndexQuery): List<IndexedItem> =
         fullTextSearch.search(query)
 
     open fun getIndexData(): IndexData = fullTextSearch.getIndexData()

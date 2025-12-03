@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 import net.dankito.datafinder.composeapp.generated.resources.Res
 import net.dankito.datafinder.composeapp.generated.resources.search
-import net.dankito.datafinder.filesystem.FileInfo
+import net.dankito.datafinder.index.IndexedItem
 import net.dankito.datafinder.platform.IoOrDefault
 import net.dankito.datafinder.ui.composables.ComposableOfMaxWidth
 import net.dankito.datafinder.ui.composables.ListView
@@ -48,7 +48,7 @@ fun SearchPanel() {
     
     var searchTerm by remember { mutableStateOf("") }
 
-    var searchResult by remember { mutableStateOf(emptyList<FileInfo>()) }
+    var searchResult by remember { mutableStateOf(emptyList<IndexedItem>()) }
 
     val coroutineScope = rememberCoroutineScope()
 
@@ -76,7 +76,7 @@ fun SearchPanel() {
             Spacer(Modifier.height(12.dp))
 
             Card {
-                ListView(searchResult, { it.absolutePath }, true) { item ->
+                ListView(searchResult, { it.indexId + "_" + it.idInIndex }, true) { item ->
                     IndexSearchResultListItem(item)
                 }
             }

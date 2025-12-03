@@ -5,7 +5,8 @@ import net.dankito.datafinder.contenttextractor.file.ContentExtractionState
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractionResult
 import net.dankito.datafinder.filesystem.FileInfo
 import net.dankito.datafinder.index.DataIndex
-import net.dankito.datetime.Instant
+import net.dankito.datafinder.index.IndexedItem
+import net.dankito.datafinder.serialization.Serializer
 import net.dankito.datetime.toJavaInstant
 import net.dankito.utils.lucene.index.DocumentsWriter
 import net.dankito.utils.lucene.index.FieldBuilder
@@ -15,6 +16,7 @@ import net.dankito.utils.lucene.search.SearchConfig
 import net.dankito.utils.lucene.search.SearchResults
 import net.dankito.utils.lucene.search.Searcher
 import org.apache.lucene.analysis.standard.StandardAnalyzer
+import org.apache.lucene.document.StoredField
 import org.apache.lucene.index.IndexWriterConfig
 import org.apache.lucene.index.IndexableField
 import org.apache.lucene.index.Term
@@ -28,6 +30,7 @@ import kotlin.io.path.createDirectories
 
 open class LuceneFullTextSearchService(
     indexFolder: Path,
+    protected val serializer: Serializer,
 ) : FullTextSearchService {
 
     private val writer = DocumentsWriter(indexFolder.also { it.createDirectories() }, config = IndexWriterConfig(StandardAnalyzer()).apply {
@@ -49,19 +52,20 @@ open class LuceneFullTextSearchService(
 
     override fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?) {
         val document = writer.createDocument(
+            listOf(StoredField(Fields.IndexedItem, createRestorableIndexedItem(index, file, content))),
 
             // index
-            listOf(fieldBuilder.keywordField(Fields.IndexId, index.id, true)),
+            listOf(fieldBuilder.keywordField(Fields.IndexId, index.id, false)),
             listOf(fieldBuilder.keywordField(Fields.IndexType, index.type.toString(), false)),
 
             // FileInfo
-            listOf(fieldBuilder.keywordField(Fields.Path, file.absolutePath, true)),
-            listOf(fieldBuilder.textField(Fields.Filename, file.filename, true)),
-            listOf(fieldBuilder.keywordField(Fields.FileExtension, file.extension, true)),
-            fieldBuilder.longField(Fields.FileSize, file.size, true),
+            listOf(fieldBuilder.keywordField(Fields.Path, file.absolutePath, false)),
+            listOf(fieldBuilder.textField(Fields.Filename, file.filename, false)),
+            listOf(fieldBuilder.keywordField(Fields.FileExtension, file.extension, false)),
+            fieldBuilder.longField(Fields.FileSize, file.size, false),
 
-            fieldBuilder.instantField(Fields.CreatedAt, file.createdAt.toJavaInstant(), true),
-            fieldBuilder.instantField(Fields.LastModifiedAt, file.lastModifiedAt.toJavaInstant(), true),
+            fieldBuilder.instantField(Fields.CreatedAt, file.createdAt.toJavaInstant(), false),
+            fieldBuilder.instantField(Fields.LastModifiedAt, file.lastModifiedAt.toJavaInstant(), false),
 
             // content
             nullable(fieldBuilder.nullableKeywordField(Fields.ContentExtractionState, content?.contentExtractionState?.name, false)),
@@ -81,11 +85,18 @@ open class LuceneFullTextSearchService(
         writer.saveDocuments(listOf(document)) // fixes bug in LuceneUtils, that writer.saveDocument() doesn't notify indexChangedListeners
     }
 
+    private fun createRestorableIndexedItem(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?): String {
+        val indexedItem = IndexedItem(index.id, file.absolutePath,
+            content?.contentExtractionState ?: ContentExtractionState.NotTriedToExtractContentYet, file, content?.metadata)
+
+        return serializer.serialize(indexedItem)
+    }
+
     protected open fun nullable(field: IndexableField?): List<IndexableField> =
         field?.let { listOf(field) } ?: emptyList()
 
 
-    override fun search(query: IndexQuery): List<FileInfo> {
+    override fun search(query: IndexQuery): List<IndexedItem> {
         val luceneQuery = createLuceneQuery(query)
 
         val searchResults = searcher.search(SearchConfig(luceneQuery, Int.MAX_VALUE))
@@ -101,11 +112,10 @@ open class LuceneFullTextSearchService(
         add(queryBuilder.fulltextQuery(Fields.Content, searchTerm), BooleanClause.Occur.SHOULD)
     }.build()
 
-    private fun mapSearchResults(results: SearchResults): List<FileInfo> = results.hits.map { hit ->
-        FileInfo(fieldMapper.string(hit, Fields.Path), fieldMapper.string(hit, Fields.Path),
-            fieldMapper.string(hit, Fields.Filename), fieldMapper.string(hit, Fields.FileExtension),
-            fieldMapper.long(hit, Fields.FileSize),
-            Instant.now(), Instant.now()) // TODO
+    private fun mapSearchResults(results: SearchResults): List<IndexedItem> = results.hits.map { hit ->
+        val source = fieldMapper.string(hit, Fields.IndexedItem)
+
+        serializer.deserialize(source, IndexedItem::class)
     }
 
 

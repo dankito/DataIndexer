@@ -9,8 +9,8 @@ data class FileInfo(
     val filename: String,
     val extension: String,
     val size: Long,
-    val createdAt: Instant,
 
+    val createdAt: Instant,
     val lastModifiedAt: Instant,
     val lastAccessedAt: Instant? = null,
 ) {

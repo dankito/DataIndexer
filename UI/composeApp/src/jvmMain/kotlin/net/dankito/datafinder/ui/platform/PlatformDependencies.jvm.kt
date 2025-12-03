@@ -28,6 +28,6 @@ actual object PlatformDependencies {
     actual fun createFileContentExtractor(): FileContentExtractor = TikaFileContentExtractor()
 
     actual fun createFullTextSearchService(): FullTextSearchService =
-        LuceneFullTextSearchService(applicationDataDirectory.resolve("searchIndex").also { it.createDirectories() })
+        LuceneFullTextSearchService(applicationDataDirectory.resolve("searchIndex").also { it.createDirectories() }, createSerializer())
 
 }
