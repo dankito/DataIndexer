@@ -15,6 +15,7 @@ import org.apache.tika.metadata.Metadata
 import org.apache.tika.metadata.TikaCoreProperties
 import org.apache.tika.parser.AutoDetectParser
 import org.apache.tika.parser.ParseContext
+import org.apache.tika.parser.ParseRecord
 import org.apache.tika.parser.Parser
 import org.apache.tika.parser.ocr.TesseractOCRConfig
 import org.apache.tika.parser.pdf.OCRPageCounter
@@ -49,6 +50,7 @@ open class TikaFileContentExtractor(
                 this.set(PDFParserConfig::class.java, config)
                 this.set(OCRPageCounter::class.java, OCRPageCounter())
                 this.set(TesseractOCRConfig::class.java, ocrConfig)
+                this.set(ParseRecord::class.java, ParseRecord())
             }
         }
     }
@@ -65,6 +67,7 @@ open class TikaFileContentExtractor(
             this.set(TikaCoreProperties.RESOURCE_NAME_KEY, file.absolutePath)
         }
         val parseContext: ParseContext = createParseContext(config.applyOcrIfApplicable)
+        val parseRecord = parseContext.get(ParseRecord::class.java)
 
 
         var mimeType: String? = null
@@ -97,6 +100,7 @@ open class TikaFileContentExtractor(
         val content = contentHandler.toString()
         val extractionState = determineContentExtractionState(config, hasMoreContent, extractionError)
         val language = detectLanguage(content, metadata, config)
+        extractionError = determineExtractionError(extractionError, parseRecord)
 
         FileContentExtractionResult(content, extractionState, FileMetadata(mimeType, charset, language, isEncrypted, extractionError))
     } catch (e: Throwable) {
@@ -140,6 +144,10 @@ open class TikaFileContentExtractor(
         // TODO: unify values like these: en, "en", en-US, 'en, en_US', en-au, EN
         return metadata[HttpHeaders.CONTENT_LANGUAGE]?.replace("\"", "") // sometimes language is wrapped in quotes like '"en"'
     }
+
+    fun determineExtractionError(extractionError: Throwable?, parseRecord: ParseRecord): Throwable? =
+        extractionError ?: parseRecord.exceptions?.firstOrNull()
+
 
     protected open fun createParseContext(enableOcr: Boolean): ParseContext = defaultParseContext(enableOcr)
 
