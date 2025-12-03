@@ -2,6 +2,7 @@ package net.dankito.datafinder.contenttextractor.file
 
 import net.codinux.log.logger
 import net.codinux.util.stopwatch.Stopwatch
+import net.dankito.datafinder.file.FileTypeCategorizer
 import net.dankito.datafinder.filesystem.FileInfo
 import org.apache.tika.detect.DefaultDetector
 import org.apache.tika.detect.Detector
@@ -27,6 +28,7 @@ import kotlin.io.path.Path
 open class TikaFileContentExtractor(
     protected val parser: Parser = AutoDetectParser(),
     protected val detector: Detector = DefaultDetector(),
+    protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default,
     protected val languageDetector: LanguageDetector = OptimaizeLangDetector().loadModels(),
 ) : FileContentExtractor {
 
@@ -101,7 +103,7 @@ open class TikaFileContentExtractor(
         val extractionState = determineContentExtractionState(config, hasMoreContent, extractionError)
 
         FileContentExtractionResult(content, extractionState,
-            determineMetadata(content, metadata, config, mimeType, charset, isEncrypted, extractionError, parseRecord))
+            determineMetadata(file, content, metadata, config, mimeType, charset, isEncrypted, extractionError, parseRecord))
     } catch (e: Throwable) {
         log.error(e) { "Could not extract content of file $file" }
         null
@@ -132,12 +134,13 @@ open class TikaFileContentExtractor(
         (metadata.get(TikaCoreProperties.DETECTED_ENCODING) ?: metadata.get(Metadata.CONTENT_ENCODING)
             ?: contentType?.split(';')?.firstOrNull { it.lowercase().startsWith("charset=") }?.substringAfter("charset="))
 
-    protected open fun determineMetadata(content: String, metadata: Metadata, config: ExtractFileContentConfig,
+    protected open fun determineMetadata(file: FileInfo, content: String, metadata: Metadata, config: ExtractFileContentConfig,
         mimeType: String?, charset: String?, isEncrypted: Boolean, extractionError: Throwable?, parseRecord: ParseRecord): FileMetadata {
         val language = detectLanguage(content, metadata, config)
+        val category = fileTypeCategorizer.categorize(file.extension, mimeType)
         val extractionError = extractionError ?: parseRecord.exceptions?.firstOrNull()
 
-        return FileMetadata(mimeType, charset, language, isEncrypted, extractionError)
+        return FileMetadata(mimeType, category, charset, language, isEncrypted, extractionError)
     }
 
     protected open fun detectLanguage(content: String, metadata: Metadata, config: ExtractFileContentConfig): String? {
