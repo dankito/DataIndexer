@@ -10,10 +10,13 @@ import org.junit.AfterClass
 import org.junit.BeforeClass
 import java.nio.file.Files
 import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.Path
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createFile
 import kotlin.io.path.deleteRecursively
+import kotlin.io.path.pathString
+import kotlin.io.path.relativeTo
 import kotlin.test.Test
 
 class JavaNioFilesystemWalkerTest {
@@ -73,6 +76,41 @@ class JavaNioFilesystemWalkerTest {
         val relativePaths = retrievedFiles.map { it.pathRelativeToBaseFolder }
         assertThat(relativePaths).containsExactlyInAnyOrder("settings.gradle.kts", "build.gradle.kts", "src/main/kotlin/Main.kt")
     }
+
+
+    @Test
+    fun maxFolderDepth_0() {
+        val excludedFolders = mutableListOf<net.dankito.datafinder.filesystem.Path>()
+
+        underTest.walk(ExcludeDirectoriesTestFolder.absolutePathString(), emptySet(), 0, { excludedFolders.add(it) }) { }
+
+        assertThat(excludedFolders).hasSize(3)
+        assertThat(excludedFolders.map { Path(it).relativeTo(ExcludeDirectoriesTestFolder).pathString })
+            .containsExactlyInAnyOrder(".git", "node_modules", "src")
+    }
+
+    @Test
+    fun maxFolderDepth_1() {
+        val excludedFolders = mutableListOf<net.dankito.datafinder.filesystem.Path>()
+
+        underTest.walk(ExcludeDirectoriesTestFolder.absolutePathString(), emptySet(), 1, { excludedFolders.add(it) }) { }
+
+        assertThat(excludedFolders).hasSize(1)
+        assertThat(excludedFolders.map { Path(it).relativeTo(ExcludeDirectoriesTestFolder).pathString })
+            .containsExactlyInAnyOrder("src/main")
+    }
+
+    @Test
+    fun maxFolderDepth_2() {
+        val excludedFolders = mutableListOf<net.dankito.datafinder.filesystem.Path>()
+
+        underTest.walk(ExcludeDirectoriesTestFolder.absolutePathString(), emptySet(), 2, { excludedFolders.add(it) }) { }
+
+        assertThat(excludedFolders).hasSize(1)
+        assertThat(excludedFolders.map { Path(it).relativeTo(ExcludeDirectoriesTestFolder).pathString })
+            .containsExactlyInAnyOrder("src/main/kotlin")
+    }
+
 
     @Test
     fun getSubDirectories() {

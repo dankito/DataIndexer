@@ -13,21 +13,23 @@ import kotlin.io.path.absolutePathString
 import kotlin.io.path.extension
 import kotlin.io.path.name
 import kotlin.io.path.pathString
+import kotlin.io.path.relativeTo
 
 open class JavaNioFilesystemWalker : FilesystemWalker {
 
     private val log by logger()
 
-    override fun walk(startFolder: net.dankito.datafinder.filesystem.Path, excludeDirectories: Set<String>,
+    override fun walk(startFolder: net.dankito.datafinder.filesystem.Path, excludeDirectories: Set<String>, maxFolderDepth: Int,
                       directoryExcluded: ((net.dankito.datafinder.filesystem.Path) -> Unit)?, fileFound: (FileInfo) -> Unit) =
-        walk(Path(startFolder), excludeDirectories, directoryExcluded, fileFound)
+        walk(Path(startFolder), excludeDirectories, maxFolderDepth, directoryExcluded, fileFound)
 
-    private fun walk(startFolder: Path, excludeDirectories: Set<String>, directoryExcluded: ((net.dankito.datafinder.filesystem.Path) -> Unit)?, fileFound: (FileInfo) -> Unit) {
+    private fun walk(startFolder: Path, excludeDirectories: Set<String>, maxFolderDepth: Int,
+                     directoryExcluded: ((net.dankito.datafinder.filesystem.Path) -> Unit)?, fileFound: (FileInfo) -> Unit) {
         val excludeDirectoriesLc = excludeDirectories.map { it.lowercase() }.toHashSet()
 
         Files.walkFileTree(startFolder, object : SimpleFileVisitor<Path>() {
             override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult =
-                if (excludeDirectoriesLc.contains(dir.name.lowercase())) {
+                if (excludeDirectoriesLc.contains(dir.name.lowercase()) || exceedsMaxFolderDepth(startFolder, dir, maxFolderDepth)) {
                     directoryExcluded?.invoke(dir.absolutePathString())
                     FileVisitResult.SKIP_SUBTREE
                 } else {
@@ -74,5 +76,17 @@ open class JavaNioFilesystemWalker : FilesystemWalker {
 
         return folders
     }
+
+
+    private fun exceedsMaxFolderDepth(startFolder: Path, directory: Path, maxFolderDepth: Int): Boolean =
+        if (maxFolderDepth < 0 || maxFolderDepth == Int.MAX_VALUE) {
+            false
+        } else {
+            val relativeFolder = directory.relativeTo(startFolder)
+            val depth = relativeFolder.nameCount
+            val folderDepth = directory.nameCount - startFolder.nameCount
+
+            folderDepth > maxFolderDepth
+        }
 
 }

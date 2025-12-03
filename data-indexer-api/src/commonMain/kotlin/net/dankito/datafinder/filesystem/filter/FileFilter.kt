@@ -6,6 +6,7 @@ data class FileFilter(
     val includeExtensions: Set<String> = emptySet(),
     val excludeExtensions: Set<String> = emptySet(),
     val excludeDirectories: Set<String> = emptySet(),
+    val maxFolderDepth: Int = Int.MAX_VALUE,
     val skipContentExtractionForExtensions: Set<String> = emptySet(),
 ) {
     companion object {
