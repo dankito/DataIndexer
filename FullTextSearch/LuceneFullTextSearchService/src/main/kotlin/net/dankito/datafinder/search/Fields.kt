@@ -2,7 +2,14 @@ package net.dankito.datafinder.search
 
 object Fields {
 
-    const val Index = "index"
+    // Index
+
+    const val IndexId = "index.id"
+
+    const val IndexType = "index.type"
+
+
+    // File
 
     const val Path = "file.path"
 
@@ -12,10 +19,32 @@ object Fields {
 
     const val FileSize = "file.size"
 
-    const val CreatedAt = "created_at"
+    const val CreatedAt = "file.createdAt"
 
-    const val LastModifiedAt = "last_modified_at"
+    const val LastModifiedAt = "file.lastModifiedAt"
+
+
+    // Content
 
     const val Content = "content"
+
+    const val ContentExtractionState = "content.extractionState"
+
+
+    // Metadata
+
+    const val MimeType = "metadata.mimeType"
+
+    const val FileTypeCategory = "metadata.fileTypeCategory"
+
+    const val Charset = "metadata.charset"
+
+    const val LanguageIsoCode = "metadata.languageIsoCode"
+
+    const val IsEncrypted = "metadata.isEncrypted"
+
+    const val ExtractionErrorType = "metadata.extractionError.type"
+    const val ExtractionErrorMessage = "metadata.extractionError.message"
+    const val ExtractionErrorStackTrace = "metadata.extractionError.stackTrace"
 
 }

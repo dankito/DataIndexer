@@ -38,8 +38,12 @@ open class LuceneFullTextSearchService(
 
     override fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?) {
         val document = writer.createDocument(
-            listOf(fieldBuilder.keywordField(Fields.Index, index.id, true)),
 
+            // index
+            listOf(fieldBuilder.keywordField(Fields.IndexId, index.id, true)),
+            listOf(fieldBuilder.keywordField(Fields.IndexType, index.type.toString(), false)),
+
+            // FileInfo
             listOf(fieldBuilder.keywordField(Fields.Path, file.absolutePath, true)),
             listOf(fieldBuilder.textField(Fields.Filename, file.filename, true)),
             listOf(fieldBuilder.keywordField(Fields.FileExtension, file.extension, true)),
@@ -47,14 +51,27 @@ open class LuceneFullTextSearchService(
 
             fieldBuilder.instantField(Fields.CreatedAt, file.createdAt.toJavaInstant(), true),
             fieldBuilder.instantField(Fields.LastModifiedAt, file.lastModifiedAt.toJavaInstant(), true),
-        )
 
-        content?.content?.let { fileContent ->
-            document.add(fieldBuilder.fullTextSearchField(Fields.Content, fileContent, true))
-        }
+            // content
+            nullable(fieldBuilder.nullableKeywordField(Fields.ContentExtractionState, content?.contentExtractionState?.name, false)),
+            nullable(fieldBuilder.nullableFullTextSearchField(Fields.Content, content?.content, false)),
+
+            // metadata
+            nullable(fieldBuilder.nullableKeywordField(Fields.MimeType, content?.metadata?.mimeType, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.FileTypeCategory, content?.metadata?.category?.name, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.Charset, content?.metadata?.charset, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.LanguageIsoCode, content?.metadata?.languageIsoCode, false)),
+            nullable(fieldBuilder.keywordField(Fields.IsEncrypted, (content?.metadata?.isEncrypted ?: false).toString(), false)),
+
+            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorType, content?.metadata?.extractionError?.javaClass?.name, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorMessage, content?.metadata?.extractionError?.message, false)),
+        )
 
         writer.saveDocuments(listOf(document)) // fixes bug in LuceneUtils, that writer.saveDocument() doesn't notify indexChangedListeners
     }
+
+    protected open fun nullable(field: IndexableField?): List<IndexableField> =
+        field?.let { listOf(field) } ?: emptyList()
 
 
     override fun search(query: IndexQuery): List<FileInfo> {
