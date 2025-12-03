@@ -1,12 +1,26 @@
 package net.dankito.datafinder.ui.service
 
 import net.dankito.datafinder.filesystem.FileInfo
+import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.search.IndexQuery
 import net.dankito.datafinder.service.DataIndexerService
+import net.dankito.datafinder.ui.state.UiState
 
 class DataFinderUiService(
+    private val uiState: UiState,
     private val service: DataIndexerService
 ) {
+
+    suspend fun addIndex(index: DataIndex) {
+        service.addIndex(index)
+
+        updateIndicesInUi()
+    }
+
+    private suspend fun updateIndicesInUi() {
+        uiState.indices.emit(service.getAllIndices())
+    }
+
 
     suspend fun search(searchTerm: String): List<FileInfo> = service.search(IndexQuery(searchTerm))
 

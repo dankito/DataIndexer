@@ -79,7 +79,9 @@ object Colors {
 
     val PlaceholderTextColor = Colors.Zinc500
 
-    val ZebraStripesColor = Zinc100_50
+    val ListItemOnWhiteBackground = Zinc100_50
+
+    val ZebraStripesColor = ListItemOnWhiteBackground
 
     val ItemDividerColor = Zinc200
 

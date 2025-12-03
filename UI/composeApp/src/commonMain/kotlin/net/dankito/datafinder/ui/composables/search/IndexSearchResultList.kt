@@ -34,7 +34,6 @@ fun IndexSearchResultList(searchResult: List<FileInfo>) {
         }
 
         VerticalScrollbar(scrollState, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
-
     }
 
 }

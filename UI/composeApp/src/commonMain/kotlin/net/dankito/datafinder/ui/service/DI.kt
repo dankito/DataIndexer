@@ -5,6 +5,7 @@ import net.dankito.datafinder.persistence.DataStore
 import net.dankito.datafinder.serialization.Serializer
 import net.dankito.datafinder.service.DataIndexerService
 import net.dankito.datafinder.ui.platform.PlatformDependencies
+import net.dankito.datafinder.ui.state.UiState
 
 object DI {
 
@@ -19,6 +20,10 @@ object DI {
         PlatformDependencies.createFullTextSearchService(),
     )
 
-    val service: DataFinderUiService = DataFinderUiService(indexerService)
+
+    val uiState = UiState(indexerService.getAllIndices())
+
+
+    val service: DataFinderUiService = DataFinderUiService(uiState, indexerService)
 
 }
