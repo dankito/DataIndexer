@@ -4,7 +4,10 @@ import net.codinux.kotlin.concurrent.collections.ConcurrentList
 import net.dankito.datafinder.filesystem.FileInfo
 import net.dankito.datafinder.filesystem.Path
 import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.AtomicInt
+import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.math.floor
 
 @OptIn(ExperimentalAtomicApi::class)
 open class IndexFilesProgression(
@@ -75,7 +78,28 @@ open class IndexFilesProgression(
     }
 
 
+    protected val lastProgress = AtomicInt(0)
+
+    protected val progress = AtomicReference(0f)
+
+    protected val hasProgressChanged = AtomicBoolean(false)
+
+    open fun progress(): Float = progress.load()
+
+    open fun hasProgressChanged(): Boolean = hasProgressChanged.load()
+
+
     protected open fun callProcessProgressed() {
+        val progress = getCountIndexedFiles() * 100f / getCountDiscoveredFiles()
+        val progressInt = floor(progress).toInt() * 100
+        if (progressInt != lastProgress.load()) {
+            this.progress.store(floor(progress * 100) / 100f)
+            lastProgress.store(progressInt)
+            hasProgressChanged.store(true)
+        } else {
+            hasProgressChanged.store(false)
+        }
+
         onProgress?.invoke(this)
     }
 
