@@ -9,6 +9,10 @@
     <string name="add">Hinzufügen</string>
     <string name="name">Name</string>
     <string name="folder">Ordner</string>
+    <string name="folders">Ordner</string>
+    <string name="files">Dateien</string>
+    <string name="expand">Ausklappen</string>
+    <string name="collapse">Einklappen</string>
 
     <string name="close_dialog_content_description">Dialog schließen</string>
 
