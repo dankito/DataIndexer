@@ -47,9 +47,9 @@ class FileDataSanitizerTest {
 
     @Test
     fun languageIsoCode_wrappedInQuotesWithBackslashes() {
-        val result = underTest.sanitizeLanguageIsoCode("\\\"de\\\"")
+        val result = underTest.sanitizeLanguageIsoCode("\\\"en\\\"")
 
-        assertThat(result).isEqualTo("de")
+        assertThat(result).isEqualTo("en")
     }
 
     @Test
