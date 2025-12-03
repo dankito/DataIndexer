@@ -33,7 +33,7 @@ open class FileDataSanitizer {
     }
 
 
-    open fun sanitizeLanguageIsoCode(isoCode: String): String {
+    open fun sanitizeLanguageIsoCode(isoCode: String): String? {
         var sanitized = isoCode.replace('_', '-').replace("\"", "").replace("\\", "") // sometimes language is wrapped in quotes like '"en"'
 
         if (sanitized.contains(',')) {
@@ -42,7 +42,7 @@ open class FileDataSanitizer {
         }
 
         return if (sanitized.contains('-') == false) { // only language code which is lowercase
-            sanitized.lowercase()
+            sanitized.lowercase().takeUnless { it.isBlank() }
         } else { // language code (lowercase) and country code (uppercase)
             val (languageCode, countryCode) = sanitized.split('-', limit = 2)
             "${languageCode.lowercase()}-${countryCode.uppercase()}"
