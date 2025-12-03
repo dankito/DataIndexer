@@ -62,6 +62,15 @@ kotlin {
 
     applyDefaultHierarchyTemplate()
 
+
+    // to fix errors:
+    // com.android.build.gradle.internal.tasks.CheckDuplicatesRunnable
+    // Caused by: java.lang.RuntimeException: Duplicate class com.google.common.util.concurrent.ListenableFuture found in
+    // Duplicate class org.apache.commons.logging.LogConfigurationException found in
+    configurations.all {
+        exclude(group = "com.google.guava", module = "listenablefuture")
+        exclude(group = "commons-logging", module = "commons-logging")
+    }
     
     sourceSets {
         commonMain.dependencies {
@@ -140,6 +149,10 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "META-INF/LICENSE.md"
+            excludes += "META-INF/NOTICE.md"
+            excludes += "META-INF/DEPENDENCIES"
+            excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
         }
     }
     buildTypes {
