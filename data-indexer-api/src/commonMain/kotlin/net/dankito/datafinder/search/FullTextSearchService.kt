@@ -10,6 +10,8 @@ interface FullTextSearchService {
 
     fun search(query: IndexQuery): List<FileInfo>
 
+    fun getIndexData(): IndexData
+
 
     /**
      * Being called when a large amount of files have been written to index, e.g. after traversing all files of a directory.

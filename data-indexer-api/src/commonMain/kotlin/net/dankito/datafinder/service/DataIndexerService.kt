@@ -15,6 +15,7 @@ import net.dankito.datafinder.index.IndexFilesProgression
 import net.dankito.datafinder.persistence.DataIndexRepository
 import net.dankito.datafinder.platform.IoOrDefault
 import net.dankito.datafinder.search.FullTextSearchService
+import net.dankito.datafinder.search.IndexData
 import net.dankito.datafinder.search.IndexQuery
 
 open class DataIndexerService(
@@ -39,6 +40,8 @@ open class DataIndexerService(
 
     open fun search(query: IndexQuery): List<FileInfo> =
         fullTextSearch.search(query)
+
+    open fun getIndexData(): IndexData = fullTextSearch.getIndexData()
 
 
     open fun getFileIndexStats(index: FileDataIndex) = filesystem.getFileIndexStats(index)

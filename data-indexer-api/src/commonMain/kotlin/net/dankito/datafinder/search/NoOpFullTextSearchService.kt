@@ -11,6 +11,10 @@ class NoOpFullTextSearchService : FullTextSearchService {
 
     override fun search(query: IndexQuery): List<FileInfo> = emptyList()
 
+    override fun getIndexData() = IndexData(emptySet(), emptySet(), emptySet(),
+        emptySet(), emptySet(), emptySet(),
+        0, 0, 0, 0, 0)
+
     override fun commitChanges() {
     }
 

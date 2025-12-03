@@ -1,6 +1,7 @@
 package net.dankito.datafinder.search
 
 import net.codinux.log.logger
+import net.dankito.datafinder.contenttextractor.file.ContentExtractionState
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractionResult
 import net.dankito.datafinder.filesystem.FileInfo
 import net.dankito.datafinder.index.DataIndex
@@ -13,9 +14,13 @@ import net.dankito.utils.lucene.search.QueryBuilder
 import net.dankito.utils.lucene.search.SearchConfig
 import net.dankito.utils.lucene.search.SearchResults
 import net.dankito.utils.lucene.search.Searcher
+import org.apache.lucene.index.IndexableField
+import org.apache.lucene.index.Term
 import org.apache.lucene.search.BooleanClause
 import org.apache.lucene.search.BooleanQuery
+import org.apache.lucene.search.IndexSearcher
 import org.apache.lucene.search.Query
+import org.apache.lucene.search.TermQuery
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 
@@ -95,6 +100,48 @@ open class LuceneFullTextSearchService(
             fieldMapper.string(hit, Fields.Filename), fieldMapper.string(hit, Fields.FileExtension),
             fieldMapper.long(hit, Fields.FileSize),
             Instant.now(), Instant.now()) // TODO
+    }
+
+
+    override fun getIndexData() = IndexData(
+        fileExtensions = getAllValuesOfField(Fields.FileExtension),
+
+        mimeTypes = getAllValuesOfField(Fields.MimeType),
+        fileTypeCategories = getAllValuesOfField(Fields.FileTypeCategory),
+        languageIsoCodes = getAllValuesOfField(Fields.LanguageIsoCode),
+
+        errorTypes = getAllValuesOfField(Fields.ExtractionErrorType),
+        errorMessages = getAllValuesOfField(Fields.ExtractionErrorMessage),
+
+        countEncryptedFiles = getCountFilesMatching(Fields.IsEncrypted, "true"),
+        countFilesContentHasNotBeenExtractedYet = getCountFilesMatching(Fields.ContentExtractionState, ContentExtractionState.NotTriedToExtractContentYet.name),
+        countFilesContentExtractionFailed = getCountFilesMatching(Fields.ContentExtractionState, ContentExtractionState.ContentExtractionFailed.name),
+        countFilesContentPartiallyExtracted = getCountFilesMatching(Fields.ContentExtractionState, ContentExtractionState.ContentPartiallyExtracted.name),
+        countFilesContentFullyExtracted = getCountFilesMatching(Fields.ContentExtractionState, ContentExtractionState.ContentFullyExtracted.name),
+    )
+
+    protected open fun getCountFilesMatching(fieldName: String, value: String): Int {
+        val query = TermQuery(Term(fieldName, value))
+
+        return IndexSearcher(searcher.getIndexReader()).count(query)
+    }
+
+    protected open fun getAllValuesOfField(fieldName: String): Set<String> {
+        val result = mutableSetOf<String>()
+
+        for (leaf in searcher.getIndexReader().leaves()) {
+            val leafReader = leaf.reader()
+            val terms = leafReader.terms(fieldName) ?: continue
+            val iterator = terms.iterator()
+
+            var term = iterator.next()
+            while (term != null) {
+                result.add(term.utf8ToString())
+                term = iterator.next()
+            }
+        }
+
+        return result
     }
 
 

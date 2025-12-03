@@ -44,7 +44,7 @@ object Fields {
     const val IsEncrypted = "metadata.isEncrypted"
 
     const val ExtractionErrorType = "metadata.extractionError.type"
+
     const val ExtractionErrorMessage = "metadata.extractionError.message"
-    const val ExtractionErrorStackTrace = "metadata.extractionError.stackTrace"
 
 }
