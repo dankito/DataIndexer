@@ -62,7 +62,7 @@ open class DataIndexerService(
             processor.lastFileToProcessAdded()
         }
 
-        processor.processFiles { processedFile ->
+        processor.processFiles { processedFile, extractionResult ->
             progression.addIndexedFile(processedFile)
         }
 

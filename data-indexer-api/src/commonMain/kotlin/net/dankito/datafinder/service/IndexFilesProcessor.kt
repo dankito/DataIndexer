@@ -62,12 +62,12 @@ open class IndexFilesProcessor(
         slowProcessingFilesChannel.close()
     }
 
-    open suspend fun processFiles(fileProcessed: ((FileInfo) -> Unit)? = null) {
+    open suspend fun processFiles(fileProcessed: ((FileInfo, FileContentExtractionResult?) -> Unit)? = null) {
         val fastProcessingFilesJobs = IntRange(0, index.config.fastProcessingFilesThreadCount).map {
             scope.async(Dispatchers.IoOrDefault) {
                 for (file in fastProcessingFilesChannel) {
-                    processFile(file)
-                    fileProcessed?.invoke(file)
+                    val result = processFile(file)
+                    fileProcessed?.invoke(file, result)
                 }
             }
         }
@@ -75,8 +75,8 @@ open class IndexFilesProcessor(
         val slowProcessingFilesJobs = IntRange(0, index.config.slowProcessingFilesThreadCount).map {
             scope.async(Dispatchers.Default) {
                 for (file in slowProcessingFilesChannel) {
-                    processFile(file)
-                    fileProcessed?.invoke(file)
+                    val result = processFile(file)
+                    fileProcessed?.invoke(file, result)
                 }
             }
         }
@@ -88,9 +88,11 @@ open class IndexFilesProcessor(
     }
 
 
-    protected open fun processFile(file: FileInfo) {
+    protected open fun processFile(file: FileInfo): FileContentExtractionResult? {
         val content = fileContentExtractor.extractFileContent(file, ExtractFileContentConfig(index.filter.isContentExtractionSkipped(file), index.config.maxExtractedCharacters))
         indexFile(file, content)
+
+        return content
     }
 
     protected open fun indexFile(file: FileInfo, content: FileContentExtractionResult?) {
