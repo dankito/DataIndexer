@@ -1,4 +1,4 @@
-package net.dankito.datafinder.ui.composables.search
+package net.dankito.datafinder.ui.composables
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -10,23 +10,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import net.dankito.datafinder.filesystem.FileInfo
-import net.dankito.datafinder.ui.composables.ItemDivider
-import net.dankito.datafinder.ui.composables.VerticalScrollbar
 
 @Composable
-fun IndexSearchResultList(searchResult: List<FileInfo>) {
+fun <T> ListView(items: List<T>, key: (T) -> Any, showDivider: Boolean = false, itemContent: @Composable (T) -> Unit) {
 
     val scrollState = rememberLazyListState()
 
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier, scrollState) {
-            itemsIndexed(searchResult) { index, item ->
-                key(item.absolutePath) {
-                    IndexSearchResultListItem(item)
+            itemsIndexed(items) { index, item ->
+                key(key(item)) {
+                    itemContent(item)
 
-                    if (index < searchResult.size - 1) {
+                    if (showDivider && index < items.size - 1) {
                         ItemDivider()
                     }
                 }
@@ -35,5 +32,4 @@ fun IndexSearchResultList(searchResult: List<FileInfo>) {
 
         VerticalScrollbar(scrollState, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
     }
-
 }

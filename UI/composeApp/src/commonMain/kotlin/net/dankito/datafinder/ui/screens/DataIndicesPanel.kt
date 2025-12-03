@@ -15,7 +15,8 @@ import net.dankito.datafinder.composeapp.generated.resources.Res
 import net.dankito.datafinder.composeapp.generated.resources.add_data_index_content_description
 import net.dankito.datafinder.composeapp.generated.resources.indices
 import net.dankito.datafinder.ui.composables.IconButton
-import net.dankito.datafinder.ui.composables.dataindex.DataIndicesList
+import net.dankito.datafinder.ui.composables.ListView
+import net.dankito.datafinder.ui.composables.dataindex.DataIndexListItem
 import net.dankito.datafinder.ui.composables.forms.Card
 import net.dankito.datafinder.ui.dialogs.AddDataIndexDialog
 import net.dankito.datafinder.ui.service.DI
@@ -44,7 +45,9 @@ fun DataIndicesPanel() {
             }
 
             Row(Modifier.padding(top = 6.dp)) {
-                DataIndicesList(indices)
+                ListView(indices, { it.id }) { dataIndex ->
+                    DataIndexListItem(dataIndex)
+                }
             }
         }
     }

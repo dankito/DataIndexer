@@ -32,9 +32,10 @@ import net.dankito.datafinder.composeapp.generated.resources.search
 import net.dankito.datafinder.filesystem.FileInfo
 import net.dankito.datafinder.platform.IoOrDefault
 import net.dankito.datafinder.ui.composables.ComposableOfMaxWidth
+import net.dankito.datafinder.ui.composables.ListView
 import net.dankito.datafinder.ui.composables.forms.Card
 import net.dankito.datafinder.ui.composables.forms.OutlinedTextField
-import net.dankito.datafinder.ui.composables.search.IndexSearchResultList
+import net.dankito.datafinder.ui.composables.search.IndexSearchResultListItem
 import net.dankito.datafinder.ui.service.DI
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -75,7 +76,9 @@ fun SearchPanel() {
             Spacer(Modifier.height(12.dp))
 
             Card {
-                IndexSearchResultList(searchResult)
+                ListView(searchResult, { it.absolutePath }, true) { item ->
+                    IndexSearchResultListItem(item)
+                }
             }
         }
     }
