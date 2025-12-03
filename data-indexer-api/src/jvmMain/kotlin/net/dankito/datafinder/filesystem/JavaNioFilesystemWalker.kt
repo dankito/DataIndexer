@@ -82,8 +82,6 @@ open class JavaNioFilesystemWalker : FilesystemWalker {
         if (maxFolderDepth < 0 || maxFolderDepth == Int.MAX_VALUE) {
             false
         } else {
-            val relativeFolder = directory.relativeTo(startFolder)
-            val depth = relativeFolder.nameCount
             val folderDepth = directory.nameCount - startFolder.nameCount
 
             folderDepth > maxFolderDepth

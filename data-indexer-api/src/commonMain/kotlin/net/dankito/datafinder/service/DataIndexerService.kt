@@ -44,8 +44,7 @@ open class DataIndexerService(
         val processor = IndexFilesProcessor(index, fileContentExtractor, fullTextSearch, fileTypeCategorizer, scope)
 
         scope.launch(Dispatchers.IoOrDefault) {
-            filesystem.walk(index.baseFolder, index.filter.excludeDirectories, index.filter.maxFolderDepth,
-                { excludedDir -> progression.addIgnoredDirectory(excludedDir)}) { file ->
+            filesystem.walk(index, { excludedDir -> progression.addIgnoredDirectory(excludedDir)}) { file ->
                 progression.addDiscoveredFile(file)
                 if (index.filter.isFileExcluded(file)) {
                     progression.addIgnoredFile(file) // TODO: also add ignored folders to IndexFilesProgression
