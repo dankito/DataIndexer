@@ -10,6 +10,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.dankito.datafinder.composeapp.generated.resources.*
 import net.dankito.datafinder.file.FileTypeCategory
+import net.dankito.datafinder.filesystem.Path
+import net.dankito.datafinder.filesystem.parent
 import net.dankito.datafinder.index.IndexedItem
 import net.dankito.datafinder.ui.composables.CloseButton
 import net.dankito.datafinder.ui.composables.LabelledValue
@@ -39,7 +41,7 @@ fun IndexedItemDetailsPanel(item: IndexedItem) {
             item.file?.let { file ->
                 DetailsSections {
                     LabelledValue(Res.string.name, file.filename)
-                    LabelledValue(Res.string.path, file.pathRelativeToBaseFolder, maxLines = 2, TextOverflow.MiddleEllipsis)
+                    LabelledValue(Res.string.folder, (file.pathRelativeToBaseFolder as Path).parent, maxLines = 2, TextOverflow.MiddleEllipsis)
                 }
 
                 // TODO: show ContentExtractionState and content length
