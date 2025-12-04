@@ -61,7 +61,7 @@ open class IndexItemsFilterParser {
             if (filter.contains('=')) {
                 log.warn { "Could not extract any filter term from index items filter '$filter'" }
             }
-            return IndexItemsFilter(filter)
+            return IndexItemsFilter(filter, emptyList())
         }
 
         val mappedTerms = mapFilterTerms(filterTerms)
@@ -72,6 +72,9 @@ open class IndexItemsFilterParser {
         val categoryString = match.groupValues[1]
         val categoryStringLowercase = categoryString.lowercase()
         val category = FilterCategory.entries.firstOrNull { categoryStringLowercase in it.filterNames } ?: FilterCategory.Unknown
+        if (category == FilterCategory.Unknown) {
+            log.warn { "Could not map category string '$categoryString' to a known FilterCategory" }
+        }
 
         val operatorString = match.groupValues[2]
         val operator = FilterOperator.entries.first { it.operator == operatorString }
@@ -93,13 +96,7 @@ open class IndexItemsFilterParser {
         val erroneousValues = filterTerms.filter { it.values.erroneousValues.isNotEmpty() }
 
         return IndexItemsFilter(remainingQuery.trim(),
-            getEqualsTerms(FilterCategory.IndexName, knownFilters), getNotEqualsTerms(FilterCategory.IndexName, knownFilters),
-            getEqualsTerms(FilterCategory.IndexType, knownFilters), getNotEqualsTerms(FilterCategory.IndexType, knownFilters),
-            getEqualsTerms(FilterCategory.FileExtension, knownFilters), getNotEqualsTerms(FilterCategory.FileExtension, knownFilters),
-            getEqualsTerms(FilterCategory.ContentExtractionState, knownFilters), getNotEqualsTerms(FilterCategory.ContentExtractionState, knownFilters),
-            getEqualsTerms(FilterCategory.FileTypeCategory, knownFilters), getNotEqualsTerms(FilterCategory.FileTypeCategory, knownFilters),
-            unknownFilters, erroneousValues,
-        )
+            knownFilters, unknownFilters, erroneousValues,)
     }
 
     protected open fun getEqualsTerms(category: FilterCategory, filters: List<FilterTerm>) =

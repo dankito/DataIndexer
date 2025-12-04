@@ -4,6 +4,8 @@ import net.codinux.log.logger
 import net.dankito.datafinder.contenttextractor.file.ContentExtractionState
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractionResult
 import net.dankito.datafinder.filesystem.FileInfo
+import net.dankito.datafinder.filter.FilterCategory
+import net.dankito.datafinder.filter.FilterOperator
 import net.dankito.datafinder.filter.IndexItemsFilter
 import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.index.IndexedItem
@@ -121,19 +123,43 @@ open class LuceneFullTextSearchService(
     }.build()
 
     protected open fun addFilterTerms(builder: BooleanQuery.Builder, filter: IndexItemsFilter) = builder.apply {
-        addMatchesAnyQueries(builder, Fields.IndexId, filter.indexNameEquals, QueryType.StartsWith)
-        addMayNotEqualQueries(builder, Fields.IndexId, filter.indexNameNotEquals, QueryType.StartsWith)
-        addMatchesAnyQueries(builder, Fields.IndexType, filter.indexTypeEquals, ignoreCase = false)
-        addMayNotEqualQueries(builder, Fields.IndexType, filter.indexTypeNotEquals, ignoreCase = false)
+        filter.filters.forEach { filterTerm ->
+            if (filterTerm.values.valuesAsEnum.isNotEmpty()) {
+                val values = filterTerm.values.valuesAsEnum.map { it.toString() }.toSet()
+                if (filterTerm.operator == FilterOperator.Equals) {
+                    addMatchesAnyQueries(builder, getFieldForCategory(filterTerm.category), values, ignoreCase = false)
+                } else if (filterTerm.operator == FilterOperator.NotEquals) {
+                    addMayNotEqualQueries(builder, getFieldForCategory(filterTerm.category), values, ignoreCase = false)
+                }
+            }
+            else if (filterTerm.values.valuesAsString.isNotEmpty()) {
+                val queryType = if (filterTerm.category in setOf(FilterCategory.IndexName)) QueryType.StartsWith else QueryType.ExactMatch
+                if (filterTerm.operator == FilterOperator.Equals) {
+                    addMatchesAnyQueries(builder, getFieldForCategory(filterTerm.category), filterTerm.values.valuesAsString, queryType)
+                } else if (filterTerm.operator == FilterOperator.NotEquals) {
+                    addMayNotEqualQueries(builder, getFieldForCategory(filterTerm.category), filterTerm.values.valuesAsString, queryType)
+                }
+            }
+        }
+    }
 
-        addMatchesAnyQueries(builder, Fields.FileExtension, filter.fileExtensionEquals)
-        addMayNotEqualQueries(builder, Fields.FileExtension, filter.fileExtensionNotEquals)
+    fun getFieldForCategory(category: FilterCategory): String = when (category) {
+        FilterCategory.IndexName -> Fields.IndexId
+        FilterCategory.IndexType -> Fields.IndexType
 
-        addMatchesAnyQueries(builder, Fields.ContentExtractionState, filter.contentExtractionStateEquals, ignoreCase = false)
-        addMayNotEqualQueries(builder, Fields.ContentExtractionState, filter.contentExtractionStateNotEquals, ignoreCase = false)
+        FilterCategory.FileExtension -> Fields.FileExtension
+        FilterCategory.FileSize -> Fields.FileSize
 
-        addMatchesAnyQueries(builder, Fields.FileTypeCategory, filter.fileTypeCategoryEquals, ignoreCase = false)
-        addMayNotEqualQueries(builder, Fields.FileTypeCategory, filter.fileTypeCategoryNotEquals, ignoreCase = false)
+        FilterCategory.ContentExtractionState -> Fields.ContentExtractionState
+        FilterCategory.ContentLength -> Fields.ContentLength
+
+        FilterCategory.FileTypeCategory -> Fields.FileTypeCategory
+        FilterCategory.IsEncrypted -> Fields.IsEncrypted
+
+        FilterCategory.ErrorType -> Fields.ExtractionErrorType
+        FilterCategory.ErrorMessage -> Fields.ExtractionErrorMessage
+
+        FilterCategory.Unknown -> "" // should never come to there
     }
 
     protected open fun addMatchesAnyQueries(builder: BooleanQuery.Builder, fieldName: String, values: Set<String>, queryType: QueryType = QueryType.ExactMatch, ignoreCase: Boolean = true) {
