@@ -1,6 +1,9 @@
 package net.dankito.datafinder.filter
 
 import net.codinux.log.logger
+import net.dankito.datafinder.contenttextractor.file.ContentExtractionState
+import net.dankito.datafinder.file.FileTypeCategory
+import net.dankito.datafinder.index.IndexType
 
 /**
  *
@@ -27,7 +30,6 @@ import net.codinux.log.logger
  *
  * - **c**, **cat**: File type category. Like 'image', 'audio', 'document', 'office', ...
  * - **m**, **mime**: Mime type. Like 'image/png', 'text/plain', ... (Prefix)
- * - **cs**, **charset**: Charset. Like 'utf-8', ...
  * - **l**, **lang**: Language ISO code. Like 'en', 'en-US', ... (Prefix)
  * - **enc**: Is encrypted. If the file is encrypted.
  *
@@ -74,7 +76,8 @@ open class IndexItemsFilterParser {
         val operatorString = match.groupValues[2]
         val operator = FilterOperator.entries.first { it.operator == operatorString }
 
-        val values = match.groupValues[3].split(',').map { it.trim() }.toSet()
+        val valueStrings = match.groupValues[3].split(',').map { it.trim() }.toSet()
+        val values = mapValues(category, valueStrings)
 
         FilterTerm(category, operator, values, categoryString, match.value)
     }
@@ -87,12 +90,15 @@ open class IndexItemsFilterParser {
 
         val knownFilters = filterTerms.filter { it.category != FilterCategory.Unknown }
         val unknownFilters = filterTerms.filter { it.category == FilterCategory.Unknown }
+        val erroneousValues = filterTerms.filter { it.values.erroneousValues.isNotEmpty() }
 
         return IndexItemsFilter(remainingQuery.trim(),
             getEqualsTerms(FilterCategory.IndexName, knownFilters), getNotEqualsTerms(FilterCategory.IndexName, knownFilters),
+            getEqualsTerms(FilterCategory.IndexType, knownFilters), getNotEqualsTerms(FilterCategory.IndexType, knownFilters),
             getEqualsTerms(FilterCategory.FileExtension, knownFilters), getNotEqualsTerms(FilterCategory.FileExtension, knownFilters),
             getEqualsTerms(FilterCategory.ContentExtractionState, knownFilters), getNotEqualsTerms(FilterCategory.ContentExtractionState, knownFilters),
-            unknownFilters,
+            getEqualsTerms(FilterCategory.FileTypeCategory, knownFilters), getNotEqualsTerms(FilterCategory.FileTypeCategory, knownFilters),
+            unknownFilters, erroneousValues,
         )
     }
 
@@ -104,8 +110,60 @@ open class IndexItemsFilterParser {
 
     protected open fun getTermsForOperator(category: FilterCategory, operator: FilterOperator, filters: List<FilterTerm>): Set<String> =
         filters.filter { it.category == category && it.operator == operator }
-            .flatMap { it.values }
+            .flatMap { it.values.valuesAsString }
             .toSet()
 
+
+    protected open fun mapValues(category: FilterCategory, valueStrings: Set<String>): FilterValues = when (category) {
+        FilterCategory.IndexType -> mapIndexTypeValues(valueStrings)
+        FilterCategory.ContentExtractionState -> mapContentExtractStateValues(valueStrings)
+        FilterCategory.FileTypeCategory -> mapFileTypeCategoryValues(valueStrings)
+        else -> FilterValues(valueStrings)
+    }
+
+    protected fun mapIndexTypeValues(valueStrings: Set<String>): FilterValues {
+        val mapped = valueStrings.associateWith { when (it.lowercase()) {
+            "f" -> IndexType.File
+            else -> IndexType.entries.first { type -> type.name.equals(it, ignoreCase = true) }
+        } }
+
+        return mapEnumValues(mapped)
+    }
+
+    protected fun mapContentExtractStateValues(valueStrings: Set<String>): FilterValues {
+        val mapped = valueStrings.associateWith { when (it.lowercase()) {
+            "n", "not", "notyet", ContentExtractionState.NotTriedToExtractContentYet.name.lowercase() -> ContentExtractionState.NotTriedToExtractContentYet
+            "e", "fa", "failed", ContentExtractionState.ContentExtractionFailed.name.lowercase() -> ContentExtractionState.ContentExtractionFailed
+            "p", "part", "partially", ContentExtractionState.ContentPartiallyExtracted.name.lowercase() -> ContentExtractionState.ContentPartiallyExtracted
+            "f", "full", "fully", ContentExtractionState.ContentFullyExtracted.name.lowercase() -> ContentExtractionState.ContentFullyExtracted
+            else -> null
+        } }
+
+        return mapEnumValues(mapped)
+    }
+
+    protected fun mapFileTypeCategoryValues(valueStrings: Set<String>): FilterValues {
+        val mapped = valueStrings.associateWith { when (it.lowercase()) {
+            "i", "img" -> FileTypeCategory.Image
+            "a", "aud" -> FileTypeCategory.Audio
+            "v", "vid" -> FileTypeCategory.Video
+            "d", "doc" -> FileTypeCategory.Document
+            "o", "off" -> FileTypeCategory.Office
+            "e" -> FileTypeCategory.Email
+            "z", "zip", "ar", "arch" -> FileTypeCategory.Archive
+            "t", "txt" -> FileTypeCategory.Textfile
+            "l", "log" -> FileTypeCategory.Logfile
+            "s", "src" -> FileTypeCategory.SourceCode
+            "u", "unk" -> FileTypeCategory.Unknown
+            else -> FileTypeCategory.entries.firstOrNull { cat -> cat.name.equals(it, ignoreCase = true) }
+        } }
+
+        return mapEnumValues(mapped)
+    }
+
+    protected fun <E : Enum<E>> mapEnumValues(mappedValues: Map<String, Enum<E>?>) = FilterValues(
+        mappedValues.entries.mapNotNull { it.value?.name }.toSet(),
+        mappedValues.entries.filter { it.value == null }.map { it.key },
+        mappedValues.entries.mapNotNull { it.value }.toSet())
 
 }

@@ -123,12 +123,17 @@ open class LuceneFullTextSearchService(
     protected open fun addFilterTerms(builder: BooleanQuery.Builder, filter: IndexItemsFilter) = builder.apply {
         addMatchesAnyQueries(builder, Fields.IndexId, filter.indexNameEquals, QueryType.StartsWith)
         addMayNotEqualQueries(builder, Fields.IndexId, filter.indexNameNotEquals, QueryType.StartsWith)
+        addMatchesAnyQueries(builder, Fields.IndexType, filter.indexTypeEquals, ignoreCase = false)
+        addMayNotEqualQueries(builder, Fields.IndexType, filter.indexTypeNotEquals, ignoreCase = false)
 
         addMatchesAnyQueries(builder, Fields.FileExtension, filter.fileExtensionEquals)
         addMayNotEqualQueries(builder, Fields.FileExtension, filter.fileExtensionNotEquals)
 
         addMatchesAnyQueries(builder, Fields.ContentExtractionState, filter.contentExtractionStateEquals, ignoreCase = false)
         addMayNotEqualQueries(builder, Fields.ContentExtractionState, filter.contentExtractionStateNotEquals, ignoreCase = false)
+
+        addMatchesAnyQueries(builder, Fields.FileTypeCategory, filter.fileTypeCategoryEquals, ignoreCase = false)
+        addMayNotEqualQueries(builder, Fields.FileTypeCategory, filter.fileTypeCategoryNotEquals, ignoreCase = false)
     }
 
     protected open fun addMatchesAnyQueries(builder: BooleanQuery.Builder, fieldName: String, values: Set<String>, queryType: QueryType = QueryType.ExactMatch, ignoreCase: Boolean = true) {

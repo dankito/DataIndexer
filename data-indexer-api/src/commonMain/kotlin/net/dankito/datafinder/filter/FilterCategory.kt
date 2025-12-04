@@ -4,6 +4,7 @@ enum class FilterCategory(val filterNames: Set<String>) {
 
     // Index
     IndexName("i", "index"),
+    IndexType("it", "indextype"),
 
     // Content
     ContentExtractionState("c", "ces"),

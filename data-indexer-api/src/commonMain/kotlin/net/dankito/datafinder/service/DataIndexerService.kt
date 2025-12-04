@@ -45,6 +45,7 @@ open class DataIndexerService(
 
 
     open fun search(filter: String): List<IndexedItem> =
+        // TODO: map Index names to Index IDs
         search(filterParser.parse(filter))
 
     open fun search(filter: IndexItemsFilter): List<IndexedItem> =
