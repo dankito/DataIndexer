@@ -84,7 +84,7 @@ open class LuceneFullTextSearchService(
             nullable(fieldBuilder.keywordField(Fields.IsEncrypted, (content?.metadata?.isEncrypted ?: false).toString(), false)),
 
             nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorType, content?.metadata?.extractionError?.let { it.originalException?.javaClass?.name ?: it.type }, false)),
-            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorMessage, content?.metadata?.extractionError?.message, false)),
+            nullable(fieldBuilder.nullableFullTextSearchField(Fields.ExtractionErrorMessage, content?.metadata?.extractionError?.message, false)),
         )
 
         writer.saveDocuments(listOf(document)) // fixes bug in LuceneUtils, that writer.saveDocument() doesn't notify indexChangedListeners
