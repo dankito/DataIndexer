@@ -80,7 +80,6 @@ open class LuceneFullTextSearchService(
             // metadata
             nullable(fieldBuilder.nullableKeywordField(Fields.MimeType, content?.metadata?.mimeType, false)),
             nullable(fieldBuilder.nullableKeywordField(Fields.FileTypeCategory, content?.metadata?.category?.name, false)),
-            nullable(fieldBuilder.nullableKeywordField(Fields.Charset, content?.metadata?.charset, false)),
             nullable(fieldBuilder.nullableKeywordField(Fields.LanguageIsoCode, content?.metadata?.languageIsoCode, false)),
             nullable(fieldBuilder.keywordField(Fields.IsEncrypted, (content?.metadata?.isEncrypted ?: false).toString(), false)),
 

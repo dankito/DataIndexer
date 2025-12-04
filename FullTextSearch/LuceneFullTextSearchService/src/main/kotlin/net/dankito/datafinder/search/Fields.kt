@@ -44,11 +44,12 @@ object Fields {
 
     const val FileTypeCategory = "metadata.fileTypeCategory"
 
-    const val Charset = "metadata.charset"
-
     const val LanguageIsoCode = "metadata.languageIsoCode"
 
     const val IsEncrypted = "metadata.isEncrypted"
+
+
+    // Content Extraction Error
 
     const val ExtractionErrorType = "metadata.extractionError.type"
 
