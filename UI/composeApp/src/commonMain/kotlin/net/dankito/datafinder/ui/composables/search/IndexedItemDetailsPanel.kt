@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.dankito.datafinder.composeapp.generated.resources.*
+import net.dankito.datafinder.contenttextractor.file.ContentExtractionState
 import net.dankito.datafinder.file.FileTypeCategory
 import net.dankito.datafinder.filesystem.Path
 import net.dankito.datafinder.filesystem.parent
@@ -23,6 +24,13 @@ private val service = DI.service
 
 @Composable
 fun IndexedItemDetailsPanel(item: IndexedItem) {
+
+    fun resourceForEnum(state: ContentExtractionState) = when (state) {
+        ContentExtractionState.NotTriedToExtractContentYet -> Res.string.content_not_extracted_yet
+        ContentExtractionState.ContentExtractionFailed -> Res.string.content_extraction_failed
+        ContentExtractionState.ContentPartiallyExtracted -> Res.string.content_partially_extracted
+        ContentExtractionState.ContentFullyExtracted -> Res.string.content_fully_extracted
+    }
 
     Card {
         Column(Modifier.fillMaxSize().padding(8.dp)) {
@@ -40,12 +48,17 @@ fun IndexedItemDetailsPanel(item: IndexedItem) {
 
             item.file?.let { file ->
                 DetailsSections {
-                    LabelledValue(Res.string.name, file.filename)
+                    LabelledValue(Res.string.name, file.filename, overflow = TextOverflow.MiddleEllipsis)
                     LabelledValue(Res.string.folder, (file.pathRelativeToBaseFolder as Path).parent, maxLines = 2, TextOverflow.MiddleEllipsis)
                 }
+            }
 
-                // TODO: show ContentExtractionState and content length
+            DetailsSections {
+                LabelledValue(Res.string.content, stringResource(resourceForEnum(item.contentExtractionState)))
+                LabelledValue(Res.string.content_length, item.contentLength?.toString() ?: "")
+            }
 
+            item.file?.let { file ->
                 DetailsSections {
                     LabelledValue(Res.string.size, service.formatFileSize(file.size))
                     LabelledValue(Res.string.created_at, service.formatDateTime(file.createdAt))

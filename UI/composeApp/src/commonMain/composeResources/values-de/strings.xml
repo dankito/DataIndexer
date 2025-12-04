@@ -15,6 +15,7 @@
     <string name="folder">Ordner</string>
     <string name="folders">Ordner</string>
     <string name="files">Dateien</string>
+    <string name="content">Inhalt</string>
     <string name="expand">Ausklappen</string>
     <string name="collapse">Einklappen</string>
 
@@ -40,6 +41,7 @@
     <!-- IndexedItem details -->
     <string name="details">Details</string>
     <string name="path">Pfad</string>
+    <string name="content_length">Inhaltslänge</string>
     <string name="size">Größe</string>
     <string name="created_at">Erstellt</string>
     <string name="last_modified_at">Zuletzt geändert</string>
@@ -50,4 +52,10 @@
     <string name="language_iso_code">Sprache</string>
     <string name="is_encrypted">Verschlüsselt?</string>
     <string name="content_extraction_error">Fehler bei der Inhaltsextraktion</string>
+
+    <!-- ContentExtractionState -->
+    <string name="content_not_extracted_yet">Noch nicht ausgelesen</string>
+    <string name="content_extraction_failed">Auslesen fehlgeschlagen</string>
+    <string name="content_partially_extracted">Bis konfigurierte Maximalgröße ausgelesen</string>
+    <string name="content_fully_extracted">Vollständig ausgelesen</string>
 </resources>
