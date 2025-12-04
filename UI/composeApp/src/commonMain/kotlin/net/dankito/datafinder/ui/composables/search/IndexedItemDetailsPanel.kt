@@ -48,7 +48,12 @@ fun IndexedItemDetailsPanel(item: IndexedItem) {
 
             DetailsSections {
                 LabelledValue(Res.string.content, stringResource(resourceForEnum(item.contentExtractionState)))
-                LabelledValue(Res.string.content_length, item.contentLength?.toString() ?: "")
+                item.contentLength?.let { contentLength ->
+                    LabelledValue(Res.string.content_length, contentLength.toString())
+                }
+                item.fileMetadata?.extractionError?.let { error ->
+                    LabelledValue(Res.string.content_extraction_error, "${error.type}: ${error.message}")
+                }
             }
 
             item.file?.let { file ->
@@ -68,9 +73,6 @@ fun IndexedItemDetailsPanel(item: IndexedItem) {
 
                     if (metadata.isEncrypted) {
                         LabelledValue(Res.string.is_encrypted, stringResource(Res.string.yes))
-                    }
-                    if (metadata.extractionError != null) {
-                        // TODO: make extractionError (de-)serializable
                     }
                 }
             }

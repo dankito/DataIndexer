@@ -42,6 +42,7 @@
     <string name="details">Details</string>
     <string name="path">Pfad</string>
     <string name="content_length">Inhaltslänge</string>
+    <string name="content_extraction_error">Auslesefehler</string>
     <string name="size">Größe</string>
     <string name="created_at">Erstellt</string>
     <string name="last_modified_at">Zuletzt geändert</string>
@@ -51,7 +52,6 @@
     <string name="charset">Charset</string>
     <string name="language_iso_code">Sprache</string>
     <string name="is_encrypted">Verschlüsselt?</string>
-    <string name="content_extraction_error">Fehler bei der Inhaltsextraktion</string>
 
     <!-- ContentExtractionState -->
     <string name="content_not_extracted_yet">Noch nicht ausgelesen</string>

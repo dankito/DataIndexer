@@ -79,7 +79,7 @@ open class LuceneFullTextSearchService(
             nullable(fieldBuilder.nullableKeywordField(Fields.LanguageIsoCode, content?.metadata?.languageIsoCode, false)),
             nullable(fieldBuilder.keywordField(Fields.IsEncrypted, (content?.metadata?.isEncrypted ?: false).toString(), false)),
 
-            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorType, content?.metadata?.extractionError?.javaClass?.name, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorType, content?.metadata?.extractionError?.let { it.originalException?.javaClass?.name ?: it.type }, false)),
             nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorMessage, content?.metadata?.extractionError?.message, false)),
         )
 

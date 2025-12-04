@@ -42,6 +42,7 @@
     <string name="details">Details</string>
     <string name="path">Path</string>
     <string name="content_length">Content length</string>
+    <string name="content_extraction_error">Extraction error</string>
     <string name="size">Size</string>
     <string name="created_at">Created</string>
     <string name="last_modified_at">Last modified</string>
@@ -51,7 +52,6 @@
     <string name="charset">Charset</string>
     <string name="language_iso_code">Language</string>
     <string name="is_encrypted">Is Encrypted?</string>
-    <string name="content_extraction_error">Content Extraction Error</string>
 
     <!-- ContentExtractionState -->
     <string name="content_not_extracted_yet">Not extracted yet</string>
