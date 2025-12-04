@@ -29,9 +29,11 @@ object Fields {
 
     // Content
 
+    const val ContentExtractionState = "content.extractionState"
+
     const val Content = "content"
 
-    const val ContentExtractionState = "content.extractionState"
+    const val ContentLength = "content.length"
 
 
     // Metadata

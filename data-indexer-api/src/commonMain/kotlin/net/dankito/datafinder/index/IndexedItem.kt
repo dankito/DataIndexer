@@ -9,6 +9,7 @@ data class IndexedItem(
     val idInIndex: String,
 
     val contentExtractionState: ContentExtractionState,
+    val contentLength: Int? = null,
 
     // in case of an item of a FileDataIndex
     val file: FileInfo? = null,

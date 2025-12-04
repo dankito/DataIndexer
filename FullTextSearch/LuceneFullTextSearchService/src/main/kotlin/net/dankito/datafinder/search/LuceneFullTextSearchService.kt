@@ -70,6 +70,7 @@ open class LuceneFullTextSearchService(
             // content
             nullable(fieldBuilder.nullableKeywordField(Fields.ContentExtractionState, content?.contentExtractionState?.name, false)),
             nullable(fieldBuilder.nullableFullTextSearchField(Fields.Content, content?.content, false)),
+            fieldBuilder.intField(Fields.ContentLength, content?.content?.length ?: -1, true, true),
 
             // metadata
             nullable(fieldBuilder.nullableKeywordField(Fields.MimeType, content?.metadata?.mimeType, false)),
@@ -87,7 +88,8 @@ open class LuceneFullTextSearchService(
 
     private fun createRestorableIndexedItem(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?): String {
         val indexedItem = IndexedItem(index.id, file.absolutePath,
-            content?.contentExtractionState ?: ContentExtractionState.NotTriedToExtractContentYet, file, content?.metadata)
+            content?.contentExtractionState ?: ContentExtractionState.NotTriedToExtractContentYet,
+            content?.content?.length, file, content?.metadata)
 
         return serializer.serialize(indexedItem)
     }
