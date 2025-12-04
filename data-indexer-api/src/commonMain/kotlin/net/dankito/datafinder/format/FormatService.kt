@@ -13,7 +13,7 @@ open class FormatService {
         private val units = listOf("KB", "MB", "GB", "TB", "PB", "EB")
 
         // TODO: localize
-        private val dateTimeFormat = DateTimeFormatPatternParser.Default.parse("HH:mm:ss dd.MM.yy")
+        private val dateTimeFormat = DateTimeFormatPatternParser.Default.parse("dd.MM.yy HH:mm:ss")
 
         val Default = FormatService()
     }
