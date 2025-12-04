@@ -13,13 +13,15 @@ open class FormatService {
         private val units = listOf("KB", "MB", "GB", "TB", "PB", "EB")
 
         // TODO: localize
+        private val DecimalSeparator = ','
+
         private val dateTimeFormat = DateTimeFormatPatternParser.Default.parse("dd.MM.yy HH:mm:ss")
 
         val Default = FormatService()
     }
 
 
-    open fun formatFileSize(sizeInBytes: Long): String {
+    open fun formatFileSize(sizeInBytes: Long, decimalSeparator: Char = DecimalSeparator): String {
         if (sizeInBytes < 1024) {
             return "$sizeInBytes B"
         }
@@ -32,12 +34,12 @@ open class FormatService {
             index++
         }
 
-        return formatWithTwoDecimals(value) + " " + units[index - 1]
+        return formatWithTwoDecimals(value, decimalSeparator) + " " + units[index - 1]
     }
 
 
-    open fun formatPercentage(percent: Float): String =
-        formatWithTwoDecimals(percent.toDouble()) + " %"
+    open fun formatPercentage(percent: Float, decimalSeparator: Char = DecimalSeparator): String =
+        formatWithTwoDecimals(percent.toDouble(), decimalSeparator) + " %"
 
     open fun formatDateTime(instant: Instant): String =
         formatDateTime(instant.toLocalDateTimeAtSystemTimeZone())
@@ -46,22 +48,17 @@ open class FormatService {
         DateTimeComponentFormatter.Default.format(dateTime, dateTimeFormat)
 
 
-    protected open fun formatWithTwoDecimals(value: Double): String {
+    protected open fun formatWithTwoDecimals(value: Double, decimalSeparator: Char = DecimalSeparator): String {
         val rounded = kotlin.math.round(value * 100.0) / 100.0
-        var text = rounded.toString()
+        val text = rounded.toString()
 
         val dotIndex = text.indexOf('.')
-        if (dotIndex == -1) {
-            text += ".00"
+        return if (dotIndex == -1) {
+            text + decimalSeparator + "00"
         } else {
-            val decimals = text.length - dotIndex - 1
-            when (decimals) {
-                0 -> text += "00"
-                1 -> text += "0"
-            }
+            val decimals = text.substringAfter('.')
+            text.substringBefore('.') + decimalSeparator + decimals.padEnd(2, '0')
         }
-
-        return text
     }
 
 }
