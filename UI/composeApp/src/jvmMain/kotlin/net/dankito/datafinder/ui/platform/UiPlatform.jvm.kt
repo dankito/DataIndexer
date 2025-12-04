@@ -1,0 +1,26 @@
+package net.dankito.datafinder.ui.platform
+
+import net.codinux.log.logger
+import net.dankito.datafinder.index.IndexedItem
+import java.awt.Desktop
+import java.io.File
+
+actual object UiPlatform {
+
+    private val log by logger()
+
+
+    actual fun openFileInSystemDefaultViewer(item: IndexedItem) {
+        try {
+            val file = item.file
+            if (file != null && Desktop.isDesktopSupported()) {
+                val desktop = Desktop.getDesktop()
+
+                desktop.open(File(file.absolutePath))
+            }
+        } catch (e: Throwable) {
+            log.error(e) { "Could not open file ${item.file}" }
+        }
+    }
+
+}
