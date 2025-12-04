@@ -4,6 +4,9 @@ import net.codinux.log.logger
 import net.dankito.datafinder.contenttextractor.file.ContentExtractionState
 import net.dankito.datafinder.file.FileTypeCategory
 import net.dankito.datafinder.index.IndexType
+import net.dankito.datetime.Instant
+import net.dankito.datetime.LocalDate
+import net.dankito.datetime.LocalDateTime
 
 /**
  *
@@ -106,6 +109,7 @@ open class IndexItemsFilterParser {
         FilterCategory.FileTypeCategory -> mapFileTypeCategoryValues(valueStrings)
         FilterCategory.FileSize -> mapFileSizeValues(valueStrings)
         FilterCategory.ContentLength -> mapIntValues(valueStrings)
+        FilterCategory.CreatedAt, FilterCategory.LastModifiedAt -> mapInstantValues(valueStrings)
         else -> FilterValues(valueStrings)
     }
 
@@ -151,6 +155,54 @@ open class IndexItemsFilterParser {
             emptySet(), emptySet(), mapped.values.filterNotNull().toSet()
         )
     }
+
+    protected open fun mapInstantValues(valueStrings: Set<String>): FilterValues {
+        val mapped = valueStrings.associateWith { mapToInstant(it) }
+
+        return FilterValues(mapped.entries.filter { it.value != null }.map { it.key }.toSet(),
+            mapped.entries.filter { it.value == null }.map { it.key },
+            emptySet(), emptySet(), emptySet(), mapped.values.filterNotNull().toSet()
+        )
+    }
+
+    protected open fun mapToInstant(value: String): Instant? =
+        Instant.parseOrNull(value)
+            ?: LocalDateTime.parseOrNull(value)?.toInstantAtSystemTimeZone()
+            ?: LocalDate.parseOrNull(value)?.atStartOfDay()?.toInstantAtSystemTimeZone()
+            ?: parseCustomInstantFormat(value)
+
+    protected open fun parseCustomInstantFormat(value: String): Instant? {
+        val dateComponents = parseDateComponents(value)
+        return if (dateComponents != null) {
+            LocalDate(dateComponents.first, dateComponents.second ?: 1, dateComponents.third ?: 1).atStartOfDay().toInstantAtSystemTimeZone()
+        } else {
+            null
+        }
+    }
+
+    protected open fun parseDateComponents(value: String): Triple<Int, Int?, Int?>? =
+        if (value.length == 2 && value.all { it.isDigit() }) {
+            val year = value.toInt()
+            if (year < (LocalDate.today().year - 2000)) {
+                Triple(2000 + year, null, null)
+            } else {
+                Triple(1900 + year, null, null)
+            }
+        } else if (value.length == 4 && value.all { it.isDigit() }) {
+            Triple(value.toInt(), null, null)
+        } else if ((value.length == 4 || value.length == 5) && value[2] == '-'
+            && value.substringBefore('-').toIntOrNull() != null && value.substringAfter('-').toIntOrNull() != null) {
+          val year = value.substringBefore('-').toInt()
+          val month = value.substringAfter('-').toInt()
+          Triple(if (year < (LocalDate.today().year - 2000)) year + 2000 else year + 1900, month, null)
+        } else if ((value.length == 6 || value.length == 7) && value[4] == '-'
+            && value.substringBefore('-').toIntOrNull() != null && value.substringAfter('-').toIntOrNull() != null) {
+            val year = value.substringBefore('-').toInt()
+            val month = value.substringAfter('-').toInt()
+            Triple(year, month, null)
+        } else {
+            null
+        }
 
     protected fun mapIndexTypeValues(valueStrings: Set<String>): FilterValues {
         val mapped = valueStrings.associateWith { when (it.lowercase()) {

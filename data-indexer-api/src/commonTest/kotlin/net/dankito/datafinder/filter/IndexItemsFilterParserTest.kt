@@ -8,6 +8,9 @@ import assertk.assertions.isEqualTo
 import net.dankito.datafinder.contenttextractor.file.ContentExtractionState
 import net.dankito.datafinder.file.FileTypeCategory
 import net.dankito.datafinder.index.IndexType
+import net.dankito.datetime.Instant
+import net.dankito.datetime.LocalDate
+import net.dankito.datetime.LocalDateTime
 import kotlin.test.Test
 
 class IndexItemsFilterParserTest {
@@ -88,6 +91,62 @@ class IndexItemsFilterParserTest {
         val result = underTest.parse("s>1 invoice")
 
         assertContainsOnly(result, FilterCategory.FileSize, FilterOperator.GreaterThan, 1L)
+    }
+
+    @Test
+    fun createdAtEquals_cr() {
+        val result = underTest.parse("cr=2015-10-21 invoice")
+
+        assertContainsOnly(result, FilterCategory.CreatedAt, FilterOperator.Equals, LocalDate(2015, 10, 21).atStartOfDay().toInstantAtSystemTimeZone())
+    }
+
+    @Test
+    fun createdAtNotEquals_cr() {
+        val result = underTest.parse("cr!=2015-10 invoice")
+
+        assertContainsOnly(result, FilterCategory.CreatedAt, FilterOperator.NotEquals, LocalDate(2015, 10, 1).atStartOfDay().toInstantAtSystemTimeZone())
+    }
+
+    @Test
+    fun createdAtBefore_cr() {
+        val result = underTest.parse("cr<2015 invoice")
+
+        assertContainsOnly(result, FilterCategory.CreatedAt, FilterOperator.LessThan, LocalDate(2015, 1, 1).atStartOfDay().toInstantAtSystemTimeZone())
+    }
+
+    @Test
+    fun createdAtAfter_cr() {
+        val result = underTest.parse("cr>2015-10-21T12:34:00 invoice")
+
+        assertContainsOnly(result, FilterCategory.CreatedAt, FilterOperator.GreaterThan, LocalDateTime(2015, 10, 21, 12, 34).toInstantAtSystemTimeZone())
+    }
+
+    @Test
+    fun lastModifiedAtEquals_lm() {
+        val result = underTest.parse("lm=2015-10-21 invoice")
+
+        assertContainsOnly(result, FilterCategory.LastModifiedAt, FilterOperator.Equals, LocalDate(2015, 10, 21).atStartOfDay().toInstantAtSystemTimeZone())
+    }
+
+    @Test
+    fun lastModifiedAtNotEquals_lm() {
+        val result = underTest.parse("lm!=2015-10 invoice")
+
+        assertContainsOnly(result, FilterCategory.LastModifiedAt, FilterOperator.NotEquals, LocalDate(2015, 10, 1).atStartOfDay().toInstantAtSystemTimeZone())
+    }
+
+    @Test
+    fun lastModifiedAtBefore_lm() {
+        val result = underTest.parse("lm<2015 invoice")
+
+        assertContainsOnly(result, FilterCategory.LastModifiedAt, FilterOperator.LessThan, LocalDate(2015, 1, 1).atStartOfDay().toInstantAtSystemTimeZone())
+    }
+
+    @Test
+    fun lastModifiedAtAfter_lm() {
+        val result = underTest.parse("lm>2015-10-21T12:34:00 invoice")
+
+        assertContainsOnly(result, FilterCategory.LastModifiedAt, FilterOperator.GreaterThan, LocalDateTime(2015, 10, 21, 12, 34).toInstantAtSystemTimeZone())
     }
 
 
@@ -195,7 +254,9 @@ class IndexItemsFilterParserTest {
             assertThat(filter.values.valuesAsLong).containsExactlyInAnyOrder(*values)
         } else if (values.all { it is Int }) {
             assertThat(filter.values.valuesAsInt).containsExactlyInAnyOrder(*values)
-        }  else {
+        } else if (values.all { it is Instant }) {
+            assertThat(filter.values.valuesAsInstant).containsExactlyInAnyOrder(*values)
+        } else {
             assertThat(filter.values.valuesAsString).containsExactlyInAnyOrder(*values.map { it.toString() }.toTypedArray())
         }
 

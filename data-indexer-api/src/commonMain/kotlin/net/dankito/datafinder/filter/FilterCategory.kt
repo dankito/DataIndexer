@@ -17,6 +17,8 @@ enum class FilterCategory(val filterNames: Set<String>) {
     // File
     FileExtension("e", "ext", "extension"),
     FileSize("s", "fs", "filesize"),
+    CreatedAt("cr", "created"),
+    LastModifiedAt("lm", "mod", "modified"),
 
     // Content Extraction Error
     ErrorType("et", "errorType"),

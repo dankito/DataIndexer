@@ -124,15 +124,16 @@ open class LuceneFullTextSearchService(
 
     protected open fun addFilterTerms(builder: BooleanQuery.Builder, filter: IndexItemsFilter) = builder.apply {
         filter.filters.forEach { filterTerm ->
+            val fieldName = getFieldForCategory(filterTerm.category)
+
             if (filterTerm.values.valuesAsEnum.isNotEmpty()) {
                 val values = filterTerm.values.valuesAsEnum.map { it.toString() }.toSet()
                 if (filterTerm.operator == FilterOperator.Equals) {
-                    addMatchesAnyQueries(builder, getFieldForCategory(filterTerm.category), values, ignoreCase = false)
+                    addMatchesAnyQueries(builder, fieldName, values, ignoreCase = false)
                 } else if (filterTerm.operator == FilterOperator.NotEquals) {
-                    addMayNotEqualQueries(builder, getFieldForCategory(filterTerm.category), values, ignoreCase = false)
+                    addMayNotEqualQueries(builder, fieldName, values, ignoreCase = false)
                 }
             } else if (filterTerm.values.valuesAsLong.isNotEmpty()) {
-                val fieldName = getFieldForCategory(filterTerm.category)
                 val value = filterTerm.values.valuesAsLong.first()
                 if (filterTerm.operator == FilterOperator.Equals) {
                     add(queryBuilder.matches(fieldName, value), BooleanClause.Occur.MUST)
@@ -144,7 +145,6 @@ open class LuceneFullTextSearchService(
                     add(queryBuilder.greaterOrEqual(fieldName, value), BooleanClause.Occur.MUST)
                 }
             } else if (filterTerm.values.valuesAsInt.isNotEmpty()) {
-                val fieldName = getFieldForCategory(filterTerm.category)
                 val value = filterTerm.values.valuesAsInt.first()
                 if (filterTerm.operator == FilterOperator.Equals) {
                     add(queryBuilder.matches(fieldName, value), BooleanClause.Occur.MUST)
@@ -155,12 +155,23 @@ open class LuceneFullTextSearchService(
                 } else if (filterTerm.operator == FilterOperator.GreaterThan) {
                     add(queryBuilder.greaterOrEqual(fieldName, value), BooleanClause.Occur.MUST)
                 }
+            } else if (filterTerm.values.valuesAsInstant.isNotEmpty()) {
+                val value = filterTerm.values.valuesAsInstant.first().toJavaInstant()
+                if (filterTerm.operator == FilterOperator.Equals) {
+                    add(queryBuilder.matches(fieldName, value), BooleanClause.Occur.MUST)
+                } else if (filterTerm.operator == FilterOperator.NotEquals) {
+                    add(queryBuilder.matches(fieldName, value), BooleanClause.Occur.MUST_NOT)
+                } else if (filterTerm.operator == FilterOperator.LessThan) {
+                    add(queryBuilder.before(fieldName, value), BooleanClause.Occur.MUST)
+                } else if (filterTerm.operator == FilterOperator.GreaterThan) {
+                    add(queryBuilder.after(fieldName, value), BooleanClause.Occur.MUST)
+                }
             } else if (filterTerm.values.valuesAsString.isNotEmpty()) {
                 val queryType = if (filterTerm.category in setOf(FilterCategory.IndexName)) QueryType.StartsWith else QueryType.ExactMatch
                 if (filterTerm.operator == FilterOperator.Equals) {
-                    addMatchesAnyQueries(builder, getFieldForCategory(filterTerm.category), filterTerm.values.valuesAsString, queryType)
+                    addMatchesAnyQueries(builder, fieldName, filterTerm.values.valuesAsString, queryType)
                 } else if (filterTerm.operator == FilterOperator.NotEquals) {
-                    addMayNotEqualQueries(builder, getFieldForCategory(filterTerm.category), filterTerm.values.valuesAsString, queryType)
+                    addMayNotEqualQueries(builder, fieldName, filterTerm.values.valuesAsString, queryType)
                 }
             }
         }
@@ -172,6 +183,8 @@ open class LuceneFullTextSearchService(
 
         FilterCategory.FileExtension -> Fields.FileExtension
         FilterCategory.FileSize -> Fields.FileSize
+        FilterCategory.CreatedAt -> Fields.CreatedAt
+        FilterCategory.LastModifiedAt -> Fields.LastModifiedAt
 
         FilterCategory.ContentExtractionState -> Fields.ContentExtractionState
         FilterCategory.ContentLength -> Fields.ContentLength
