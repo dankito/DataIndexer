@@ -33,6 +33,10 @@ open class LuceneFullTextSearchService(
     protected val serializer: Serializer,
 ) : FullTextSearchService {
 
+    companion object {
+        const val DataModelVersion = 1
+    }
+
     private val writer = DocumentsWriter(indexFolder.also { it.createDirectories() }, config = IndexWriterConfig(StandardAnalyzer()).apply {
         openMode = IndexWriterConfig.OpenMode.CREATE_OR_APPEND
 
@@ -53,6 +57,7 @@ open class LuceneFullTextSearchService(
     override fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?) {
         val document = writer.createDocument(
             listOf(StoredField(Fields.IndexedItem, createRestorableIndexedItem(index, file, content))),
+            fieldBuilder.intField(Fields.DataModelVersion, DataModelVersion, true),
 
             // index
             listOf(fieldBuilder.keywordField(Fields.IndexId, index.id, false)),

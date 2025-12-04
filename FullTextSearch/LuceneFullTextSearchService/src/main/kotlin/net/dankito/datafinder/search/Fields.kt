@@ -4,6 +4,8 @@ object Fields {
 
     const val IndexedItem = "_source"
 
+    const val DataModelVersion = "_version"
+
 
     // Index
 
