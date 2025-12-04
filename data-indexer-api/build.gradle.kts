@@ -58,6 +58,7 @@ kotlin {
             implementation(libs.concurrentCollections)
 
             implementation(libs.klf)
+            api(libs.logformatter)
 
             implementation(libs.stopwatch)
         }

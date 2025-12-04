@@ -1,6 +1,7 @@
 package net.dankito.datafinder.contenttextractor.file
 
 import net.codinux.log.logger
+import net.codinux.log.stacktrace.SerializableThrowable
 import net.codinux.util.stopwatch.Stopwatch
 import net.dankito.datafinder.file.FileTypeCategorizer
 import net.dankito.datafinder.filesystem.FileInfo
@@ -139,7 +140,7 @@ open class TikaFileContentExtractor(
         mimeType: String?, charset: String?, isEncrypted: Boolean, extractionError: Throwable?, parseRecord: ParseRecord): FileMetadata {
         val language = detectLanguage(content, metadata, config)
         val category = fileTypeCategorizer.categorize(file.extension, mimeType)
-        val extractionError = extractionError ?: parseRecord.exceptions?.firstOrNull()
+        val extractionError = (extractionError ?: parseRecord.exceptions?.firstOrNull())?.let { SerializableThrowable(it) }
 
         return FileMetadata(mimeType, category, charset, language, isEncrypted, extractionError)
     }

@@ -24,6 +24,7 @@ concurrentCollections = "1.1.0"
 jackson = "2.20.1"
 klf = "1.8.3"
 logback = "1.5.21"
+logformatter = "2.0.1"
 stopwatch = "2.1.0"
 
 
@@ -34,6 +35,7 @@ concurrentCollections = { module = "net.codinux.collections:concurrent-collectio
 jackson = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "jackson" }
 klf = { module = "net.codinux.log:klf", version.ref = "klf" }
 logback = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
+logformatter = { module = "net.codinux.log:log-formatter", version.ref = "logformatter" }
 stopwatch = { module = "net.codinux.util:stopwatch", version.ref = "stopwatch" }
 
 filekit = { module = "io.github.vinceglb:filekit-compose", version.ref = "filekit" }
