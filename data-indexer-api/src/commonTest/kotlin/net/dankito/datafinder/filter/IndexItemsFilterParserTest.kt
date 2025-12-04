@@ -62,6 +62,34 @@ class IndexItemsFilterParserTest {
         assertContainsOnly(result, FilterCategory.FileExtension, FilterOperator.NotEquals, "pdf", "odt")
     }
 
+    @Test
+    fun fileSizeEquals_s_1g() {
+        val result = underTest.parse("s=1g invoice")
+
+        assertContainsOnly(result, FilterCategory.FileSize, FilterOperator.Equals, 1_024L * 1_024L * 1_024L)
+    }
+
+    @Test
+    fun fileSizeNotEquals_s_1m() {
+        val result = underTest.parse("s!=1m invoice")
+
+        assertContainsOnly(result, FilterCategory.FileSize, FilterOperator.NotEquals, 1_024L * 1_024L)
+    }
+
+    @Test
+    fun fileSizeLessThan_s_1k() {
+        val result = underTest.parse("s<1k invoice")
+
+        assertContainsOnly(result, FilterCategory.FileSize, FilterOperator.LessThan, 1_024L)
+    }
+
+    @Test
+    fun fileSizeGreaterThan_s_1() {
+        val result = underTest.parse("s>1 invoice")
+
+        assertContainsOnly(result, FilterCategory.FileSize, FilterOperator.GreaterThan, 1L)
+    }
+
 
     // Content
 
@@ -99,6 +127,34 @@ class IndexItemsFilterParserTest {
             ContentExtractionState.NotTriedToExtractContentYet, ContentExtractionState.ContentExtractionFailed)
     }
 
+    @Test
+    fun contentLengthEquals_cl() {
+        val result = underTest.parse("cl=1234 invoice")
+
+        assertContainsOnly(result, FilterCategory.ContentLength, FilterOperator.Equals, 1234)
+    }
+
+    @Test
+    fun contentLengthNotEquals_cl() {
+        val result = underTest.parse("cl!=1234 invoice")
+
+        assertContainsOnly(result, FilterCategory.ContentLength, FilterOperator.NotEquals, 1234)
+    }
+
+    @Test
+    fun contentLengthLessThan_cl() {
+        val result = underTest.parse("cl<1234 invoice")
+
+        assertContainsOnly(result, FilterCategory.ContentLength, FilterOperator.LessThan, 1234)
+    }
+
+    @Test
+    fun contentLengthGreaterThan_cl() {
+        val result = underTest.parse("cl>1234 invoice")
+
+        assertContainsOnly(result, FilterCategory.ContentLength, FilterOperator.GreaterThan, 1234)
+    }
+
 
     // Metadata
 
@@ -133,9 +189,14 @@ class IndexItemsFilterParserTest {
         assertThat(filter.category).isEqualTo(category)
         assertThat(filter.operator).isEqualTo(operator)
 
-        assertThat(filter.values.valuesAsString).containsExactlyInAnyOrder(*values.map { it.toString() }.toTypedArray())
         if (values.all { it is Enum<*> }) {
             assertThat(filter.values.valuesAsEnum).containsExactlyInAnyOrder(*values)
+        } else if (values.all { it is Long }) {
+            assertThat(filter.values.valuesAsLong).containsExactlyInAnyOrder(*values)
+        } else if (values.all { it is Int }) {
+            assertThat(filter.values.valuesAsInt).containsExactlyInAnyOrder(*values)
+        }  else {
+            assertThat(filter.values.valuesAsString).containsExactlyInAnyOrder(*values.map { it.toString() }.toTypedArray())
         }
 
         assertThat(result.unknownFilterCategories).isEmpty()

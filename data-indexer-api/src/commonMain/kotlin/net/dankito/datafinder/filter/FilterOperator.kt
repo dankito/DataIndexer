@@ -5,7 +5,7 @@ enum class FilterOperator(val operator: String) {
 
     NotEquals("!="),
 
-    LowerThan("<"),
+    LessThan("<"),
 
     GreaterThan(">"),
 }

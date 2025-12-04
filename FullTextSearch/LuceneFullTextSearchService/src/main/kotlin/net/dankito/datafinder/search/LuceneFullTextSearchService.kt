@@ -70,7 +70,7 @@ open class LuceneFullTextSearchService(
             listOf(fieldBuilder.keywordField(Fields.Path, file.absolutePath, false)),
             listOf(fieldBuilder.textField(Fields.Filename, file.filename, false)),
             nullable(fieldBuilder.nullableKeywordField(Fields.FileExtension, file.extension, false)),
-            fieldBuilder.longField(Fields.FileSize, file.size, false),
+            fieldBuilder.longField(Fields.FileSize, file.size, false, true),
 
             fieldBuilder.instantField(Fields.CreatedAt, file.createdAt.toJavaInstant(), false),
             fieldBuilder.instantField(Fields.LastModifiedAt, file.lastModifiedAt.toJavaInstant(), false),
@@ -131,8 +131,31 @@ open class LuceneFullTextSearchService(
                 } else if (filterTerm.operator == FilterOperator.NotEquals) {
                     addMayNotEqualQueries(builder, getFieldForCategory(filterTerm.category), values, ignoreCase = false)
                 }
-            }
-            else if (filterTerm.values.valuesAsString.isNotEmpty()) {
+            } else if (filterTerm.values.valuesAsLong.isNotEmpty()) {
+                val fieldName = getFieldForCategory(filterTerm.category)
+                val value = filterTerm.values.valuesAsLong.first()
+                if (filterTerm.operator == FilterOperator.Equals) {
+                    add(queryBuilder.matches(fieldName, value), BooleanClause.Occur.MUST)
+                } else if (filterTerm.operator == FilterOperator.NotEquals) {
+                    add(queryBuilder.matches(fieldName, value), BooleanClause.Occur.MUST_NOT)
+                } else if (filterTerm.operator == FilterOperator.LessThan) {
+                    add(queryBuilder.lessOrEqual(fieldName, value), BooleanClause.Occur.MUST)
+                } else if (filterTerm.operator == FilterOperator.GreaterThan) {
+                    add(queryBuilder.greaterOrEqual(fieldName, value), BooleanClause.Occur.MUST)
+                }
+            } else if (filterTerm.values.valuesAsInt.isNotEmpty()) {
+                val fieldName = getFieldForCategory(filterTerm.category)
+                val value = filterTerm.values.valuesAsInt.first()
+                if (filterTerm.operator == FilterOperator.Equals) {
+                    add(queryBuilder.matches(fieldName, value), BooleanClause.Occur.MUST)
+                } else if (filterTerm.operator == FilterOperator.NotEquals) {
+                    add(queryBuilder.matches(fieldName, value), BooleanClause.Occur.MUST_NOT)
+                } else if (filterTerm.operator == FilterOperator.LessThan) {
+                    add(queryBuilder.lessOrEqual(fieldName, value), BooleanClause.Occur.MUST)
+                } else if (filterTerm.operator == FilterOperator.GreaterThan) {
+                    add(queryBuilder.greaterOrEqual(fieldName, value), BooleanClause.Occur.MUST)
+                }
+            } else if (filterTerm.values.valuesAsString.isNotEmpty()) {
                 val queryType = if (filterTerm.category in setOf(FilterCategory.IndexName)) QueryType.StartsWith else QueryType.ExactMatch
                 if (filterTerm.operator == FilterOperator.Equals) {
                     addMatchesAnyQueries(builder, getFieldForCategory(filterTerm.category), filterTerm.values.valuesAsString, queryType)

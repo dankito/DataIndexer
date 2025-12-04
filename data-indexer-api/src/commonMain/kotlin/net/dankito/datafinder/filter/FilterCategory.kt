@@ -8,6 +8,7 @@ enum class FilterCategory(val filterNames: Set<String>) {
 
     // Content
     ContentExtractionState("c", "ces"),
+    ContentLength("cl", "contentlength"),
 
     // Metadata
     FileTypeCategory("cat", "category"),
@@ -15,6 +16,7 @@ enum class FilterCategory(val filterNames: Set<String>) {
 
     // File
     FileExtension("e", "ext", "extension"),
+    FileSize("s", "fs", "filesize"),
 
     // Content Extraction Error
     ErrorType("et", "errorType"),

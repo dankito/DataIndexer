@@ -99,23 +99,57 @@ open class IndexItemsFilterParser {
             knownFilters, unknownFilters, erroneousValues,)
     }
 
-    protected open fun getEqualsTerms(category: FilterCategory, filters: List<FilterTerm>) =
-        getTermsForOperator(category, FilterOperator.Equals, filters)
-
-    protected open fun getNotEqualsTerms(category: FilterCategory, filters: List<FilterTerm>) =
-        getTermsForOperator(category, FilterOperator.NotEquals, filters)
-
-    protected open fun getTermsForOperator(category: FilterCategory, operator: FilterOperator, filters: List<FilterTerm>): Set<String> =
-        filters.filter { it.category == category && it.operator == operator }
-            .flatMap { it.values.valuesAsString }
-            .toSet()
-
 
     protected open fun mapValues(category: FilterCategory, valueStrings: Set<String>): FilterValues = when (category) {
         FilterCategory.IndexType -> mapIndexTypeValues(valueStrings)
         FilterCategory.ContentExtractionState -> mapContentExtractStateValues(valueStrings)
         FilterCategory.FileTypeCategory -> mapFileTypeCategoryValues(valueStrings)
+        FilterCategory.FileSize -> mapFileSizeValues(valueStrings)
+        FilterCategory.ContentLength -> mapIntValues(valueStrings)
         else -> FilterValues(valueStrings)
+    }
+
+    protected open fun mapFileSizeValues(valueStrings: Set<String>): FilterValues {
+        val mapped = valueStrings.associateWith { value ->
+            if (value.last().isLetter()) {
+                val unit = value.last()
+                val long = value.substringBeforeLast(unit).toLong()
+                when (unit.lowercase()) {
+                    "k" -> long * 1_024
+                    "m" -> long * 1_024 * 1_024
+                    "g" -> long * 1_024 * 1_024 * 1_024
+                    else -> {
+                        log.warn { "Unknown unit '$unit' for file size filter found: $value" }
+                        long
+                    }
+                }
+            } else {
+                value.toLong()
+            }
+        }
+
+        return mapLongValues(mapped)
+    }
+
+    protected open fun mapLongValues(valueStrings: Set<String>): FilterValues {
+        val mapped = valueStrings.associateWith { it.toLongOrNull() }
+
+        return mapLongValues(mapped)
+    }
+
+    protected open fun mapLongValues(mappedValues: Map<String, Long?>) =
+        FilterValues(mappedValues.entries.filter { it.value != null }.map { it.key }.toSet(),
+            mappedValues.entries.filter { it.value == null }.map { it.key },
+            emptySet(), mappedValues.values.filterNotNull().toSet()
+        )
+
+    protected open fun mapIntValues(valueStrings: Set<String>): FilterValues {
+        val mapped = valueStrings.associateWith { it.toIntOrNull() }
+
+        return FilterValues(mapped.entries.filter { it.value != null }.map { it.key }.toSet(),
+            mapped.entries.filter { it.value == null }.map { it.key },
+            emptySet(), emptySet(), mapped.values.filterNotNull().toSet()
+        )
     }
 
     protected fun mapIndexTypeValues(valueStrings: Set<String>): FilterValues {
