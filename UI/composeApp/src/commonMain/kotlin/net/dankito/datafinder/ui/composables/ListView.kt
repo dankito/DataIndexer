@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -15,11 +16,12 @@ import androidx.compose.ui.Modifier
 import net.dankito.datafinder.ui.config.Colors
 
 @Composable
-fun <T> ListView(items: List<T>, key: (T) -> Any, showDivider: Boolean = false, zebraStripes: Boolean = false, itemContent: @Composable (Int, T) -> Unit) {
+fun <T> ListView(items: List<T>, key: (T) -> Any, showDivider: Boolean = false, zebraStripes: Boolean = false,
+                 listState: LazyListState = rememberLazyListState(), itemContent: @Composable (Int, T) -> Unit) {
 
 
     Box(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier, scrollState) {
+        LazyColumn(Modifier, listState) {
             itemsIndexed(items) { index, item ->
                 key(key(item)) {
                     if (zebraStripes && index % 2 == 1) {
@@ -37,6 +39,6 @@ fun <T> ListView(items: List<T>, key: (T) -> Any, showDivider: Boolean = false, 
             }
         }
 
-        VerticalScrollbar(scrollState, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
+        VerticalScrollbar(listState, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
     }
 }

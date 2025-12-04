@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,7 +60,27 @@ fun SearchPanel() {
 
     val selectedItemIndex by DI.uiState.selectedItemIndex.collectAsState()
 
+    val listState = rememberLazyListState()
+
     val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(selectedItemIndex) {
+        val index = selectedItemIndex
+        if (index != null && index >= 0) {
+            val visibleItems = listState.layoutInfo.visibleItemsInfo
+            val firstVisible = visibleItems.firstOrNull()?.index ?: 0
+            val lastVisible = visibleItems.lastOrNull()?.index ?: 0
+
+            if (index < firstVisible) {
+                // Item is above viewport -> scroll up to it
+                listState.animateScrollToItem(index)
+            } else if (index > lastVisible) {
+                // Item is below viewport -> scroll down to it
+                listState.animateScrollToItem(index)
+            }
+            // If it's already visible, do nothing
+        }
+    }
 
 
     fun setSelectedItem(itemIndex: Int) {
@@ -107,7 +128,7 @@ fun SearchPanel() {
             Spacer(Modifier.height(12.dp))
 
             Card(Modifier.onKeyEvent { handleKeyEvent(it) }) {
-                ListView(searchResult, { it.indexId + "_" + it.idInIndex }, true, true) { index, item ->
+                ListView(searchResult, { it.indexId + "_" + it.idInIndex }, true, true, listState) { index, item ->
                     IndexSearchResultListItem(item, index)
                 }
             }
