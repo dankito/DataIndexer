@@ -23,7 +23,7 @@ fun DataIndexPreview(index: FileDataIndex) {
         HeaderText("Preview")
 
         CollapsiblePanel(Res.string.files, Modifier.fillMaxWidth().padding(top = 12.dp), true) {
-            ListView(indexStats.filesStats.filesByExtension.entries.sortedByDescending { it.value.size }, { it.key ?: "" }) { fileStats ->
+            ListView(indexStats.filesStats.filesByExtension.entries.sortedByDescending { it.value.size }, { it.key ?: "" }) { _, fileStats ->
                 DataIndexFileStatsListItem(fileStats.key, fileStats.value)
             }
         }

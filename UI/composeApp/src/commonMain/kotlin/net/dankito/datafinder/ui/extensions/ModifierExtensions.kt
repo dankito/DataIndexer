@@ -9,6 +9,11 @@ import androidx.compose.ui.unit.dp
 import net.codinux.log.Log
 
 
+
+fun Modifier.applyIf(condition: Boolean, modifier: (Modifier) -> Modifier): Modifier =
+    if (condition) modifier(this)
+    else this
+
 @Composable
 // we need to support three different cases:
 // - normal, non fullscreen dialog, either useMoreThanPlatformDefaultWidthOnSmallScreens is false or soft keyboard is hidden -> apply default vertical padding

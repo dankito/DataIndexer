@@ -45,7 +45,7 @@ fun DataIndicesPanel(uiState: UiState) {
             }
 
             Row(Modifier.padding(top = 6.dp)) {
-                ListView(indices, { it.id }) { dataIndex ->
+                ListView(indices, { it.id }) { _, dataIndex ->
                     DataIndexListItem(dataIndex, uiState)
                 }
             }

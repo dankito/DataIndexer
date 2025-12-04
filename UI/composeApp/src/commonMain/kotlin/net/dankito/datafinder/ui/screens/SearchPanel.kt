@@ -76,8 +76,8 @@ fun SearchPanel() {
             Spacer(Modifier.height(12.dp))
 
             Card {
-                ListView(searchResult, { it.indexId + "_" + it.idInIndex }, true, true) { item ->
-                    IndexSearchResultListItem(item)
+                ListView(searchResult, { it.indexId + "_" + it.idInIndex }, true, true) { index, item ->
+                    IndexSearchResultListItem(item, index)
                 }
             }
         }

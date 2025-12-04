@@ -83,6 +83,8 @@ object Colors {
 
     val ZebraStripesColor = ListItemOnWhiteBackground
 
+    val SelectedItemColor = Zinc200
+
     val ItemDividerColor = Zinc200
 
 }

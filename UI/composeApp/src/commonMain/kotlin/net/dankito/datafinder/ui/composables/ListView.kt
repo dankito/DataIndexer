@@ -15,9 +15,7 @@ import androidx.compose.ui.Modifier
 import net.dankito.datafinder.ui.config.Colors
 
 @Composable
-fun <T> ListView(items: List<T>, key: (T) -> Any, showDivider: Boolean = false, zebraStripes: Boolean = false, itemContent: @Composable (T) -> Unit) {
-
-    val scrollState = rememberLazyListState()
+fun <T> ListView(items: List<T>, key: (T) -> Any, showDivider: Boolean = false, zebraStripes: Boolean = false, itemContent: @Composable (Int, T) -> Unit) {
 
 
     Box(Modifier.fillMaxSize()) {
@@ -26,10 +24,10 @@ fun <T> ListView(items: List<T>, key: (T) -> Any, showDivider: Boolean = false, 
                 key(key(item)) {
                     if (zebraStripes && index % 2 == 1) {
                         Row(Modifier.background(Colors.ZebraStripesColor)) {
-                            itemContent(item)
+                            itemContent(index, item)
                         }
                     } else {
-                        itemContent(item)
+                        itemContent(index, item)
                     }
 
                     if (showDivider && index < items.size - 1) {

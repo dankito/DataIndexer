@@ -29,6 +29,13 @@ class UiState(persistedIndices: List<DataIndex>) : ViewModel() {
     val showAddDataIndexDialog = MutableStateFlow(false)
 
 
+    val selectedItemIndex = MutableStateFlow<Int?>(null)
+
     val selectedItem = MutableStateFlow<IndexedItem?>(null)
+
+    fun setSelectedItem(item: IndexedItem, itemIndex: Int) {
+        selectedItemIndex.value = itemIndex
+        selectedItem.value = item
+    }
 
 }
