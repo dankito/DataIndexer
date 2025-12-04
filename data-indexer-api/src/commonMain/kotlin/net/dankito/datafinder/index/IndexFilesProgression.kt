@@ -1,6 +1,8 @@
 package net.dankito.datafinder.index
 
 import net.codinux.kotlin.concurrent.collections.ConcurrentList
+import net.dankito.datafinder.contenttextractor.file.ContentExtractionState
+import net.dankito.datafinder.contenttextractor.file.FileContentExtractionResult
 import net.dankito.datafinder.filesystem.FileInfo
 import net.dankito.datafinder.filesystem.Path
 import kotlin.concurrent.atomics.AtomicBoolean
@@ -61,9 +63,28 @@ open class IndexFilesProgression(
     protected val indexedFiles = ConcurrentList<FileInfo>()
     
     open fun getCountIndexedFiles(): Int = indexedFiles.size
+
+    open fun getIndexedFiles(): List<FileInfo> = indexedFiles.toList()
+
+    protected val countFilesContentExtractionFailed = AtomicInt(0)
+
+    open fun countFilesContentExtractionFailed(): Int = countFilesContentExtractionFailed.load()
+
+    protected val countEncryptedFiles = AtomicInt(0)
+
+    open fun countEncryptedFiles(): Int = countEncryptedFiles.load()
     
-    open fun addIndexedFile(file: FileInfo) {
+    open fun addIndexedFile(file: FileInfo, extractionResult: FileContentExtractionResult?) {
         indexedFiles.add(file)
+
+        if (extractionResult?.contentExtractionState != ContentExtractionState.ContentPartiallyExtracted
+            && extractionResult?.contentExtractionState != ContentExtractionState.ContentFullyExtracted) {
+            countFilesContentExtractionFailed.addAndFetch(1)
+        }
+        if (extractionResult?.metadata?.isEncrypted == true) {
+            countEncryptedFiles.addAndFetch(1)
+        }
+
         callProcessProgressed()
     }
 

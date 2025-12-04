@@ -35,6 +35,8 @@
 
     <string name="discovered_files">Gefundene Dateien</string>
     <string name="indexed_files">Indizierte Dateien</string>
+    <string name="files_content_extraction_failed">Inhalt auslesen fehlgeschlagen</string>
+    <string name="encrypted_files">Verschlüsselte Dateien</string>
     <string name="progress">Fortschritt</string>
 
 

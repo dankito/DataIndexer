@@ -51,6 +51,10 @@ fun DataIndexListItem(index: DataIndex, uiState: UiState) {
                     LabelledValue(Res.string.indexed_files, progression.countIndexedFiles.toString())
 
                     LabelledValue(Res.string.progress, service.formatPercentage(progression.progressPercent))
+
+                    LabelledValue(Res.string.files_content_extraction_failed, progression.countFilesContentExtractionFailed.toString())
+
+                    LabelledValue(Res.string.encrypted_files, progression.countEncryptedFiles.toString())
                 }
             }
         }

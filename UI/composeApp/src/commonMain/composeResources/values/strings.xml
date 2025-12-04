@@ -35,6 +35,8 @@
 
     <string name="discovered_files">Discovered files</string>
     <string name="indexed_files">Indexed files</string>
+    <string name="files_content_extraction_failed">Content extraction failed</string>
+    <string name="encrypted_files">Encrypted files</string>
     <string name="progress">Progress</string>
 
 

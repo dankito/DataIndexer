@@ -76,7 +76,7 @@ open class DataIndexerService(
         }
 
         processor.processFiles { processedFile, extractionResult ->
-            progression.addIndexedFile(processedFile)
+            progression.addIndexedFile(processedFile, extractionResult)
         }
 
         indexingFinished(progression)
