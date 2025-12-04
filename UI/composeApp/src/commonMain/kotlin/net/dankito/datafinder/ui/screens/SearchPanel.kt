@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,6 +20,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -50,7 +57,31 @@ fun SearchPanel() {
 
     var searchResult by remember { mutableStateOf(emptyList<IndexedItem>()) }
 
+    val selectedItemIndex by DI.uiState.selectedItemIndex.collectAsState()
+
     val coroutineScope = rememberCoroutineScope()
+
+
+    fun setSelectedItem(itemIndex: Int) {
+        DI.uiState.setSelectedItem(searchResult[itemIndex], itemIndex)
+    }
+
+    fun handleKeyEvent(event: KeyEvent): Boolean =
+        if (event.type == KeyEventType.KeyDown) {
+            when (event.key) {
+                Key.DirectionUp -> {
+                    setSelectedItem(((selectedItemIndex ?: 0) - 1).coerceAtLeast(0))
+                    true
+                }
+                Key.DirectionDown -> {
+                    setSelectedItem(((selectedItemIndex ?: 0) + 1).coerceAtMost(searchResult.lastIndex))
+                    true
+                }
+                else -> false
+            }
+        } else {
+            false
+        }
 
     LaunchedEffect(Unit) {
         snapshotFlow { searchTerm }
@@ -75,7 +106,7 @@ fun SearchPanel() {
 
             Spacer(Modifier.height(12.dp))
 
-            Card {
+            Card(Modifier.onKeyEvent { handleKeyEvent(it) }) {
                 ListView(searchResult, { it.indexId + "_" + it.idInIndex }, true, true) { index, item ->
                     IndexSearchResultListItem(item, index)
                 }
