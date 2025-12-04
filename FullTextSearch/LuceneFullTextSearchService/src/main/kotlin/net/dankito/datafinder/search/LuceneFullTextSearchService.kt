@@ -38,6 +38,8 @@ open class LuceneFullTextSearchService(
 
     companion object {
         const val DataModelVersion = 1
+
+        private val PrefixSearchFields = setOf(FilterCategory.IndexName, FilterCategory.MimeType, FilterCategory.LanguageIsoCode, FilterCategory.ErrorType)
     }
 
     private val writer = DocumentsWriter(indexFolder.also { it.createDirectories() }, config = IndexWriterConfig(StandardAnalyzer()).apply {
@@ -167,7 +169,9 @@ open class LuceneFullTextSearchService(
                     add(queryBuilder.after(fieldName, value), BooleanClause.Occur.MUST)
                 }
             } else if (filterTerm.values.valuesAsString.isNotEmpty()) {
-                val queryType = if (filterTerm.category in setOf(FilterCategory.IndexName)) QueryType.StartsWith else QueryType.ExactMatch
+                val queryType = if (filterTerm.category == FilterCategory.ErrorMessage) QueryType.FullTextSearch
+                                else if (filterTerm.category in PrefixSearchFields) QueryType.StartsWith
+                                else QueryType.ExactMatch
                 if (filterTerm.operator == FilterOperator.Equals) {
                     addMatchesAnyQueries(builder, fieldName, filterTerm.values.valuesAsString, queryType)
                 } else if (filterTerm.operator == FilterOperator.NotEquals) {
@@ -190,6 +194,8 @@ open class LuceneFullTextSearchService(
         FilterCategory.ContentLength -> Fields.ContentLength
 
         FilterCategory.FileTypeCategory -> Fields.FileTypeCategory
+        FilterCategory.MimeType -> Fields.MimeType
+        FilterCategory.LanguageIsoCode -> Fields.LanguageIsoCode
         FilterCategory.IsEncrypted -> Fields.IsEncrypted
 
         FilterCategory.ErrorType -> Fields.ExtractionErrorType

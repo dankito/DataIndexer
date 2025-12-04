@@ -12,6 +12,8 @@ enum class FilterCategory(val filterNames: Set<String>) {
 
     // Metadata
     FileTypeCategory("cat", "category"),
+    MimeType("m", "mime"),
+    LanguageIsoCode("l", "lang", "language"),
     IsEncrypted("enc", "encrypted"),
 
     // File
