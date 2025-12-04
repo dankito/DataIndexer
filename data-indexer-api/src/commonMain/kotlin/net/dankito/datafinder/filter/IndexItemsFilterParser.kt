@@ -1,0 +1,111 @@
+package net.dankito.datafinder.filter
+
+import net.codinux.log.logger
+
+/**
+ *
+ * To match a textual field value `=` = matches and `!=` = does not match can be used.
+ * For numerical and date fields also `<` = lower than and `>` = greater then can be used.
+ *
+ * For most fields multiple values separated by comma can be specified like `ext=pdf,docx` to filter all files
+ * that have the file extension 'pdf' or 'docs'.
+ *
+ * For fields that may not have a value like errorType, simply specifying the field name without a value means:
+ * Items that have this field set with any value.
+ *
+ * The filterable categories are:
+ *
+ * - **i**, **index**: Index name. The name you gave the index (Prefix)
+ * - **it**, **index_type**: Index Type. Currently only 'f' / 'File' is supported.
+ *
+ * - **ces**, **content_extraction_state**: Content Extraction State. If content extraction succeeded or not. One of
+ *    - 'n' / 'not' / 'notyet' / 'NotTriedToExtractContentYet'
+ *    - 'e' / 'failed' / 'ContentExtractionFailed'
+ *    - 'p' / 'part' / 'partially' / 'ContentPartiallyExtracted'
+ *    - 'f' / 'fully' / 'ContentFullyExtracted'
+ * - **cl**, **content_length**: Content Length. A number to filter for size of extracted content.
+ *
+ * - **c**, **cat**: File type category. Like 'image', 'audio', 'document', 'office', ...
+ * - **m**, **mime**: Mime type. Like 'image/png', 'text/plain', ... (Prefix)
+ * - **cs**, **charset**: Charset. Like 'utf-8', ...
+ * - **l**, **lang**: Language ISO code. Like 'en', 'en-US', ... (Prefix)
+ * - **enc**: Is encrypted. If the file is encrypted.
+ *
+ * - **e**, **ext**, **extension**: File extension. Like 'pdf', 'png', 'docx', ...
+ * - **s**, **fs**: File size. A number to filter for size of indexed file. Supports suffixes like k (kilobyte), m (megabyte), g (gigabyte) like s>1m .
+ * - **cr**, **created**: Created at. Filter for files that have been created at a certain timestamp.
+ * - **lm**, **mod**, **modified**: Last modified at. Filter for files that have been last modified at a certain timestamp.
+ *
+ * - **e**, **et**, **error_type**: Error type. The type of the content extraction error. (Prefix)
+ * - **em**, **error_messsage**: Error message. The message of the content extraction error. (Full text search)
+ *
+ * TODO: add filters name (n) and path (p) ?
+ */
+open class IndexItemsFilterParser {
+
+    companion object {
+        private val FilterTermsRegex = Regex("""\b(\w+)(!?=|<|>)([^\s]+)""")
+
+        val Default = IndexItemsFilterParser()
+    }
+
+    protected val log by logger()
+
+
+    open fun parse(filter: String): IndexItemsFilter {
+        val filterTerms = FilterTermsRegex.findAll(filter).toList()
+
+        if (filterTerms.isEmpty()) {
+            if (filter.contains('=')) {
+                log.warn { "Could not extract any filter term from index items filter '$filter'" }
+            }
+            return IndexItemsFilter(filter)
+        }
+
+        val mappedTerms = mapFilterTerms(filterTerms)
+        return mapToIndexItemsFilter(filter, mappedTerms)
+    }
+
+    protected open fun mapFilterTerms(filterTerms: List<MatchResult>): List<FilterTerm> = filterTerms.map { match ->
+        val categoryString = match.groupValues[1]
+        val categoryStringLowercase = categoryString.lowercase()
+        val category = FilterCategory.entries.firstOrNull { categoryStringLowercase in it.filterNames } ?: FilterCategory.Unknown
+
+        val operatorString = match.groupValues[2]
+        val operator = FilterOperator.entries.first { it.operator == operatorString }
+
+        val values = match.groupValues[3].split(',').map { it.trim() }.toSet()
+
+        FilterTerm(category, operator, values, categoryString, match.value)
+    }
+
+    protected open fun mapToIndexItemsFilter(filter: String, filterTerms: List<FilterTerm>): IndexItemsFilter {
+        var remainingQuery = filter
+        filterTerms.forEach { filterTerm ->
+            remainingQuery = remainingQuery.replace(filterTerm.matchedString, "")
+        }
+
+        val knownFilters = filterTerms.filter { it.category != FilterCategory.Unknown }
+        val unknownFilters = filterTerms.filter { it.category == FilterCategory.Unknown }
+
+        return IndexItemsFilter(remainingQuery.trim(),
+            getEqualsTerms(FilterCategory.IndexName, knownFilters), getNotEqualsTerms(FilterCategory.IndexName, knownFilters),
+            getEqualsTerms(FilterCategory.FileExtension, knownFilters), getNotEqualsTerms(FilterCategory.FileExtension, knownFilters),
+            getEqualsTerms(FilterCategory.ContentExtractionState, knownFilters), getNotEqualsTerms(FilterCategory.ContentExtractionState, knownFilters),
+            unknownFilters,
+        )
+    }
+
+    protected open fun getEqualsTerms(category: FilterCategory, filters: List<FilterTerm>) =
+        getTermsForOperator(category, FilterOperator.Equals, filters)
+
+    protected open fun getNotEqualsTerms(category: FilterCategory, filters: List<FilterTerm>) =
+        getTermsForOperator(category, FilterOperator.NotEquals, filters)
+
+    protected open fun getTermsForOperator(category: FilterCategory, operator: FilterOperator, filters: List<FilterTerm>): Set<String> =
+        filters.filter { it.category == category && it.operator == operator }
+            .flatMap { it.values }
+            .toSet()
+
+
+}
