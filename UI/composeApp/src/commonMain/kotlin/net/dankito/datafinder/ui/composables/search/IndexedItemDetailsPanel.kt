@@ -25,13 +25,6 @@ private val service = DI.service
 @Composable
 fun IndexedItemDetailsPanel(item: IndexedItem) {
 
-    fun resourceForEnum(state: ContentExtractionState) = when (state) {
-        ContentExtractionState.NotTriedToExtractContentYet -> Res.string.content_not_extracted_yet
-        ContentExtractionState.ContentExtractionFailed -> Res.string.content_extraction_failed
-        ContentExtractionState.ContentPartiallyExtracted -> Res.string.content_partially_extracted
-        ContentExtractionState.ContentFullyExtracted -> Res.string.content_fully_extracted
-    }
-
     Card {
         Column(Modifier.fillMaxSize().padding(8.dp)) {
             Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -68,8 +61,7 @@ fun IndexedItemDetailsPanel(item: IndexedItem) {
 
             item.fileMetadata?.let { metadata ->
                 DetailsSections {
-                    // TODO: translate FileTypeCategories
-                    LabelledValue(Res.string.file_category, metadata.category.takeUnless { it == FileTypeCategory.Unknown }?.name)
+                    LabelledValue(Res.string.file_category, stringResource(resourceForEnum(metadata.category)))
                     LabelledValue(Res.string.mime_type, metadata.mimeType)
                     LabelledValue(Res.string.charset, metadata.charset)
                     LabelledValue(Res.string.language_iso_code, metadata.languageIsoCode)
@@ -92,4 +84,27 @@ private fun DetailsSections(content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         content()
     }
+}
+
+private fun resourceForEnum(state: ContentExtractionState) = when (state) {
+    ContentExtractionState.NotTriedToExtractContentYet -> Res.string.content_not_extracted_yet
+    ContentExtractionState.ContentExtractionFailed -> Res.string.content_extraction_failed
+    ContentExtractionState.ContentPartiallyExtracted -> Res.string.content_partially_extracted
+    ContentExtractionState.ContentFullyExtracted -> Res.string.content_fully_extracted
+}
+
+private fun resourceForEnum(category: FileTypeCategory) = when (category) {
+    FileTypeCategory.Image -> Res.string.file_type_category_image
+    FileTypeCategory.Audio -> Res.string.file_type_category_audio
+    FileTypeCategory.Video -> Res.string.file_type_category_video
+    FileTypeCategory.Document -> Res.string.file_type_category_document
+    FileTypeCategory.Office -> Res.string.file_type_category_office
+    FileTypeCategory.Ebook -> Res.string.file_type_category_ebook
+    FileTypeCategory.Email -> Res.string.file_type_category_email
+    FileTypeCategory.Archive -> Res.string.file_type_category_archive
+    FileTypeCategory.Textfile -> Res.string.file_type_category_textfile
+    FileTypeCategory.Logfile -> Res.string.file_type_category_logfile
+    FileTypeCategory.StructuredTextFile -> Res.string.file_type_category_structured_text_file
+    FileTypeCategory.SourceCode -> Res.string.file_type_category_sourcecode
+    FileTypeCategory.Unknown -> Res.string.file_type_category_unknown
 }

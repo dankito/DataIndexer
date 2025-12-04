@@ -58,4 +58,19 @@
     <string name="content_extraction_failed">Auslesen fehlgeschlagen</string>
     <string name="content_partially_extracted">Bis konfigurierte Maximalgröße ausgelesen</string>
     <string name="content_fully_extracted">Vollständig ausgelesen</string>
+
+    <!-- FileTypeCategory -->
+    <string name="file_type_category_image">Bild</string>
+    <string name="file_type_category_audio">Audio</string>
+    <string name="file_type_category_video">Video</string>
+    <string name="file_type_category_document">Dokument</string>
+    <string name="file_type_category_office">Officedatei</string>
+    <string name="file_type_category_ebook">E-Book</string>
+    <string name="file_type_category_email">E-Mail</string>
+    <string name="file_type_category_archive">Komprimierte Datei</string>
+    <string name="file_type_category_textfile">Textdatei</string>
+    <string name="file_type_category_logfile">Logdatei</string>
+    <string name="file_type_category_structured_text_file">Strukturierte Textdatei</string>
+    <string name="file_type_category_sourcecode">Quellcode</string>
+    <string name="file_type_category_unknown">Unbekannt</string>
 </resources>

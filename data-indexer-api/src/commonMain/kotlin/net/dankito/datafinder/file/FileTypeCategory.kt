@@ -32,7 +32,7 @@ enum class FileTypeCategory {
     Logfile,
 
     // CSV, TSV, JSON, YAML, XML
-    StructuredTextFiles,
+    StructuredTextFile,
 
     SourceCode,
 

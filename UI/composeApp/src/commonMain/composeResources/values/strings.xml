@@ -58,4 +58,19 @@
     <string name="content_extraction_failed">Extraction failed</string>
     <string name="content_partially_extracted">Not extracted yet</string>
     <string name="content_fully_extracted">Fully extracted</string>
+
+    <!-- FileTypeCategory -->
+    <string name="file_type_category_image">Image</string>
+    <string name="file_type_category_audio">Audio</string>
+    <string name="file_type_category_video">Video</string>
+    <string name="file_type_category_document">Document</string>
+    <string name="file_type_category_office">Office</string>
+    <string name="file_type_category_ebook">Ebook</string>
+    <string name="file_type_category_email">Email</string>
+    <string name="file_type_category_archive">Archive</string>
+    <string name="file_type_category_textfile">Text</string>
+    <string name="file_type_category_logfile">Logfile</string>
+    <string name="file_type_category_structured_text_file">Structured Text file</string>
+    <string name="file_type_category_sourcecode">Source code</string>
+    <string name="file_type_category_unknown">?</string>
 </resources>
