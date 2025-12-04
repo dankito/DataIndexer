@@ -4,6 +4,7 @@ import net.codinux.log.logger
 import net.dankito.datafinder.contenttextractor.file.ContentExtractionState
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractionResult
 import net.dankito.datafinder.filesystem.FileInfo
+import net.dankito.datafinder.filter.IndexItemsFilter
 import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.index.IndexedItem
 import net.dankito.datafinder.serialization.Serializer
@@ -105,9 +106,7 @@ open class LuceneFullTextSearchService(
     override fun search(query: IndexQuery): List<IndexedItem> {
         val luceneQuery = createLuceneQuery(query)
 
-        val searchResults = searcher.search(SearchConfig(luceneQuery, Int.MAX_VALUE))
-
-        return mapSearchResults(searchResults)
+        return search(luceneQuery)
     }
 
     protected fun createLuceneQuery(query: IndexQuery): Query = BooleanQuery.Builder().apply {
@@ -118,7 +117,63 @@ open class LuceneFullTextSearchService(
         add(queryBuilder.fulltextQuery(Fields.Content, searchTerm), BooleanClause.Occur.SHOULD)
     }.build()
 
-    private fun mapSearchResults(results: SearchResults): List<IndexedItem> = results.hits.map { hit ->
+    override fun search(filter: IndexItemsFilter): List<IndexedItem> {
+        val luceneQuery = createLuceneQuery(filter)
+
+        return search(luceneQuery)
+    }
+
+    protected open fun createLuceneQuery(filter: IndexItemsFilter): Query = BooleanQuery.Builder().apply {
+        val searchTerm = filter.query.lowercase()
+
+        add(queryBuilder.fulltextQuery(Fields.Filename, searchTerm), BooleanClause.Occur.SHOULD)
+
+        add(queryBuilder.fulltextQuery(Fields.Content, searchTerm), BooleanClause.Occur.SHOULD)
+
+        addFilterTerms(this, filter)
+    }.build()
+
+    protected open fun addFilterTerms(builder: BooleanQuery.Builder, filter: IndexItemsFilter) = builder.apply {
+        addMatchesAnyQueries(builder, Fields.IndexId, filter.indexNameEquals, QueryType.StartsWith)
+        addMayNotEqualQueries(builder, Fields.IndexId, filter.indexNameNotEquals, QueryType.StartsWith)
+
+        addMatchesAnyQueries(builder, Fields.FileExtension, filter.fileExtensionEquals)
+        addMayNotEqualQueries(builder, Fields.FileExtension, filter.fileExtensionNotEquals)
+
+        addMatchesAnyQueries(builder, Fields.ContentExtractionState, filter.contentExtractionStateEquals, ignoreCase = false)
+        addMayNotEqualQueries(builder, Fields.ContentExtractionState, filter.contentExtractionStateNotEquals, ignoreCase = false)
+    }
+
+    protected open fun addMatchesAnyQueries(builder: BooleanQuery.Builder, fieldName: String, values: Set<String>, queryType: QueryType = QueryType.ExactMatch, ignoreCase: Boolean = true) {
+        if (values.isNotEmpty()) {
+            val matchesBuilder = BooleanQuery.Builder()
+            values.forEach { value ->
+                matchesBuilder.add(createQueryForTerm(fieldName, value, queryType, ignoreCase), BooleanClause.Occur.SHOULD)
+            }
+
+            builder.add(matchesBuilder.build(), BooleanClause.Occur.MUST)
+        }
+    }
+
+    protected open fun addMayNotEqualQueries(builder: BooleanQuery.Builder, fieldName: String, values: Set<String>, queryType: QueryType = QueryType.ExactMatch, ignoreCase: Boolean = true) {
+        values.forEach { value ->
+            builder.add(createQueryForTerm(fieldName, value, queryType, ignoreCase), BooleanClause.Occur.MUST_NOT)
+        }
+    }
+
+    protected open fun createQueryForTerm(fieldName: String, value: String, type: QueryType = QueryType.ExactMatch, ignoreCase: Boolean = true): Query = when (type) {
+        QueryType.ExactMatch -> queryBuilder.exact(fieldName, value, ignoreCase)
+        QueryType.StartsWith -> queryBuilder.startsWith(fieldName, value, ignoreCase)
+        QueryType.FullTextSearch -> queryBuilder.fulltextQuery(fieldName, value)
+    }
+
+    protected open fun search(luceneQuery: Query): List<IndexedItem> {
+        val searchResults = searcher.search(SearchConfig(luceneQuery, Int.MAX_VALUE))
+
+        return mapSearchResults(searchResults)
+    }
+
+    protected open fun mapSearchResults(results: SearchResults): List<IndexedItem> = results.hits.map { hit ->
         val source = fieldMapper.string(hit, Fields.IndexedItem)
 
         serializer.deserialize(source, IndexedItem::class)

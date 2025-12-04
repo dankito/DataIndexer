@@ -7,6 +7,8 @@ import net.codinux.util.stopwatch.Stopwatch
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractor
 import net.dankito.datafinder.file.FileTypeCategorizer
 import net.dankito.datafinder.filesystem.FilesystemWalker
+import net.dankito.datafinder.filter.IndexItemsFilter
+import net.dankito.datafinder.filter.IndexItemsFilterParser
 import net.dankito.datafinder.format.FormatService
 import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.index.FileDataIndex
@@ -24,6 +26,7 @@ open class DataIndexerService(
     protected val filesystem: FilesystemWalker,
     protected val fileContentExtractor: FileContentExtractor,
     protected val fullTextSearch: FullTextSearchService,
+    protected val filterParser: IndexItemsFilterParser = IndexItemsFilterParser.Default,
     protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default,
     protected val formatService: FormatService = FormatService.Default,
     protected val scope: CoroutineScope = CoroutineScope(Dispatchers.IoOrDefault),
@@ -41,8 +44,15 @@ open class DataIndexerService(
         }
     }
 
+    // TODO: remove
     open fun search(query: IndexQuery): List<IndexedItem> =
         fullTextSearch.search(query)
+
+    open fun search(filter: String): List<IndexedItem> =
+        search(filterParser.parse(filter))
+
+    open fun search(filter: IndexItemsFilter): List<IndexedItem> =
+        fullTextSearch.search(filter)
 
     open fun getIndexData(): IndexData = fullTextSearch.getIndexData()
 

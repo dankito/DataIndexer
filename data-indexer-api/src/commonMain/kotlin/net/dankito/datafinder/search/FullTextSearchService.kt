@@ -2,6 +2,7 @@ package net.dankito.datafinder.search
 
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractionResult
 import net.dankito.datafinder.filesystem.FileInfo
+import net.dankito.datafinder.filter.IndexItemsFilter
 import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.index.IndexedItem
 
@@ -9,7 +10,10 @@ interface FullTextSearchService {
 
     fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?)
 
+    // TODO: remove
     fun search(query: IndexQuery): List<IndexedItem>
+
+    fun search(filter: IndexItemsFilter): List<IndexedItem>
 
     fun getIndexData(): IndexData
 

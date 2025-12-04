@@ -43,6 +43,6 @@ class DataFinderUiService(
     fun formatDateTime(instant: Instant) = service.formatDateTime(instant)
 
 
-    suspend fun search(searchTerm: String): List<IndexedItem> = service.search(IndexQuery(searchTerm))
+    suspend fun search(searchTerm: String): List<IndexedItem> = service.search(searchTerm)
 
 }
