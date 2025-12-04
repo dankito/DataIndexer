@@ -11,7 +11,6 @@ import jakarta.ws.rs.core.Response
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import net.dankito.datafinder.search.IndexQuery
 import net.dankito.datafinder.ui.api.dto.FileDataIndexDto
 import net.dankito.datafinder.ui.service.DataIndexerApiService
 
@@ -27,7 +26,7 @@ class DataIndexerResource(
     @GET
     @Path("/index")
     fun search(@QueryParam("query") query: String) =
-        service.search(IndexQuery(query))
+        service.search(query)
 
     @POST
     @Path("/index")

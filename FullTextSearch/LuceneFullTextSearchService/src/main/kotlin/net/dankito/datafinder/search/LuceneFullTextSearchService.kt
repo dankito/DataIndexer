@@ -103,19 +103,6 @@ open class LuceneFullTextSearchService(
         field?.let { listOf(field) } ?: emptyList()
 
 
-    override fun search(query: IndexQuery): List<IndexedItem> {
-        val luceneQuery = createLuceneQuery(query)
-
-        return search(luceneQuery)
-    }
-
-    protected fun createLuceneQuery(query: IndexQuery): Query = BooleanQuery.Builder().apply {
-        val searchTerm = query.searchTerm.lowercase()
-
-        add(queryBuilder.fulltextQuery(Fields.Filename, searchTerm), BooleanClause.Occur.SHOULD)
-
-        add(queryBuilder.fulltextQuery(Fields.Content, searchTerm), BooleanClause.Occur.SHOULD)
-    }.build()
 
     override fun search(filter: IndexItemsFilter): List<IndexedItem> {
         val luceneQuery = createLuceneQuery(filter)

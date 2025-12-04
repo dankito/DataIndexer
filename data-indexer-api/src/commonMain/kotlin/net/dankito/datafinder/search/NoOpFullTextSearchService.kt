@@ -11,7 +11,6 @@ class NoOpFullTextSearchService : FullTextSearchService {
     override fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?) {
     }
 
-    override fun search(query: IndexQuery): List<IndexedItem> = emptyList()
 
     override fun search(filter: IndexItemsFilter): List<IndexedItem> = emptyList()
 

@@ -4,11 +4,11 @@ import io.quarkus.runtime.ShutdownEvent
 import jakarta.enterprise.event.Observes
 import jakarta.inject.Singleton
 import net.dankito.datafinder.filesystem.filter.FileFilter
+import net.dankito.datafinder.filter.IndexItemsFilter
 import net.dankito.datafinder.index.FileDataIndex
 import net.dankito.datafinder.index.IndexFilesProgression
 import net.dankito.datafinder.index.IndexedItem
 import net.dankito.datafinder.search.FullTextSearchService
-import net.dankito.datafinder.search.IndexQuery
 import net.dankito.datafinder.service.DataIndexerService
 import net.dankito.datafinder.ui.api.dto.FileDataIndexDto
 
@@ -30,7 +30,10 @@ class DataIndexerApiService(
             FileFilter(excludeDirectories = dto.excludeDirectories)), onProgress = onProgress)
     }
 
-    fun search(query: IndexQuery): List<IndexedItem> =
-        indexerService.search(query)
+    fun search(filter: String): List<IndexedItem> =
+        indexerService.search(filter)
+
+    fun search(filter: IndexItemsFilter): List<IndexedItem> =
+        indexerService.search(filter)
 
 }

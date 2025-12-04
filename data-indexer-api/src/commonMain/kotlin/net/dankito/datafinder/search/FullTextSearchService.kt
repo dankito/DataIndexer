@@ -10,9 +10,6 @@ interface FullTextSearchService {
 
     fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?)
 
-    // TODO: remove
-    fun search(query: IndexQuery): List<IndexedItem>
-
     fun search(filter: IndexItemsFilter): List<IndexedItem>
 
     fun getIndexData(): IndexData
