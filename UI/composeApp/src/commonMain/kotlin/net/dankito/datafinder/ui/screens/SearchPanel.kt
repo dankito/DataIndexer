@@ -56,7 +56,7 @@ fun SearchPanel() {
     
     var searchTerm by remember { mutableStateOf("") }
 
-    var searchResult by remember { mutableStateOf(emptyList<IndexedItem>()) }
+    val searchResult by DI.uiState.searchResult.collectAsState()
 
     val selectedItemIndex by DI.uiState.selectedItemIndex.collectAsState()
 
@@ -109,7 +109,7 @@ fun SearchPanel() {
             .debounce(300.milliseconds)
             .collectLatest {
                 coroutineScope.launch(Dispatchers.IoOrDefault) {
-                    searchResult = DI.service.search(searchTerm)
+                    DI.service.search(searchTerm)
                 }
             }
     }

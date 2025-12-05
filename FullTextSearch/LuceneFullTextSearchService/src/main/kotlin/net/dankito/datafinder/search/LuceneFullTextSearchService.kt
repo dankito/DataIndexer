@@ -29,6 +29,7 @@ import org.apache.lucene.search.IndexSearcher
 import org.apache.lucene.search.Query
 import org.apache.lucene.search.TermQuery
 import java.nio.file.Path
+import java.util.concurrent.CopyOnWriteArraySet
 import kotlin.io.path.createDirectories
 
 open class LuceneFullTextSearchService(
@@ -56,7 +57,21 @@ open class LuceneFullTextSearchService(
 
     private val fieldMapper = FieldMapper()
 
+    private val indexChangedListeners = CopyOnWriteArraySet<() -> Unit>()
+
     private val log by logger()
+
+
+    init {
+        writer.addIndexChangedListener {
+            indexChangedListeners.toList().onEach { it() }
+        }
+    }
+
+
+    override fun addIndexChangedListener(listener: () -> Unit) {
+        indexChangedListeners.add(listener)
+    }
 
 
     override fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?) {

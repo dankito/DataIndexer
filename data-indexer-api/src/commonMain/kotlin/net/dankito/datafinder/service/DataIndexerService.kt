@@ -86,6 +86,10 @@ open class DataIndexerService(
         progression.setAllFilesIndexed()
     }
 
+    fun addIndexChangedListener(listener: () -> Unit) {
+        fullTextSearch.addIndexChangedListener(listener)
+    }
+
 
     open fun formatFileSize(sizeInBytes: Long) = formatService.formatFileSize(sizeInBytes)
 

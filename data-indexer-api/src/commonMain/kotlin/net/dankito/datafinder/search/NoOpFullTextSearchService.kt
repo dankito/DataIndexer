@@ -18,6 +18,12 @@ class NoOpFullTextSearchService : FullTextSearchService {
         emptySet(), emptySet(), emptySet(),
         0, 0, 0, 0, 0)
 
+
+    override fun addIndexChangedListener(listener: () -> Unit) {
+
+    }
+
+
     override fun commitChanges() {
     }
 

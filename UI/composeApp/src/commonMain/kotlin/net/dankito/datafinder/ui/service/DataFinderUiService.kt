@@ -13,6 +13,13 @@ class DataFinderUiService(
     private val service: DataIndexerService
 ) {
 
+    private var currentSearchTerm: String = ""
+
+    init {
+        service.addIndexChangedListener { indexChanged() }
+    }
+
+
     fun getFileIndexStats(index: FileDataIndex) = service.getFileIndexStats(index)
 
     suspend fun addIndex(index: DataIndex) {
@@ -42,6 +49,17 @@ class DataFinderUiService(
     fun formatDateTime(instant: Instant) = service.formatDateTime(instant)
 
 
-    suspend fun search(searchTerm: String): List<IndexedItem> = service.search(searchTerm)
+    fun search(searchTerm: String): List<IndexedItem> {
+        currentSearchTerm = searchTerm
+
+        val result = service.search(searchTerm)
+        uiState.searchResult.value = result
+
+        return result
+    }
+
+    private fun indexChanged() {
+        search(currentSearchTerm)
+    }
 
 }
