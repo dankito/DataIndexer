@@ -17,6 +17,7 @@ class DataFinderUiService(
 
     init {
         service.addIndexChangedListener { indexChanged() }
+        service.updateAllIndicesAsync()
     }
 
 

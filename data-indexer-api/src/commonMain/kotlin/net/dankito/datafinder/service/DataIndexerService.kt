@@ -59,6 +59,14 @@ open class DataIndexerService(
 
     open fun getFileIndexStats(index: FileDataIndex) = filesystem.getFileIndexStats(index)
 
+    open fun updateAllIndicesAsync() {
+        getAllIndices().filterIsInstance<FileDataIndex>().forEach { index ->
+            scope.launch {
+                indexFiles(index)
+            }
+        }
+    }
+
     open suspend fun indexFiles(index: FileDataIndex, onProgress: ((IndexFilesProgression) -> Unit)? = null) = Stopwatch.logDuration("Indexing files in ${index.name}") {
         val itemsRecency = fullTextSearch.getItemsRecencyInfo(index).associateBy { it.path }
         val progression = IndexFilesProgression(onProgress)
