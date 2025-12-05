@@ -41,6 +41,9 @@ fun AddDataIndexDialog() {
         coroutineScope.launch(Dispatchers.IoOrDefault) {
             DI.service.addIndex(viewModel.toDataIndex())
             isAddingDataIndex = false
+
+            // reset name (but keep path), so the next time the dialog gets displayed an empty name field gets displayed
+            viewModel.updateName("")
         }
     }
 
