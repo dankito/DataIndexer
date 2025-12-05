@@ -75,12 +75,16 @@ open class LuceneFullTextSearchService(
 
 
     override fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?) {
-        val document = writer.createDocument(
-            listOf(StoredField(Fields.IndexedItem, createRestorableIndexedItem(index, file, content))),
+        val id = createItemId(index, file)
+
+        val document = listOf(
+            listOf(StoredField(Fields.ItemId, id)),
             fieldBuilder.intField(Fields.DataModelVersion, DataModelVersion, true),
+            listOf(StoredField(Fields.IndexedItem, createRestorableIndexedItem(index, file, content))),
 
             // index
             listOf(fieldBuilder.keywordField(Fields.IndexId, index.id, false)),
+            // TODO: if we use different indices for each type then we can ignore this field
             listOf(fieldBuilder.keywordField(Fields.IndexType, index.type.toString(), false)),
 
             // FileInfo
@@ -105,10 +109,14 @@ open class LuceneFullTextSearchService(
 
             nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorType, content?.metadata?.extractionError?.let { it.originalException?.javaClass?.name ?: it.type }, false)),
             nullable(fieldBuilder.nullableFullTextSearchField(Fields.ExtractionErrorMessage, content?.metadata?.extractionError?.message, false)),
-        )
+        ).flatten()
 
-        writer.saveDocuments(listOf(document)) // fixes bug in LuceneUtils, that writer.saveDocument() doesn't notify indexChangedListeners
+        // updateDocument() is actually a upsert(), that means if no document of that ID exist then it simply gets inserted
+        writer.updateDocument(Fields.ItemId, id, document) // fixes bug in LuceneUtils, that writer.saveDocument() doesn't notify indexChangedListeners
     }
+
+    protected open fun createItemId(index: DataIndex, file: FileInfo): String =
+        "${index.id}_${file.absolutePath}"
 
     private fun createRestorableIndexedItem(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?): String {
         val indexedItem = IndexedItem(index.id, file.absolutePath,

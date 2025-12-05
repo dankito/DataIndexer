@@ -2,9 +2,11 @@ package net.dankito.datafinder.search
 
 object Fields {
 
-    const val IndexedItem = "_source"
+    const val ItemId = "_di"
 
     const val DataModelVersion = "_version"
+
+    const val IndexedItem = "_source"
 
 
     // Index
