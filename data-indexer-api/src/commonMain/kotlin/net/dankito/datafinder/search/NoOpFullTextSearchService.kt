@@ -12,6 +12,8 @@ class NoOpFullTextSearchService : FullTextSearchService {
     }
 
 
+    override fun getItemsRecencyInfo(index: DataIndex): List<ItemRecencyInfo> = emptyList()
+
     override fun search(filter: IndexItemsFilter): List<IndexedItem> = emptyList()
 
     override fun getIndexData() = IndexData(emptySet(), emptySet(), emptySet(),

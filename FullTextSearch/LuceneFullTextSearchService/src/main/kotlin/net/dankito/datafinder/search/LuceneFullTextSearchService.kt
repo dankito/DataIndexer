@@ -89,10 +89,10 @@ open class LuceneFullTextSearchService(
             listOf(fieldBuilder.keywordField(Fields.IndexType, index.type.toString(), false)),
 
             // FileInfo
-            listOf(fieldBuilder.keywordField(Fields.Path, file.absolutePath, false)),
+            listOf(fieldBuilder.keywordField(Fields.Path, file.absolutePath, true)),
             listOf(fieldBuilder.textField(Fields.Filename, file.filename, false)),
             nullable(fieldBuilder.nullableKeywordField(Fields.FileExtension, file.extension, false)),
-            fieldBuilder.longField(Fields.FileSize, file.size, false, true),
+            fieldBuilder.longField(Fields.FileSize, file.size, true, true),
 
             // LuceneUtils has a bug, it indexed Instants wrong and doesn't store them
 //            fieldBuilder.instantField(Fields.CreatedAt, file.createdAt.toJavaInstant(), false, true),
@@ -140,6 +140,20 @@ open class LuceneFullTextSearchService(
     protected open fun nullable(field: IndexableField?): List<IndexableField> =
         field?.let { listOf(field) } ?: emptyList()
 
+
+
+    override fun getItemsRecencyInfo(index: DataIndex): List<ItemRecencyInfo> {
+        val luceneQuery = queryBuilder.exact(Fields.IndexId, index.id)
+        val searchResults = searcher.search(SearchConfig(luceneQuery, Int.MAX_VALUE))
+
+        return searchResults.hits.map { hit ->
+            val path = fieldMapper.string(hit, Fields.Path)
+            val lastModifiedAt = Instant.parse(fieldMapper.string(hit, Fields.LastModifiedAt))
+            val fileSize = fieldMapper.long(hit, Fields.FileSize)
+
+            ItemRecencyInfo(path, lastModifiedAt, fileSize)
+        }
+    }
 
 
     override fun search(filter: IndexItemsFilter): List<IndexedItem> {

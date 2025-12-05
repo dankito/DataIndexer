@@ -6,7 +6,9 @@ import kotlinx.coroutines.launch
 import net.codinux.util.stopwatch.Stopwatch
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractor
 import net.dankito.datafinder.file.FileTypeCategorizer
+import net.dankito.datafinder.filesystem.FileInfo
 import net.dankito.datafinder.filesystem.FilesystemWalker
+import net.dankito.datafinder.filesystem.Path
 import net.dankito.datafinder.filter.IndexItemsFilter
 import net.dankito.datafinder.filter.IndexItemsFilterParser
 import net.dankito.datafinder.format.FormatService
@@ -18,6 +20,7 @@ import net.dankito.datafinder.persistence.DataIndexRepository
 import net.dankito.datafinder.platform.IoOrDefault
 import net.dankito.datafinder.search.FullTextSearchService
 import net.dankito.datafinder.search.IndexData
+import net.dankito.datafinder.search.ItemRecencyInfo
 import net.dankito.datetime.Instant
 
 open class DataIndexerService(
@@ -57,6 +60,7 @@ open class DataIndexerService(
     open fun getFileIndexStats(index: FileDataIndex) = filesystem.getFileIndexStats(index)
 
     open suspend fun indexFiles(index: FileDataIndex, onProgress: ((IndexFilesProgression) -> Unit)? = null) = Stopwatch.logDuration("Indexing files in ${index.name}") {
+        val itemsRecency = fullTextSearch.getItemsRecencyInfo(index).associateBy { it.path }
         val progression = IndexFilesProgression(onProgress)
         val processor = IndexFilesProcessor(index, fileContentExtractor, fullTextSearch, fileTypeCategorizer, scope)
 
@@ -68,7 +72,9 @@ open class DataIndexerService(
                     return@walk // then stop file processing here, don't even add it to one of the channels
                 }
 
-                processor.addFileToProcess(file)
+                if (isUpToDate(file, itemsRecency) == false) {
+                    processor.addFileToProcess(file)
+                }
             }
 
             progression.setAllFilesHaveBeenTraversedNow()
@@ -80,6 +86,12 @@ open class DataIndexerService(
         }
 
         indexingFinished(progression)
+    }
+
+    protected open fun isUpToDate(file: FileInfo, itemsRecency: Map<Path, ItemRecencyInfo>): Boolean {
+        val itemRecency = itemsRecency[file.absolutePath]
+
+        return itemRecency != null && itemRecency.lastModifiedAt == file.lastModifiedAt && itemRecency.fileSize == file.size
     }
 
     protected open fun indexingFinished(progression: IndexFilesProgression) {

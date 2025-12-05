@@ -10,6 +10,9 @@ interface FullTextSearchService {
 
     fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?)
 
+
+    fun getItemsRecencyInfo(index: DataIndex): List<ItemRecencyInfo>
+
     fun search(filter: IndexItemsFilter): List<IndexedItem>
 
     fun getIndexData(): IndexData
