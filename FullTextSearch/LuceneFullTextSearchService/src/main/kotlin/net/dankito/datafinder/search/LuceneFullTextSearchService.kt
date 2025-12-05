@@ -93,8 +93,8 @@ open class LuceneFullTextSearchService(
             nullable(fieldBuilder.nullableKeywordField(Fields.FileExtension, file.extension, false)),
             fieldBuilder.longField(Fields.FileSize, file.size, false, true),
 
-            fieldBuilder.instantField(Fields.CreatedAt, file.createdAt.toJavaInstant(), false),
-            fieldBuilder.instantField(Fields.LastModifiedAt, file.lastModifiedAt.toJavaInstant(), false),
+            fieldBuilder.instantField(Fields.CreatedAt, file.createdAt.toJavaInstant(), false, true),
+            fieldBuilder.instantField(Fields.LastModifiedAt, file.lastModifiedAt.toJavaInstant(), false, true),
 
             // content
             nullable(fieldBuilder.nullableKeywordField(Fields.ContentExtractionState, content?.contentExtractionState?.name, false)),
@@ -108,7 +108,7 @@ open class LuceneFullTextSearchService(
             nullable(fieldBuilder.keywordField(Fields.IsEncrypted, (content?.metadata?.isEncrypted ?: false).toString(), false)),
 
             nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorType, content?.metadata?.extractionError?.let { it.originalException?.javaClass?.name ?: it.type }, false)),
-            nullable(fieldBuilder.nullableFullTextSearchField(Fields.ExtractionErrorMessage, content?.metadata?.extractionError?.message, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorMessage, content?.metadata?.extractionError?.message, false)),
         ).flatten()
 
         // updateDocument() is actually a upsert(), that means if no document of that ID exist then it simply gets inserted
