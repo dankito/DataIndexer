@@ -10,6 +10,7 @@ import net.dankito.datafinder.filter.IndexItemsFilter
 import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.index.IndexedItem
 import net.dankito.datafinder.serialization.Serializer
+import net.dankito.datetime.Instant
 import net.dankito.datetime.toJavaInstant
 import net.dankito.utils.lucene.index.DocumentsWriter
 import net.dankito.utils.lucene.index.FieldBuilder
@@ -93,8 +94,11 @@ open class LuceneFullTextSearchService(
             nullable(fieldBuilder.nullableKeywordField(Fields.FileExtension, file.extension, false)),
             fieldBuilder.longField(Fields.FileSize, file.size, false, true),
 
-            fieldBuilder.instantField(Fields.CreatedAt, file.createdAt.toJavaInstant(), false, true),
-            fieldBuilder.instantField(Fields.LastModifiedAt, file.lastModifiedAt.toJavaInstant(), false, true),
+            // LuceneUtils has a bug, it indexed Instants wrong and doesn't store them
+//            fieldBuilder.instantField(Fields.CreatedAt, file.createdAt.toJavaInstant(), false, true),
+//            fieldBuilder.instantField(Fields.LastModifiedAt, file.lastModifiedAt.toJavaInstant(), true, true),
+            instantField(Fields.CreatedAt, file.createdAt, false, true),
+            instantField(Fields.LastModifiedAt, file.lastModifiedAt, true, true),
 
             // content
             nullable(fieldBuilder.nullableKeywordField(Fields.ContentExtractionState, content?.contentExtractionState?.name, false)),
@@ -114,6 +118,13 @@ open class LuceneFullTextSearchService(
         // updateDocument() is actually a upsert(), that means if no document of that ID exist then it simply gets inserted
         writer.updateDocument(Fields.ItemId, id, document) // fixes bug in LuceneUtils, that writer.saveDocument() doesn't notify indexChangedListeners
     }
+
+    protected open fun instantField(fieldName: String, value: Instant, store: Boolean = false, sortable: Boolean = false): List<IndexableField> =
+        fieldBuilder.longField(fieldName, value.toEpochMicroseconds(), sortable = sortable).toMutableList().also {
+            if (store) {
+                it.add(fieldBuilder.storedField(fieldName, value.isoString))
+            }
+        }
 
     protected open fun createItemId(index: DataIndex, file: FileInfo): String =
         "${index.id}_${file.absolutePath}"
