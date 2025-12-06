@@ -10,8 +10,8 @@ import net.dankito.datafinder.filter.IndexItemsFilter
 import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.index.IndexedItem
 import net.dankito.datafinder.serialization.Serializer
-import net.dankito.datetime.Instant
 import net.dankito.datetime.toJavaInstant
+import net.dankito.datetime.toKmpInstant
 import net.dankito.utils.lucene.index.DocumentsWriter
 import net.dankito.utils.lucene.index.FieldBuilder
 import net.dankito.utils.lucene.search.FieldMapper
@@ -78,7 +78,7 @@ open class LuceneFullTextSearchService(
     override fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?) {
         val id = createItemId(index, file)
 
-        val document = listOf(
+        val document = writer.createDocument(
             listOf(StoredField(Fields.ItemId, id)),
             fieldBuilder.intField(Fields.DataModelVersion, DataModelVersion, true),
             listOf(StoredField(Fields.IndexedItem, createRestorableIndexedItem(index, file, content))),
@@ -94,11 +94,8 @@ open class LuceneFullTextSearchService(
             nullable(fieldBuilder.nullableKeywordField(Fields.FileExtension, file.extension, false)),
             fieldBuilder.longField(Fields.FileSize, file.size, true, true),
 
-            // LuceneUtils has a bug, it indexed Instants wrong and doesn't store them
-//            fieldBuilder.instantField(Fields.CreatedAt, file.createdAt.toJavaInstant(), false, true),
-//            fieldBuilder.instantField(Fields.LastModifiedAt, file.lastModifiedAt.toJavaInstant(), true, true),
-            instantField(Fields.CreatedAt, file.createdAt, false, true),
-            instantField(Fields.LastModifiedAt, file.lastModifiedAt, true, true),
+            fieldBuilder.instantField(Fields.CreatedAt, file.createdAt.toJavaInstant(), false, true),
+            fieldBuilder.instantField(Fields.LastModifiedAt, file.lastModifiedAt.toJavaInstant(), true, true),
 
             // content
             nullable(fieldBuilder.nullableKeywordField(Fields.ContentExtractionState, content?.contentExtractionState?.name, false)),
@@ -113,18 +110,11 @@ open class LuceneFullTextSearchService(
 
             nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorType, content?.metadata?.extractionError?.let { it.originalException?.javaClass?.name ?: it.type }, false)),
             nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorMessage, content?.metadata?.extractionError?.message, false)),
-        ).flatten()
+        )
 
         // updateDocument() is actually a upsert(), that means if no document of that ID exist then it simply gets inserted
-        writer.updateDocument(Fields.ItemId, id, document) // fixes bug in LuceneUtils, that writer.saveDocument() doesn't notify indexChangedListeners
+        writer.updateDocument(Term(Fields.ItemId, id), document)
     }
-
-    protected open fun instantField(fieldName: String, value: Instant, store: Boolean = false, sortable: Boolean = false): List<IndexableField> =
-        fieldBuilder.longField(fieldName, value.toEpochMicroseconds(), sortable = sortable).toMutableList().also {
-            if (store) {
-                it.add(fieldBuilder.storedField(fieldName, value.isoString))
-            }
-        }
 
     protected open fun createItemId(index: DataIndex, file: FileInfo): String =
         "${index.id}_${file.absolutePath}"
@@ -148,7 +138,7 @@ open class LuceneFullTextSearchService(
 
         return searchResults.hits.map { hit ->
             val path = fieldMapper.string(hit, Fields.Path)
-            val lastModifiedAt = Instant.parse(fieldMapper.string(hit, Fields.LastModifiedAt))
+            val lastModifiedAt = fieldMapper.instant(hit, Fields.LastModifiedAt).toKmpInstant()
             val fileSize = fieldMapper.long(hit, Fields.FileSize)
 
             ItemRecencyInfo(path, lastModifiedAt, fileSize)
