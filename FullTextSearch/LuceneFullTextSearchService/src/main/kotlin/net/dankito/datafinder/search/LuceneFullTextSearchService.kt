@@ -103,13 +103,13 @@ open class LuceneFullTextSearchService(
             fieldBuilder.intField(Fields.ContentLength, content?.content?.length ?: -1, true, true),
 
             // metadata
-            nullable(fieldBuilder.nullableKeywordField(Fields.MimeType, content?.metadata?.mimeType, false)),
-            nullable(fieldBuilder.nullableKeywordField(Fields.FileTypeCategory, content?.metadata?.category?.name, false)),
-            nullable(fieldBuilder.nullableKeywordField(Fields.LanguageIsoCode, content?.metadata?.languageIsoCode, false)),
-            nullable(fieldBuilder.keywordField(Fields.IsEncrypted, (content?.metadata?.isEncrypted ?: false).toString(), false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.MimeType, content?.fileMetadata?.mimeType, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.FileTypeCategory, content?.fileMetadata?.category?.name, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.LanguageIsoCode, content?.fileMetadata?.languageIsoCode, false)),
+            nullable(fieldBuilder.keywordField(Fields.IsEncrypted, (content?.fileMetadata?.isEncrypted ?: false).toString(), false)),
 
-            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorType, content?.metadata?.extractionError?.let { it.originalException?.javaClass?.name ?: it.type }, false)),
-            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorMessage, content?.metadata?.extractionError?.message, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorType, content?.fileMetadata?.extractionError?.let { it.originalException?.javaClass?.name ?: it.type }, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorMessage, content?.fileMetadata?.extractionError?.message, false)),
         )
 
         // updateDocument() is actually a upsert(), that means if no document of that ID exist then it simply gets inserted
@@ -122,7 +122,7 @@ open class LuceneFullTextSearchService(
     private fun createRestorableIndexedItem(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?): String {
         val indexedItem = IndexedItem(index.id, file.absolutePath,
             content?.contentExtractionState ?: ContentExtractionState.NotTriedToExtractContentYet,
-            content?.content?.length, file, content?.metadata)
+            content?.content?.length, file, content?.fileMetadata)
 
         return serializer.serialize(indexedItem)
     }

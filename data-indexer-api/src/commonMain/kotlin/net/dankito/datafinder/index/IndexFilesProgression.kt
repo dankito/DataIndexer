@@ -81,7 +81,7 @@ open class IndexFilesProgression(
             && extractionResult?.contentExtractionState != ContentExtractionState.ContentFullyExtracted) {
             countFilesContentExtractionFailed.addAndFetch(1)
         }
-        if (extractionResult?.metadata?.isEncrypted == true) {
+        if (extractionResult?.fileMetadata?.isEncrypted == true) {
             countEncryptedFiles.addAndFetch(1)
         }
 
