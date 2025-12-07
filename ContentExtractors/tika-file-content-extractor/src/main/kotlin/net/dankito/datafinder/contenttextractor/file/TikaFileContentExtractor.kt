@@ -1,17 +1,13 @@
 package net.dankito.datafinder.contenttextractor.file
 
 import net.codinux.log.logger
-import net.codinux.log.stacktrace.SerializableThrowable
 import net.codinux.util.stopwatch.Stopwatch
-import net.dankito.datafinder.file.FileTypeCategorizer
 import net.dankito.datafinder.filesystem.FileInfo
 import org.apache.tika.detect.DefaultDetector
 import org.apache.tika.detect.Detector
 import org.apache.tika.exception.EncryptedDocumentException
 import org.apache.tika.exception.WriteLimitReachedException
 import org.apache.tika.io.TikaInputStream
-import org.apache.tika.langdetect.optimaize.OptimaizeLangDetector
-import org.apache.tika.language.detect.LanguageDetector
 import org.apache.tika.metadata.HttpHeaders
 import org.apache.tika.metadata.Metadata
 import org.apache.tika.metadata.TikaCoreProperties
@@ -29,9 +25,7 @@ import kotlin.io.path.Path
 open class TikaFileContentExtractor(
     protected val parser: Parser = AutoDetectParser(),
     protected val detector: Detector = DefaultDetector(),
-    protected val fileTypeCategorizer: FileTypeCategorizer = FileTypeCategorizer.Default,
-    protected val dataSanitizer: FileDataSanitizer = FileDataSanitizer.Default,
-    protected val languageDetector: LanguageDetector = OptimaizeLangDetector().loadModels(),
+    protected val metadataCategorizer: MetadataCategorizer = MetadataCategorizer(),
 ) : FileContentExtractor {
 
     companion object {
@@ -135,28 +129,6 @@ open class TikaFileContentExtractor(
     protected open fun detectCharset(metadata: Metadata, contentType: String?): String? =
         (metadata.get(TikaCoreProperties.DETECTED_ENCODING) ?: metadata.get(Metadata.CONTENT_ENCODING)
             ?: contentType?.split(';')?.firstOrNull { it.lowercase().startsWith("charset=") }?.substringAfter("charset="))
-
-    protected open fun determineMetadata(file: FileInfo, content: String, metadata: Metadata, config: ExtractFileContentConfig,
-        mimeType: String?, charset: String?, isEncrypted: Boolean, extractionError: Throwable?, parseRecord: ParseRecord): FileMetadata {
-        val language = detectLanguage(content, metadata, config)
-        val category = fileTypeCategorizer.categorize(file.extension, mimeType)
-        val extractionError = (extractionError ?: parseRecord.exceptions?.firstOrNull())?.let { SerializableThrowable(it) }
-
-        return FileMetadata(mimeType, category, charset, language, isEncrypted, extractionError)
-    }
-
-    protected open fun detectLanguage(content: String, metadata: Metadata, config: ExtractFileContentConfig): String? {
-        if (config.detectLanguage && content.isNotBlank()) {
-            val languageDetectResult = languageDetector.detect(content)
-            if (languageDetectResult != null && languageDetectResult.isReasonablyCertain) {
-                return dataSanitizer.sanitizeLanguageIsoCode(languageDetectResult.language)
-            }
-        }
-
-        // unify values like these: en, "en", en-US, 'en, en_US', en-au, EN
-        return (metadata[HttpHeaders.CONTENT_LANGUAGE] ?: metadata["dc:language"])
-            ?.let { dataSanitizer.sanitizeLanguageIsoCode(it) }
-    }
 
 
     protected open fun createParseContext(enableOcr: Boolean): ParseContext = defaultParseContext(enableOcr)
