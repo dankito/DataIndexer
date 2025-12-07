@@ -90,11 +90,16 @@ open class IndexFilesProcessor(
 
 
     protected open fun processFile(file: FileInfo): FileContentExtractionResult? {
-        val content = fileContentExtractor.extractFileContent(file, ExtractFileContentConfig(index.filter.isContentExtractionSkipped(file), index.config.maxExtractedCharacters))
+        val content = fileContentExtractor.extractFileContent(file,
+            ExtractFileContentConfig(extractOnlyMetadata(file), index.config.maxExtractedCharacters))
+
         indexFile(file, content)
 
         return content
     }
+
+    protected open fun extractOnlyMetadata(file: FileInfo): Boolean =
+        index.filter.isContentExtractionSkipped(file)
 
     protected open fun indexFile(file: FileInfo, content: FileContentExtractionResult?) {
         fullTextSearch.index(index, file, content)
