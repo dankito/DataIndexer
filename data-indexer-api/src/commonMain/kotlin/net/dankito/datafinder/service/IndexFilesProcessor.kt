@@ -8,6 +8,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
 import net.codinux.log.logger
 import net.codinux.util.stopwatch.Stopwatch
+import net.dankito.datafinder.contenttextractor.file.ContentExtractionState
 import net.dankito.datafinder.contenttextractor.file.ExtractFileContentConfig
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractionResult
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractor
@@ -42,7 +43,7 @@ open class IndexFilesProcessor(
 
     open fun addFileToProcess(file: FileInfo) {
         if (file.size <= 0) { // there's no content to extract -> index file directly
-            indexFile(file, null)
+            indexFile(file, FileContentExtractionResult(null, ContentExtractionState.ContentFullyExtracted))
         } else {
             val category = fileTypeCategorizer.categorize(file.extension)
 
