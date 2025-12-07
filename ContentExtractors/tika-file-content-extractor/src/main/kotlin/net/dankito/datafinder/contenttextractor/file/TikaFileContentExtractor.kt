@@ -154,7 +154,8 @@ open class TikaFileContentExtractor(
         }
 
         // unify values like these: en, "en", en-US, 'en, en_US', en-au, EN
-        return metadata[HttpHeaders.CONTENT_LANGUAGE]?.let { dataSanitizer.sanitizeLanguageIsoCode(it) }
+        return (metadata[HttpHeaders.CONTENT_LANGUAGE] ?: metadata["dc:language"])
+            ?.let { dataSanitizer.sanitizeLanguageIsoCode(it) }
     }
 
 
