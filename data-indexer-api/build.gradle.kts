@@ -71,6 +71,9 @@ kotlin {
         jvmMain.dependencies {
             implementation(libs.jackson)
         }
+        jvmTest.dependencies {
+            implementation(libs.logback)
+        }
 
         webMain.dependencies {
             implementation(libs.kotlinx.browser)

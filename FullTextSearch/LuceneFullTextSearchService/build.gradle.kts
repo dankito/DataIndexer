@@ -40,4 +40,6 @@ dependencies {
     testImplementation(kotlin("test"))
 
     testImplementation("com.willowtreeapps.assertk:assertk:$assertKVersion")
+
+    testImplementation(libs.logback)
 }
