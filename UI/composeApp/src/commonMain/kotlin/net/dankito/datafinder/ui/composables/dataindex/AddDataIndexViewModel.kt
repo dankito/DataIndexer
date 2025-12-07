@@ -37,7 +37,15 @@ class AddDataIndexViewModel : ViewModel() {
         false
     )
 
+    val dataIndex = combine(_name, _folder) {
+        createDataIndex()
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        createDataIndex()
+    )
 
-    fun toDataIndex() = FileDataIndex(name.value, folder.value)
+
+    private fun createDataIndex() = FileDataIndex(name.value, folder.value)
 
 }
