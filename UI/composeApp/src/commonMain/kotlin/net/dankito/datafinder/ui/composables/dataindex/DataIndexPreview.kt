@@ -26,9 +26,11 @@ fun DataIndexPreview(index: FileDataIndex) {
 
     val indexStats by produceState<FileIndexStats?>(initialValue = null, key1 = index) {
         value = null
-        // calculate IndexStats asynchronously to not block on indices with many files
-        value = withContext(Dispatchers.IoOrDefault) {
-            DI.service.getFileIndexStats(index)
+        if (index.baseFolder.isNotBlank()) { // do not calculate IndexState when no folder is selected yet
+            // calculate IndexStats asynchronously to not block on indices with many files
+            value = withContext(Dispatchers.IoOrDefault) {
+                DI.service.getFileIndexStats(index)
+            }
         }
     }
 
