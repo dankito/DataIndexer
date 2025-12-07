@@ -78,6 +78,7 @@ open class LuceneFullTextSearchService(
     override fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?) {
         val id = createItemId(index, file)
         val contentExtractionState = content?.contentExtractionState ?: ContentExtractionState.NotTriedToExtractContentYet
+        val fileMetadata = content?.fileMetadata
 
         val document = writer.createDocument(
             listOf(StoredField(Fields.ItemId, id)),
@@ -104,13 +105,13 @@ open class LuceneFullTextSearchService(
             fieldBuilder.intField(Fields.ContentLength, content?.content?.length ?: -1, true, true),
 
             // metadata
-            nullable(fieldBuilder.nullableKeywordField(Fields.MimeType, content?.fileMetadata?.mimeType, false)),
-            nullable(fieldBuilder.nullableKeywordField(Fields.FileTypeCategory, content?.fileMetadata?.category?.name, false)),
-            nullable(fieldBuilder.nullableKeywordField(Fields.LanguageIsoCode, content?.fileMetadata?.languageIsoCode, false)),
-            nullable(fieldBuilder.keywordField(Fields.IsEncrypted, (content?.fileMetadata?.isEncrypted ?: false).toString(), false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.MimeType, fileMetadata?.mimeType, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.FileTypeCategory, fileMetadata?.category?.name, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.LanguageIsoCode, fileMetadata?.languageIsoCode, false)),
+            nullable(fieldBuilder.keywordField(Fields.IsEncrypted, (fileMetadata?.isEncrypted ?: false).toString(), false)),
 
-            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorType, content?.fileMetadata?.extractionError?.let { it.originalException?.javaClass?.name ?: it.type }, false)),
-            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorMessage, content?.fileMetadata?.extractionError?.message, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorType, fileMetadata?.extractionError?.let { it.originalException?.javaClass?.name ?: it.type }, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorMessage, fileMetadata?.extractionError?.message, false)),
         )
 
         // updateDocument() is actually a upsert(), that means if no document of that ID exist then it simply gets inserted
