@@ -34,7 +34,7 @@ open class IndexFilesProcessor(
     }
 
 
-    protected val fastProcessingFilesChannel = Channel<FileInfo>(Int.MAX_VALUE)
+    protected val primaryProcessingChannel = Channel<FileInfo>(Int.MAX_VALUE)
 
     protected val slowProcessingFilesChannel = Channel<FileInfo>(Int.MAX_VALUE)
 
@@ -45,31 +45,23 @@ open class IndexFilesProcessor(
         if (file.size <= 0) { // there's no content to extract -> index file directly
             indexFile(file, FileContentExtractionResult(null, ContentExtractionState.ContentFullyExtracted))
         } else {
-            val category = fileTypeCategorizer.categorize(file.extension)
-
-            val result = if (category in SlowProcessingFileTypes || file.size > index.config.maxFastProcessingFileSizeBytes) {
-                slowProcessingFilesChannel.trySend(file)
-            } else {
-                fastProcessingFilesChannel.trySend(file)
-            }
-
-            if (result.isFailure) {
-                log.error(result.exceptionOrNull()) { "Could not add file to Channel: ${file.absolutePath}" }
-            }
+            primaryProcessingChannel.trySend(file)
         }
     }
 
     open fun lastFileToProcessAdded() {
-        fastProcessingFilesChannel.close()
+        primaryProcessingChannel.close()
         slowProcessingFilesChannel.close()
     }
 
     open suspend fun processFiles(fileProcessed: ((FileInfo, FileContentExtractionResult?) -> Unit)? = null) {
         val fastProcessingFilesJobs = IntRange(0, index.config.fastProcessingFilesThreadCount).map {
             scope.async(Dispatchers.IoOrDefault + CoroutineName("FastProcessingFilesChannel")) {
-                for (file in fastProcessingFilesChannel) {
-                    val result = processFile(file)
-                    fileProcessed?.invoke(file, result)
+                for (file in primaryProcessingChannel) {
+                    val (hasBeenDirectlyProcessed,result) = processFastProcessingFilesAndMetadataOfSlowProcessingFiles(file)
+                    if (hasBeenDirectlyProcessed) {
+                        fileProcessed?.invoke(file, result)
+                    }
                 }
             }
         }
@@ -89,6 +81,20 @@ open class IndexFilesProcessor(
         indexingFinished()
     }
 
+
+    protected open fun processFastProcessingFilesAndMetadataOfSlowProcessingFiles(file: FileInfo): Pair<Boolean, FileContentExtractionResult?> {
+        val category = fileTypeCategorizer.categorize(file.extension)
+
+        return if (category in SlowProcessingFileTypes) {
+            // files, for which the content extraction takes longer, we first index only their file data, so that they already appear in search results, ...
+            indexFile(file, null)
+            slowProcessingFilesChannel.trySend(file) // ... then send them to slow processing queue so their content gets extracted and indexed in the background
+
+            false to null
+        } else {
+            true to processFile(file)
+        }
+    }
 
     protected open fun processFile(file: FileInfo): FileContentExtractionResult? {
         val content = fileContentExtractor.extractFileContent(file,
