@@ -119,6 +119,12 @@ open class DataIndexerService(
     }
 
 
+    open fun deleteIndex(index: DataIndex) {
+        repository.delete(index)
+
+        fullTextSearch.deleteAllItemsOfIndex(index)
+    }
+
     protected open fun removeDeletedFilesFromIndex(index: FileDataIndex, deletedFiles: MutableMap<Path, ItemRecencyInfo>) {
         if (deletedFiles.isNotEmpty()) {
             log.info { "Removing ${deletedFiles.size} files from index ${index.name}" }

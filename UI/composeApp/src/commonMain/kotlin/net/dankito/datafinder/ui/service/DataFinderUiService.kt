@@ -42,6 +42,11 @@ class DataFinderUiService(
     fun getIndexForItem(item: IndexedItem): DataIndex =
         uiState.indicesById.value[item.indexId]!!
 
+    suspend fun deleteIndex(index: DataIndex) {
+        service.deleteIndex(index)
+        updateIndicesInUi()
+    }
+
 
     fun formatFileSize(sizeInBytes: Long) = service.formatFileSize(sizeInBytes)
 

@@ -27,6 +27,10 @@ class NoOpFullTextSearchService : FullTextSearchService {
     }
 
 
+    override fun deleteAllItemsOfIndex(index: DataIndex) {
+
+    }
+
     override fun removeItem(index: DataIndex, path: Path) {
 
     }

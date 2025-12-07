@@ -22,6 +22,8 @@ interface FullTextSearchService {
     fun addIndexChangedListener(listener: () -> Unit)
 
 
+    fun deleteAllItemsOfIndex(index: DataIndex)
+
     fun removeItem(index: DataIndex, path: Path)
 
 

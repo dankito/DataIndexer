@@ -322,6 +322,12 @@ open class LuceneFullTextSearchService(
     }
 
 
+    override fun deleteAllItemsOfIndex(index: DataIndex) {
+        writer.deleteDocuments(Term(Fields.IndexId, index.id))
+
+        commitChanges()
+    }
+
     override fun removeItem(index: DataIndex, path: net.dankito.datafinder.filesystem.Path) {
         val query = BooleanQuery.Builder().apply {
             add(queryBuilder.exact(Fields.IndexId, index.id), BooleanClause.Occur.MUST)
