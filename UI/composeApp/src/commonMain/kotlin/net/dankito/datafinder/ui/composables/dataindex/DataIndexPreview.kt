@@ -1,13 +1,21 @@
 package net.dankito.datafinder.ui.composables.dataindex
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -18,14 +26,18 @@ import net.dankito.datafinder.platform.IoOrDefault
 import net.dankito.datafinder.ui.composables.CollapsiblePanel
 import net.dankito.datafinder.ui.composables.HeaderText
 import net.dankito.datafinder.ui.composables.ListView
+import net.dankito.datafinder.ui.config.Colors
 import net.dankito.datafinder.ui.service.DI
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DataIndexPreview(index: FileDataIndex) {
 
+    val isFolderSet = index.baseFolder.isNotBlank()
+
     val indexStats by produceState<FileIndexStats?>(initialValue = null, key1 = index) {
         value = null
-        if (index.baseFolder.isNotBlank()) { // do not calculate IndexState when no folder is selected yet
+        if (isFolderSet) { // do not calculate IndexState when no folder is selected yet
             // calculate IndexStats asynchronously to not block on indices with many files
             value = withContext(Dispatchers.IoOrDefault) {
                 DI.service.getFileIndexStats(index)
@@ -43,6 +55,15 @@ fun DataIndexPreview(index: FileDataIndex) {
             if (filesStats != null) {
                 ListView(filesStats.filesByExtension.entries.sortedByDescending { it.value.size }, { it.key ?: "" }) { _, fileStats ->
                     DataIndexFileStatsListItem(fileStats.key, fileStats.value)
+                }
+            } else {
+                val message = if (isFolderSet) Res.string.calculating else Res.string.select_folder_first
+                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    if (isFolderSet) {
+                        CircularProgressIndicator(Modifier.padding(end = 8.dp).size(36.dp), color = Colors.HighlightedTextColor)
+                    }
+
+                    Text(stringResource(message), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
