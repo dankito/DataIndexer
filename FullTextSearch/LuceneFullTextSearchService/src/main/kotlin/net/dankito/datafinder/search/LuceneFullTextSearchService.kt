@@ -77,6 +77,7 @@ open class LuceneFullTextSearchService(
 
     override fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?) {
         val id = createItemId(index, file)
+        val contentExtractionState = content?.contentExtractionState ?: ContentExtractionState.NotTriedToExtractContentYet
 
         val document = writer.createDocument(
             listOf(StoredField(Fields.ItemId, id)),
@@ -98,7 +99,7 @@ open class LuceneFullTextSearchService(
             fieldBuilder.instantField(Fields.LastModifiedAt, file.lastModifiedAt.toJavaInstant(), true, true),
 
             // content
-            nullable(fieldBuilder.nullableKeywordField(Fields.ContentExtractionState, content?.contentExtractionState?.name, false)),
+            nullable(fieldBuilder.nullableKeywordField(Fields.ContentExtractionState, contentExtractionState.name, false)),
             nullable(fieldBuilder.nullableFullTextSearchField(Fields.Content, content?.content, false)),
             fieldBuilder.intField(Fields.ContentLength, content?.content?.length ?: -1, true, true),
 
