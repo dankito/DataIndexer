@@ -78,9 +78,8 @@ open class LuceneFullTextSearchService(
     override fun index(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?) {
         val id = createItemId(index, file)
         val contentExtractionState = content?.contentExtractionState ?: ContentExtractionState.NotTriedToExtractContentYet
-        val fileMetadata = content?.fileMetadata
 
-        val document = writer.createDocument(
+        val fields = mutableListOf(
             listOf(StoredField(Fields.ItemId, id)),
             fieldBuilder.intField(Fields.DataModelVersion, DataModelVersion, true),
             listOf(StoredField(Fields.IndexedItem, createRestorableIndexedItem(index, file, content))),
@@ -103,19 +102,28 @@ open class LuceneFullTextSearchService(
             nullable(fieldBuilder.nullableKeywordField(Fields.ContentExtractionState, contentExtractionState.name, false)),
             nullable(fieldBuilder.nullableFullTextSearchField(Fields.Content, content?.content, false)),
             fieldBuilder.intField(Fields.ContentLength, content?.content?.length ?: -1, true, true),
-
-            // metadata
-            nullable(fieldBuilder.nullableKeywordField(Fields.MimeType, fileMetadata?.mimeType, false)),
-            nullable(fieldBuilder.nullableKeywordField(Fields.FileTypeCategory, fileMetadata?.category?.name, false)),
-            nullable(fieldBuilder.nullableKeywordField(Fields.LanguageIsoCode, fileMetadata?.languageIsoCode, false)),
-            nullable(fieldBuilder.keywordField(Fields.IsEncrypted, (fileMetadata?.isEncrypted ?: false).toString(), false)),
-
-            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorType, fileMetadata?.extractionError?.let { it.originalException?.javaClass?.name ?: it.type }, false)),
-            nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorMessage, fileMetadata?.extractionError?.message, false)),
         )
 
+        addMetadata(fields, content)
+
         // updateDocument() is actually a upsert(), that means if no document of that ID exist then it simply gets inserted
-        writer.updateDocument(Term(Fields.ItemId, id), document)
+        writer.updateDocument(Fields.ItemId, id, fields.flatten())
+    }
+
+    protected open fun addMetadata(fields: MutableList<List<IndexableField>>, content: FileContentExtractionResult?) {
+        fields.apply {
+            // file metadata
+            content?.fileMetadata?.let { fileMetadata ->
+                add(nullable(fieldBuilder.nullableKeywordField(Fields.MimeType, fileMetadata.mimeType, false)))
+                add(listOf(fieldBuilder.keywordField(Fields.FileTypeCategory, fileMetadata.category.name, false)))
+                add(nullable(fieldBuilder.nullableKeywordField(Fields.LanguageIsoCode, fileMetadata.languageIsoCode, false)))
+                add(listOf(fieldBuilder.keywordField(Fields.IsEncrypted, fileMetadata.isEncrypted.toString(), false)))
+
+                add(nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorType, fileMetadata.extractionError?.let { it.originalException?.javaClass?.name ?: it.type }, false)))
+                add(nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorMessage, fileMetadata.extractionError?.message, false)))
+            }
+        }
+
     }
 
     protected open fun createItemId(index: DataIndex, file: FileInfo): String =
