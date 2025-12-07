@@ -28,36 +28,10 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun AddDataIndexDialogContent(viewModel: AddDataIndexViewModel) {
 
-    val name by viewModel.name.collectAsState()
-
-    val folder by viewModel.folder.collectAsState()
-
-    val openDirectoryLauncher = rememberDirectoryPickerLauncher(stringResource(Res.string.select_folder_to_index_content_description), folder.takeUnless { it.isBlank() }) { selectedFolder ->
-        selectedFolder?.path?.let {
-            viewModel.updateFolder(it)
-
-            if (name.isBlank()) {
-                viewModel.updateName(it.substringAfterLast('/').substringAfterLast('\\'))
-            }
-        }
-    }
-
 
     Column {
         Card(Modifier) {
-            Column(Modifier.padding(4.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    AddDataIndexTextField(name, Res.string.name) { viewModel.updateName(it) }
-                }
-
-                Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    AddDataIndexTextField(folder, Res.string.folder, Modifier.weight(1f).padding(end = 6.dp)) { viewModel.updateFolder(it) }
-
-                    IconButton(Icons.Filled.MoreHoriz, Res.string.select_folder_to_index_content_description, Colors.Zinc500, 36.dp) {
-                        openDirectoryLauncher.launch()
-                    }
-                }
-            }
+            FileDataIndexConfigurationPanel(viewModel)
         }
 
         Spacer(Modifier.height(12.dp))
@@ -66,17 +40,4 @@ fun AddDataIndexDialogContent(viewModel: AddDataIndexViewModel) {
             DataIndexPreview(viewModel.toDataIndex())
         }
     }
-}
-
-
-@Composable
-fun AddDataIndexTextField(value: String, label: StringResource, modifier: Modifier = Modifier.fillMaxWidth(), onValueChanged: (String) -> Unit) {
-    OutlinedTextField(
-        value,
-        onValueChanged,
-        modifier,
-        label = label,
-        required = true,
-        keyboardOptions = KeyboardOptions.ImeNext,
-    )
 }
