@@ -11,8 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.dankito.datafinder.composeapp.generated.resources.Res
-import net.dankito.datafinder.composeapp.generated.resources.files
+import net.dankito.datafinder.composeapp.generated.resources.*
 import net.dankito.datafinder.index.FileDataIndex
 import net.dankito.datafinder.index.statistics.FileIndexStats
 import net.dankito.datafinder.platform.IoOrDefault
@@ -38,7 +37,7 @@ fun DataIndexPreview(index: FileDataIndex) {
 
 
     Column(Modifier.fillMaxSize().padding(12.dp)) {
-        HeaderText("Preview")
+        HeaderText(Res.string.preview)
 
         CollapsiblePanel(Res.string.files, Modifier.fillMaxWidth().padding(top = 12.dp), true) {
             if (filesStats != null) {

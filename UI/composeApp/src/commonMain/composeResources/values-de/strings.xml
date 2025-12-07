@@ -31,7 +31,12 @@
     <string name="add_data_index_dialog_title">Index hinzufügen</string>
     <string name="add_data_index_content_description">Index hinzufügen</string>
     <string name="select_folder_to_index_content_description">Zu indexierenden Ordner auswählen</string>
+
+    <!-- Preview -->
+    <string name="preview">Vorschau</string>
     <string name="count_files">%1$d Dateien</string>
+
+    <!-- Indexing stats -->
 
     <string name="discovered_files">Gefundene Dateien</string>
     <string name="indexed_files">Indizierte Dateien</string>
