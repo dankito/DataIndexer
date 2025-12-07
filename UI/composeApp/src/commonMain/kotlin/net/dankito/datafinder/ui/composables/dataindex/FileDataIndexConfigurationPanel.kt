@@ -59,13 +59,13 @@ fun FileDataIndexConfigurationPanel(viewModel: AddDataIndexViewModel) {
         }
 
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            AddDataIndexTextField(excludeDirectories, Res.string.exclude_directories, Res.string.exclude_directories_placeholder) {
+            AddDataIndexTextField(excludeDirectories, Res.string.exclude_directories, false, Res.string.exclude_directories_placeholder) {
                 viewModel.updateExcludeDirectories(it)
             }
         }
 
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            AddDataIndexTextField(excludeExtensions, Res.string.exclude_file_extensions, Res.string.exclude_file_extensions_placeholder) {
+            AddDataIndexTextField(excludeExtensions, Res.string.exclude_file_extensions, false, Res.string.exclude_file_extensions_placeholder) {
                 viewModel.updateExcludeExtensions(it)
             }
         }
@@ -74,7 +74,7 @@ fun FileDataIndexConfigurationPanel(viewModel: AddDataIndexViewModel) {
 
 
 @Composable
-private fun AddDataIndexTextField(value: String, label: StringResource, placeholder: StringResource? = null,
+private fun AddDataIndexTextField(value: String, label: StringResource, required: Boolean = true, placeholder: StringResource? = null,
                                   modifier: Modifier = Modifier.fillMaxWidth(), onValueChanged: (String) -> Unit) {
     OutlinedTextField(
         value,
@@ -82,7 +82,7 @@ private fun AddDataIndexTextField(value: String, label: StringResource, placehol
         modifier,
         label = label,
         placeholder = placeholder?.let { { Text(stringResource(placeholder)) } },
-        required = true,
+        required = required,
         keyboardOptions = KeyboardOptions.ImeNext,
     )
 }
