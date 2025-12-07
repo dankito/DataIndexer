@@ -3,6 +3,7 @@ package net.dankito.datafinder.service
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import net.codinux.log.logger
 import net.codinux.util.stopwatch.Stopwatch
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractor
 import net.dankito.datafinder.file.FileTypeCategorizer
@@ -33,6 +34,9 @@ open class DataIndexerService(
     protected val formatService: FormatService = FormatService.Default,
     protected val scope: CoroutineScope = CoroutineScope(Dispatchers.IoOrDefault),
 ) {
+
+    protected val log by logger()
+
 
     open fun getAllIndices(): List<DataIndex> = repository.getAll()
 
@@ -83,10 +87,14 @@ open class DataIndexerService(
                 if (isUpToDate(file, itemsRecency) == false) {
                     processor.addFileToProcess(file)
                 }
+
+                itemsRecency.remove(file.absolutePath)
             }
 
             progression.setAllFilesHaveBeenTraversedNow()
             processor.lastFileToProcessAdded()
+
+            removeDeletedFilesFromIndex(index, itemsRecency)
         }
 
         processor.processFiles { processedFile, extractionResult ->
@@ -108,6 +116,22 @@ open class DataIndexerService(
 
     fun addIndexChangedListener(listener: () -> Unit) {
         fullTextSearch.addIndexChangedListener(listener)
+    }
+
+
+    protected open fun removeDeletedFilesFromIndex(index: FileDataIndex, deletedFiles: MutableMap<Path, ItemRecencyInfo>) {
+        if (deletedFiles.isNotEmpty()) {
+            log.info { "Removing ${deletedFiles.size} files from index ${index.name}" }
+
+            deletedFiles.keys.forEach { path ->
+                removeItemFromIndex(index, path)
+            }
+        }
+    }
+
+    protected fun removeItemFromIndex(index: DataIndex, path: Path) {
+        log.info { "Removing file $path from index ${index.name}" }
+        fullTextSearch.removeItem(index, path)
     }
 
 
