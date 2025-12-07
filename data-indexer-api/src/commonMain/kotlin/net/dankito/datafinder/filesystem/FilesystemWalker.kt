@@ -24,7 +24,9 @@ interface FilesystemWalker {
         val excludedDirectories = mutableMapOf<Path, MutableList<Path>>()
 
         walk(index, { ensureFolder(excludedDirectories, it.substringAfter(index.baseFolder + "/")).add(it.substringAfter(index.baseFolder + "/")) }) { file ->
-            ensureFolder(files, file.pathRelativeToBaseFolder).add(file)
+            if (index.filter.isFileExcluded(file) == false) {
+                ensureFolder(files, file.pathRelativeToBaseFolder).add(file)
+            }
         }
 
         return FileIndexStats("", files[""] ?: emptyList(),
