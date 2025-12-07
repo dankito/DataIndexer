@@ -30,6 +30,9 @@ import net.dankito.datafinder.ui.config.Colors
 import net.dankito.datafinder.ui.service.DI
 import org.jetbrains.compose.resources.stringResource
 
+
+private val service = DI.service
+
 @Composable
 fun DataIndexPreview(index: FileDataIndex) {
 
@@ -40,7 +43,7 @@ fun DataIndexPreview(index: FileDataIndex) {
         if (isFolderSet) { // do not calculate IndexState when no folder is selected yet
             // calculate IndexStats asynchronously to not block on indices with many files
             value = withContext(Dispatchers.IoOrDefault) {
-                DI.service.getFileIndexStats(index)
+                service.getFileIndexStats(index)
             }
         }
     }
@@ -53,8 +56,16 @@ fun DataIndexPreview(index: FileDataIndex) {
 
         CollapsiblePanel(Res.string.files, Modifier.fillMaxWidth().padding(top = 12.dp), true) {
             if (filesStats != null) {
-                ListView(filesStats.filesByExtension.entries.sortedByDescending { it.value.size }, { it.key ?: "" }) { _, fileStats ->
-                    DataIndexFileStatsListItem(fileStats.key, fileStats.value)
+                Column {
+                    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(Res.string.count_files, filesStats.filesByExtension.values.sumOf { it.count }), style = MaterialTheme.typography.titleMedium)
+
+                        Text(service.formatFileSize(filesStats.filesByExtension.values.sumOf { it.size }), style = MaterialTheme.typography.titleMedium)
+                    }
+
+                    ListView(filesStats.filesByExtension.entries.sortedByDescending { it.value.size }, { it.key ?: "" }) { _, fileStats ->
+                        DataIndexFileStatsListItem(fileStats.key, fileStats.value)
+                    }
                 }
             } else {
                 val message = if (isFolderSet) Res.string.calculating else Res.string.select_folder_first
