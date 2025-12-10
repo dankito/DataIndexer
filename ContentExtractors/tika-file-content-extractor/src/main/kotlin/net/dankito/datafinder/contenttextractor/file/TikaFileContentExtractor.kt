@@ -99,7 +99,12 @@ open class TikaFileContentExtractor(
         val extractionState = determineContentExtractionState(config, hasMoreContent, extractionError)
 
         FileContentExtractionResult(content, extractionState,
-            determineMetadata(file, content, metadata, config, mimeType, charset, isEncrypted, extractionError, parseRecord))
+            metadataCategorizer.getFileMetadata(file, content, metadata, config, mimeType, charset, isEncrypted, extractionError, parseRecord),
+            imageMetadata = metadataCategorizer.getImageMetadata(metadata),
+            audioMetadata = metadataCategorizer.getAudioMetadata(metadata),
+            videoMetadata = metadataCategorizer.getVideoMetadata(metadata),
+            documentMetadata = metadataCategorizer.getDocumentMetadata(metadata),
+        )
     } catch (e: Throwable) {
         log.error(e) { "Could not extract content of file $file" }
         null

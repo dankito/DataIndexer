@@ -122,6 +122,36 @@ open class LuceneFullTextSearchService(
                 add(nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorType, fileMetadata.extractionError?.let { it.originalException?.javaClass?.name ?: it.type }, false)))
                 add(nullable(fieldBuilder.nullableKeywordField(Fields.ExtractionErrorMessage, fileMetadata.extractionError?.message, false)))
             }
+
+            content?.imageMetadata?.let { imageMetadata ->
+                // TODO: index as sortable?
+//                add(nullable(fieldBuilder.nullableIntField(Fields.ImageHeight, imageMetadata.height)))
+//                add(nullable(fieldBuilder.nullableIntField(Fields.ImageWidth, imageMetadata.width)))
+            }
+
+            content?.audioMetadata?.let { audioMetadata ->
+                add(nullable(fieldBuilder.nullableIntField(Fields.Duration, audioMetadata.durationSeconds)))
+                add(nullable(fieldBuilder.nullableFullTextSearchField(Fields.Artist, audioMetadata.artist, false)))
+                add(nullable(fieldBuilder.nullableFullTextSearchField(Fields.Title, audioMetadata.title, false)))
+                add(nullable(fieldBuilder.nullableFullTextSearchField(Fields.Album, audioMetadata.album, false)))
+//                add(nullable(fieldBuilder.nullableFullTextSearchField(Fields.ReleaseDate, audioMetadata.releaseDate, false))) // TODO
+                add(nullable(fieldBuilder.nullableFullTextSearchField(Fields.Genre, audioMetadata.genre, false)))
+            }
+
+            content?.videoMetadata?.let { videoMetadata ->
+                add(nullable(fieldBuilder.nullableIntField(Fields.Duration, videoMetadata.durationSeconds)))
+                // TODO: index as sortable?
+//                add(nullable(fieldBuilder.nullableIntField(Fields.ImageHeight, videoMetadata.imageHeight)))
+//                add(nullable(fieldBuilder.nullableIntField(Fields.ImageWidth, videoMetadata.imageWidth)))
+            }
+
+            content?.documentMetadata?.let { documentMetadata ->
+                add(nullable(fieldBuilder.nullableFullTextSearchField(Fields.Title, documentMetadata.title, false)))
+                add(nullable(fieldBuilder.nullableFullTextSearchField(Fields.Author, documentMetadata.author, false)))
+                add(nullable(fieldBuilder.nullableFullTextSearchField(Fields.Subject, documentMetadata.subject, false)))
+                add(nullable(fieldBuilder.nullableFullTextSearchField(Fields.Description, documentMetadata.description, false)))
+                add(fieldBuilder.keywordField(Fields.Keywords, documentMetadata.keywords.toList(), false))
+            }
         }
 
     }
@@ -170,6 +200,8 @@ open class LuceneFullTextSearchService(
         add(queryBuilder.fulltextQuery(Fields.Content, searchTerm), BooleanClause.Occur.SHOULD)
 
         addFilterTerms(this, filter)
+
+        addMetadataQueries(this, filter, searchTerm)
     }.build()
 
     protected open fun addFilterTerms(builder: BooleanQuery.Builder, filter: IndexItemsFilter) = builder.apply {
@@ -229,7 +261,7 @@ open class LuceneFullTextSearchService(
         }
     }
 
-    fun getFieldForCategory(category: FilterCategory): String = when (category) {
+    protected open fun getFieldForCategory(category: FilterCategory): String = when (category) {
         FilterCategory.IndexName -> Fields.IndexId
         FilterCategory.IndexType -> Fields.IndexType
 
@@ -250,6 +282,18 @@ open class LuceneFullTextSearchService(
         FilterCategory.ErrorMessage -> Fields.ExtractionErrorMessage
 
         FilterCategory.Unknown -> "" // should never come to there
+    }
+
+    protected open fun addMetadataQueries(builder: BooleanQuery.Builder, filter: IndexItemsFilter, searchTerm: String) {
+        builder.add(queryBuilder.fulltextQuery(Fields.Artist, searchTerm), BooleanClause.Occur.SHOULD)
+        builder.add(queryBuilder.fulltextQuery(Fields.Title, searchTerm), BooleanClause.Occur.SHOULD)
+        builder.add(queryBuilder.fulltextQuery(Fields.Album, searchTerm), BooleanClause.Occur.SHOULD)
+        builder.add(queryBuilder.fulltextQuery(Fields.Genre, searchTerm), BooleanClause.Occur.SHOULD)
+
+        builder.add(queryBuilder.fulltextQuery(Fields.Author, searchTerm), BooleanClause.Occur.SHOULD)
+        builder.add(queryBuilder.fulltextQuery(Fields.Subject, searchTerm), BooleanClause.Occur.SHOULD)
+        builder.add(queryBuilder.fulltextQuery(Fields.Description, searchTerm), BooleanClause.Occur.SHOULD)
+        builder.add(queryBuilder.startsWith(Fields.Keywords, searchTerm), BooleanClause.Occur.SHOULD)
     }
 
     protected open fun addMatchesAnyQueries(builder: BooleanQuery.Builder, fieldName: String, values: Set<String>, queryType: QueryType = QueryType.ExactMatch, ignoreCase: Boolean = true) {

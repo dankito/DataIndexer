@@ -50,6 +50,34 @@ object Fields {
 
     const val IsEncrypted = "metadata.isEncrypted"
 
+    // Image, Audio and Video
+
+    const val ImageHeight = "metadataImageHeight"
+
+    const val ImageWidth = "metadataImageWidth"
+
+    const val Duration = "metadataDuration"
+
+    const val Artist = "metadataArtist"
+
+    const val Title = "metadataTitle"
+
+    const val Album = "metadataAlbum"
+
+    const val ReleaseDate = "metadataReleaseDate"
+
+    const val Genre = "metadataGenre"
+
+    // Documents (+ Title from above)
+
+    const val Author = "metadataAuthor"
+
+    const val Subject = "metadataSubject"
+
+    const val Description = "metadataDescription"
+
+    const val Keywords = "metadataKeywords"
+
 
     // Content Extraction Error
 
