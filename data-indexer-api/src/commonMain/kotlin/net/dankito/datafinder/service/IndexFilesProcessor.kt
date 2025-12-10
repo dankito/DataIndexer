@@ -84,6 +84,7 @@ open class IndexFilesProcessor(
 
     protected open fun processFastProcessingFilesAndMetadataOfSlowProcessingFiles(file: FileInfo): Pair<Boolean, FileContentExtractionResult?> {
         val category = fileTypeCategorizer.categorize(file.extension)
+        file.category = category
 
         return if (category in SlowProcessingFileTypes) {
             // files, for which the content extraction takes longer, we first index only their file data, so that they already appear in search results, ...

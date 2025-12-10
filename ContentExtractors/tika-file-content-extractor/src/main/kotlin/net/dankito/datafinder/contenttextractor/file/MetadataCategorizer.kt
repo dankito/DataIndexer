@@ -19,9 +19,10 @@ open class MetadataCategorizer(
                                          mimeType: String?, charset: String?, isEncrypted: Boolean, extractionError: Throwable?, parseRecord: ParseRecord): FileMetadata {
         val language = detectLanguage(content, metadata, config)
         val category = fileTypeCategorizer.categorize(file.extension, mimeType)
+        file.category = category
         val extractionError = (extractionError ?: parseRecord.exceptions?.firstOrNull())?.let { SerializableThrowable(it) }
 
-        return FileMetadata(mimeType, category, charset, language, isEncrypted, extractionError)
+        return FileMetadata(mimeType, charset, language, isEncrypted, extractionError)
     }
 
     protected open fun detectLanguage(content: String, metadata: Metadata, config: ExtractFileContentConfig): String? {

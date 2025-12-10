@@ -104,18 +104,18 @@ open class LuceneFullTextSearchService(
             fieldBuilder.intField(Fields.ContentLength, content?.content?.length ?: -1, true, true),
         )
 
-        addMetadata(fields, content)
+        addMetadata(fields, file, content)
 
         // updateDocument() is actually a upsert(), that means if no document of that ID exist then it simply gets inserted
         writer.updateDocument(Fields.ItemId, id, fields.flatten())
     }
 
-    protected open fun addMetadata(fields: MutableList<List<IndexableField>>, content: FileContentExtractionResult?) {
+    protected open fun addMetadata(fields: MutableList<List<IndexableField>>, file: FileInfo, content: FileContentExtractionResult?) {
         fields.apply {
             // file metadata
             content?.fileMetadata?.let { fileMetadata ->
                 add(nullable(fieldBuilder.nullableKeywordField(Fields.MimeType, fileMetadata.mimeType, false)))
-                add(listOf(fieldBuilder.keywordField(Fields.FileTypeCategory, fileMetadata.category.name, false)))
+                add(listOf(fieldBuilder.keywordField(Fields.FileTypeCategory, file.category.name, false)))
                 add(nullable(fieldBuilder.nullableKeywordField(Fields.LanguageIsoCode, fileMetadata.languageIsoCode, false)))
                 add(listOf(fieldBuilder.keywordField(Fields.IsEncrypted, fileMetadata.isEncrypted.toString(), false)))
 
