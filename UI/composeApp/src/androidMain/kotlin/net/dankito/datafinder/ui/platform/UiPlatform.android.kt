@@ -6,4 +6,7 @@ actual object UiPlatform {
     actual fun openFileInSystemDefaultViewer(item: IndexedItem) {
         // for an implementation for Android see e.g. AccountingApp PlatformFileHandler.android.kt
     }
+
+    actual fun getTextFilePreview(file: FileInfo, metadata: FileMetadata?): String? =
+        JavaCommonPlatform.readTextFilePreview(file, metadata)
 }

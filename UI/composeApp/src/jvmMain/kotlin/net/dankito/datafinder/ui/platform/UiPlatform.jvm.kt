@@ -1,6 +1,8 @@
 package net.dankito.datafinder.ui.platform
 
 import net.codinux.log.logger
+import net.dankito.datafinder.contenttextractor.file.FileMetadata
+import net.dankito.datafinder.filesystem.FileInfo
 import net.dankito.datafinder.index.IndexedItem
 import java.awt.Desktop
 import java.io.File
@@ -22,5 +24,8 @@ actual object UiPlatform {
             log.error(e) { "Could not open file ${item.file}" }
         }
     }
+
+    actual fun getTextFilePreview(file: FileInfo, metadata: FileMetadata?): String? =
+        JavaCommonPlatform.readTextFilePreview(file, metadata)
 
 }

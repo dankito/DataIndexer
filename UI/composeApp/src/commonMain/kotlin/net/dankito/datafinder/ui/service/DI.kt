@@ -24,6 +24,8 @@ object DI {
     val uiState = UiState(indexerService.getAllIndices())
 
 
+    val previewService: FilePreviewService = FilePreviewService()
+
     val service: DataFinderUiService = DataFinderUiService(uiState, indexerService)
 
 }

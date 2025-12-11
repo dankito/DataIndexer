@@ -67,6 +67,10 @@ fun IndexedItemDetailsPanel(item: IndexedItem) {
             }
 
             IndexedItemMetadataView(item)
+
+            if (file != null) {
+                FilePreview(file, item.fileMetadata)
+            }
         }
     }
 }

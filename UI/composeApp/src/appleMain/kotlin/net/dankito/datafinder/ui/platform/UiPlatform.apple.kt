@@ -6,4 +6,6 @@ actual object UiPlatform {
     actual fun openFileInSystemDefaultViewer(item: IndexedItem) {
 
     }
+
+    actual fun getTextFilePreview(file: FileInfo, metadata: FileMetadata?): String? = null
 }
