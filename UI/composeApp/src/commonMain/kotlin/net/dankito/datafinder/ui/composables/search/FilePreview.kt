@@ -48,7 +48,7 @@ fun FilePreview(file: FileInfo, fileMetadata: FileMetadata? = null) {
 
             if (textPreview != null) {
                 Card(Modifier.fillMaxWidth().padding(top = 2.dp).padding(horizontal = 1.dp), backgroundColor = Colors.Zinc100) {
-                    Row(Modifier.padding(2.dp)) {
+                    Row(Modifier.padding(4.dp)) {
                         Text(textPreview, fontFamily = FontFamily.Monospace, fontSize = 12.sp, softWrap = false)
                     }
                 }
