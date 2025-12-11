@@ -51,7 +51,6 @@ open class IndexFilesProcessor(
 
     open fun lastFileToProcessAdded() {
         primaryProcessingChannel.close()
-        slowProcessingFilesChannel.close()
     }
 
     open suspend fun processFiles(fileProcessed: ((FileInfo, FileContentExtractionResult?) -> Unit)? = null) {
@@ -76,6 +75,7 @@ open class IndexFilesProcessor(
         }
 
         Stopwatch.logDuration("Processing fast files") { fastProcessingFilesJobs.awaitAll() }
+        slowProcessingFilesChannel.close() // primaryProcessingChannel adds files to slowProcessingFilesChannel, so wait till primaryProcessingChannel is finished before closing slowProcessingFilesChannel
         slowProcessingFilesJobs.awaitAll()
 
         indexingFinished()
