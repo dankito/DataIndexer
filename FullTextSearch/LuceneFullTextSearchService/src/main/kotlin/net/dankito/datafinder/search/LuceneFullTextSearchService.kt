@@ -113,9 +113,9 @@ open class LuceneFullTextSearchService(
     protected open fun addMetadata(fields: MutableList<List<IndexableField>>, file: FileInfo, content: FileContentExtractionResult?) {
         fields.apply {
             // file metadata
+            add(listOf(fieldBuilder.keywordField(Fields.FileTypeCategory, file.category.name, false)))
             content?.fileMetadata?.let { fileMetadata ->
                 add(nullable(fieldBuilder.nullableKeywordField(Fields.MimeType, fileMetadata.mimeType, false)))
-                add(listOf(fieldBuilder.keywordField(Fields.FileTypeCategory, file.category.name, false)))
                 add(nullable(fieldBuilder.nullableKeywordField(Fields.LanguageIsoCode, fileMetadata.languageIsoCode, false)))
                 add(listOf(fieldBuilder.keywordField(Fields.IsEncrypted, fileMetadata.isEncrypted.toString(), false)))
 
