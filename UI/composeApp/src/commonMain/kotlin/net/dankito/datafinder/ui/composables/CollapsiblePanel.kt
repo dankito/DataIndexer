@@ -36,7 +36,7 @@ fun CollapsiblePanel(title: String, modifier: Modifier = Modifier.fillMaxWidth()
             Icon(if (expanded) Icons.Default.Remove else Icons.Default.Add,
                 stringResource(if (expanded) Res.string.collapse else Res.string.expand), tint = Colors.BodyTextColor)
 
-            Text(title, Modifier.padding(start = 6.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            MediumHeader(title, Modifier.padding(start = 6.dp))
         }
 
         if (expanded) {

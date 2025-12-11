@@ -86,4 +86,21 @@
     <string name="file_type_category_structured_text_file">Strukturierte Textdatei</string>
     <string name="file_type_category_sourcecode">Quellcode</string>
     <string name="file_type_category_unknown">Unbekannt</string>
+
+    <!-- Metadata -->
+    <string name="author">Author</string>
+    <string name="title">Titel</string>
+    <string name="subject">Thema</string>
+    <string name="description">Beschreibung</string>
+    <string name="Schlüsselwörter">Keywords</string>
+    <string name="count_pages">Anzahl Seiten</string>
+    <string name="count_slides">Anzahl Folien</string>
+    <string name="count_characters">Anzahl Zeichen</string>
+
+    <string name="width">Breite</string>
+    <string name="height">Höhe</string>
+
+    <string name="duration">Dauer</string>
+    <string name="artist">Künstler</string>
+    <string name="album">Album</string>
 </resources>

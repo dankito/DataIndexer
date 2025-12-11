@@ -48,6 +48,25 @@ open class FormatService {
         DateTimeComponentFormatter.Default.format(dateTime, dateTimeFormat)
 
 
+    open fun formatDuration(durationInSeconds: Int?): String? =
+        if (durationInSeconds == null) {
+            null
+        } else {
+            val hours = durationInSeconds / 3_600
+            val minutes = (durationInSeconds / 60) % 60
+            val seconds = durationInSeconds % 60
+
+            if (hours > 0) {
+                twoDecimalPlaces(hours) + ":" + twoDecimalPlaces(minutes) + ":" + twoDecimalPlaces(seconds) + " h"
+            } else {
+                twoDecimalPlaces(minutes) + ":" + twoDecimalPlaces(seconds) + " min"
+            }
+        }
+
+
+    protected open fun twoDecimalPlaces(value: Int): String =
+        value.toString().padStart(2, '0')
+
     protected open fun formatWithTwoDecimals(value: Double, decimalSeparator: Char = DecimalSeparator): String {
         val rounded = kotlin.math.round(value * 100.0) / 100.0
         val text = rounded.toString()

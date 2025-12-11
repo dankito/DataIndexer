@@ -26,6 +26,7 @@ import net.dankito.datafinder.platform.IoOrDefault
 import net.dankito.datafinder.ui.composables.CollapsiblePanel
 import net.dankito.datafinder.ui.composables.HeaderText
 import net.dankito.datafinder.ui.composables.ListView
+import net.dankito.datafinder.ui.composables.MediumHeader
 import net.dankito.datafinder.ui.config.Colors
 import net.dankito.datafinder.ui.service.DI
 import org.jetbrains.compose.resources.stringResource
@@ -74,7 +75,7 @@ fun DataIndexPreview(index: FileDataIndex) {
                         CircularProgressIndicator(Modifier.padding(end = 8.dp).size(36.dp), color = Colors.HighlightedTextColor)
                     }
 
-                    Text(stringResource(message), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    MediumHeader(message)
                 }
             }
         }

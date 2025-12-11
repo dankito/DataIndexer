@@ -147,4 +147,6 @@ open class DataIndexerService(
 
     open fun formatDateTime(instant: Instant) = formatService.formatDateTime(instant)
 
+    open fun formatDuration(durationInSeconds: Int?): String? = formatService.formatDuration(durationInSeconds)
+
 }

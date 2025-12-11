@@ -23,4 +23,8 @@ data class IndexedItem(
     val imageMetadata: ImageMetadata? = null,
     val audioMetadata: AudioMetadata? = null,
     val videoMetadata: VideoMetadata? = null,
-)
+) {
+    val isAnyMetadataNonNull: Boolean by lazy {
+        fileMetadata != null || documentMetadata != null || imageMetadata != null || audioMetadata != null || videoMetadata != null
+    }
+}

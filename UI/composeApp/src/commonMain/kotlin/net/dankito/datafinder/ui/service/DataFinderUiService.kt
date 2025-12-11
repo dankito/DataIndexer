@@ -54,6 +54,8 @@ class DataFinderUiService(
 
     fun formatDateTime(instant: Instant) = service.formatDateTime(instant)
 
+    fun formatDuration(durationInSeconds: Int?): String? = service.formatDuration(durationInSeconds)
+
 
     fun search(searchTerm: String): List<IndexedItem> {
         currentSearchTerm = searchTerm
