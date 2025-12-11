@@ -10,10 +10,10 @@ data class FileContentExtractionResult(
     val contentExtractionState: ContentExtractionState,
     val fileMetadata: FileMetadata? = null,
 
+    val documentMetadata: DocumentMetadata? = null,
     val imageMetadata: ImageMetadata? = null,
     val audioMetadata: AudioMetadata? = null,
     val videoMetadata: VideoMetadata? = null,
-    val documentMetadata: DocumentMetadata? = null,
 ) {
     companion object {
         val NoContent = FileContentExtractionResult(null, ContentExtractionState.NotTriedToExtractContentYet, null)

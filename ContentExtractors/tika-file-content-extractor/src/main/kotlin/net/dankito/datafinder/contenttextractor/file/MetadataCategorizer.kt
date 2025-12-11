@@ -49,6 +49,34 @@ open class MetadataCategorizer(
     }
 
 
+    open fun getDocumentMetadata(file: FileInfo, metadata: Metadata): DocumentMetadata? =
+        if (file.category == FileTypeCategory.Document) {
+            getDocumentMetadata(metadata)
+        } else {
+            null
+        }
+
+    open fun getDocumentMetadata(metadata: Metadata): DocumentMetadata? {
+        // prefer XMP over Dublin Core (dc:) over outdated PDF doc info (pdf:docinfo)
+        val title = parseString(metadata, "xmp:dc:title", "dc:title", "pdf:docinfo:title")
+        val author = parseString(metadata, "meta:last-author", "dc:creator")
+        val subject = parseString(metadata, "xmp:dc:subject", "dc:subject", "pdf:docinfo:subject")
+        val description = parseString(metadata, "xmp:dc:description", "dc:description")
+        val keywords = parseString(metadata, "xmp:pdf:Keywords", "meta:keyword", "pdf:docinfo:keywords", "keywords", "label")?.split(';')?.toSet()
+
+        val pageCount = parseInt(metadata, "xmpTPg:NPages", "meta:page-count")
+        val slideCount = parseInt(metadata, "meta:slide-count")
+        val characterCount = parseInt(metadata, "meta:character-count")
+        val createdAt: Instant? = parseInstant(metadata, "dcterms:created", "pdf:docinfo:created")
+        val modifiedAt: Instant? = parseInstant(metadata, "dcterms:modified", "pdf:docinfo:modified")
+
+        return if (anyNotNull(title, author, subject, description, keywords, pageCount, slideCount, characterCount, createdAt, modifiedAt)) {
+            DocumentMetadata(title, author, subject, description, keywords ?: emptySet(), pageCount, slideCount, characterCount, createdAt, modifiedAt)
+        } else {
+            null
+        }
+    }
+
     open fun getImageMetadata(file: FileInfo, metadata: Metadata): ImageMetadata? =
         if (file.category == FileTypeCategory.Image) {
             getImageMetadata(metadata)
@@ -107,34 +135,6 @@ open class MetadataCategorizer(
 
         return if (anyNotNull(durationInSeconds, imageHeight, imageWidth, createdAt, modifiedAt)) {
             VideoMetadata(durationInSeconds, imageHeight, imageWidth, createdAt, modifiedAt)
-        } else {
-            null
-        }
-    }
-
-    open fun getDocumentMetadata(file: FileInfo, metadata: Metadata): DocumentMetadata? =
-        if (file.category == FileTypeCategory.Document) {
-            getDocumentMetadata(metadata)
-        } else {
-            null
-        }
-
-    open fun getDocumentMetadata(metadata: Metadata): DocumentMetadata? {
-        // prefer XMP over Dublin Core (dc:) over outdated PDF doc info (pdf:docinfo)
-        val title = parseString(metadata, "xmp:dc:title", "dc:title", "pdf:docinfo:title")
-        val author = parseString(metadata, "meta:last-author", "dc:creator")
-        val subject = parseString(metadata, "xmp:dc:subject", "dc:subject", "pdf:docinfo:subject")
-        val description = parseString(metadata, "xmp:dc:description", "dc:description")
-        val keywords = parseString(metadata, "xmp:pdf:Keywords", "meta:keyword", "pdf:docinfo:keywords", "keywords", "label")?.split(';')?.toSet()
-
-        val pageCount = parseInt(metadata, "xmpTPg:NPages", "meta:page-count")
-        val slideCount = parseInt(metadata, "meta:slide-count")
-        val characterCount = parseInt(metadata, "meta:character-count")
-        val createdAt: Instant? = parseInstant(metadata, "dcterms:created", "pdf:docinfo:created")
-        val modifiedAt: Instant? = parseInstant(metadata, "dcterms:modified", "pdf:docinfo:modified")
-
-        return if (anyNotNull(title, author, subject, description, keywords, pageCount, slideCount, characterCount, createdAt, modifiedAt)) {
-            DocumentMetadata(title, author, subject, description, keywords ?: emptySet(), pageCount, slideCount, characterCount, createdAt, modifiedAt)
         } else {
             null
         }
