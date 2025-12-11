@@ -1,6 +1,8 @@
 package net.dankito.datafinder.ui.service
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.toPixelMap
 import net.dankito.datafinder.contenttextractor.file.FileMetadata
 import net.dankito.datafinder.file.FileTypeCategory
 import net.dankito.datafinder.filesystem.FileInfo
@@ -26,8 +28,38 @@ class FilePreviewService {
         FileTypeCategory.SourceCode, FileTypeCategory.Logfile ->
             UiPlatform.getTextFilePreview(file, metadata) to null
         FileTypeCategory.Image -> null to UiPlatform.getImagePreview(file)
-        FileTypeCategory.Video -> null to UiPlatform.getVideoPreview(file)
+        FileTypeCategory.Video -> null to getVideoPreview(file)
         else -> null to null
+    }
+
+    private fun getVideoPreview(file: FileInfo): ImageBitmap? {
+        var frameTimeSeconds = 1
+        var preview: ImageBitmap? = UiPlatform.getVideoPreview(file, frameTimeSeconds)
+
+        while (preview != null && isCompletelyBlack(preview)) {
+            frameTimeSeconds += 2
+            val nextSecond = UiPlatform.getVideoPreview(file, frameTimeSeconds)
+            if (nextSecond != null) {
+                preview = nextSecond
+            } else {
+                break
+            }
+        }
+
+        return preview
+    }
+
+    private fun isCompletelyBlack(preview: ImageBitmap): Boolean {
+        val pixels = preview.toPixelMap()
+        val colors = (0 until preview.height).flatMap { y ->
+            (0 until preview.width).map { x ->
+                pixels.get(x, y)
+            }
+        }
+
+        val countBlack = colors.count { it == Color.Black || (it.red < 0.2 && it.blue < 0.2 && it.green < 0.2) }
+
+        return countBlack.toFloat() / colors.size > 0.95
     }
 
 }
