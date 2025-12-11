@@ -67,15 +67,18 @@ fun IndexedItemDetailsPanel(item: IndexedItem) {
                 }
             }
 
-            if (metadata != null) {
+            if (file != null) {
                 DetailsSections {
-                    LabelledValue(Res.string.file_category, stringResource(resourceForEnum(item.file?.category ?: FileTypeCategory.Unknown)))
-                    LabelledValue(Res.string.mime_type, metadata.mimeType)
-                    LabelledValue(Res.string.charset, metadata.charset)
-                    LabelledValue(Res.string.language_iso_code, metadata.languageIsoCode)
+                    LabelledValue(Res.string.file_category, stringResource(resourceForEnum(file.category)))
 
-                    if (metadata.isEncrypted) {
-                        LabelledValue(Res.string.is_encrypted, stringResource(Res.string.yes))
+                    if (metadata != null) {
+                        LabelledValue(Res.string.mime_type, metadata.mimeType)
+                        LabelledValue(Res.string.charset, metadata.charset)
+                        LabelledValue(Res.string.language_iso_code, metadata.languageIsoCode)
+
+                        if (metadata.isEncrypted) {
+                            LabelledValue(Res.string.is_encrypted, stringResource(Res.string.yes))
+                        }
                     }
                 }
             }

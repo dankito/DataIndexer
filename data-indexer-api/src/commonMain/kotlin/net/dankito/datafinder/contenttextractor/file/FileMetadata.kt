@@ -1,6 +1,5 @@
 package net.dankito.datafinder.contenttextractor.file
 
-import net.dankito.datafinder.file.FileTypeCategory
 import net.codinux.log.stacktrace.SerializableThrowable
 
 data class FileMetadata(
