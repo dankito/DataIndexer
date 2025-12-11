@@ -25,6 +25,9 @@ private val service = DI.service
 @Composable
 fun IndexedItemDetailsPanel(item: IndexedItem) {
 
+    val file = item.file
+    val metadata = item.fileMetadata
+
     Card {
         Column(Modifier.fillMaxSize().padding(8.dp)) {
             Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -39,7 +42,7 @@ fun IndexedItemDetailsPanel(item: IndexedItem) {
                 LabelledValue(Res.string.index, service.getIndexForItem(item).name)
             }
 
-            item.file?.let { file ->
+            if (file != null) {
                 DetailsSections {
                     LabelledValue(Res.string.name, file.filename, overflow = TextOverflow.MiddleEllipsis)
                     LabelledValue(Res.string.folder, (file.pathRelativeToBaseFolder as Path).parent, maxLines = 2, TextOverflow.MiddleEllipsis)
@@ -56,7 +59,7 @@ fun IndexedItemDetailsPanel(item: IndexedItem) {
                 }
             }
 
-            item.file?.let { file ->
+            if (file != null) {
                 DetailsSections {
                     LabelledValue(Res.string.size, service.formatFileSize(file.size))
                     LabelledValue(Res.string.created_at, service.formatDateTime(file.createdAt))
@@ -64,7 +67,7 @@ fun IndexedItemDetailsPanel(item: IndexedItem) {
                 }
             }
 
-            item.fileMetadata?.let { metadata ->
+            if (metadata != null) {
                 DetailsSections {
                     LabelledValue(Res.string.file_category, stringResource(resourceForEnum(item.file?.category ?: FileTypeCategory.Unknown)))
                     LabelledValue(Res.string.mime_type, metadata.mimeType)
