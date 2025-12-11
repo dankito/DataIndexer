@@ -26,7 +26,6 @@ private val service = DI.service
 fun IndexedItemDetailsPanel(item: IndexedItem) {
 
     val file = item.file
-    val metadata = item.fileMetadata
 
     Card {
         Column(Modifier.fillMaxSize().padding(8.dp)) {
@@ -38,18 +37,18 @@ fun IndexedItemDetailsPanel(item: IndexedItem) {
                 CloseButton { DI.uiState.selectedItem.value = null }
             }
 
-            DetailsSections {
+            IndexedItemDetailsSections {
                 LabelledValue(Res.string.index, service.getIndexForItem(item).name)
             }
 
             if (file != null) {
-                DetailsSections {
+                IndexedItemDetailsSections {
                     LabelledValue(Res.string.name, file.filename, overflow = TextOverflow.MiddleEllipsis)
                     LabelledValue(Res.string.folder, (file.pathRelativeToBaseFolder as Path).parent, maxLines = 2, TextOverflow.MiddleEllipsis)
                 }
             }
 
-            DetailsSections {
+            IndexedItemDetailsSections {
                 LabelledValue(Res.string.content, stringResource(resourceForEnum(item.contentExtractionState)))
                 item.contentLength?.let { contentLength ->
                     LabelledValue(Res.string.content_length, contentLength.toString())
@@ -60,35 +59,21 @@ fun IndexedItemDetailsPanel(item: IndexedItem) {
             }
 
             if (file != null) {
-                DetailsSections {
+                IndexedItemDetailsSections {
                     LabelledValue(Res.string.size, service.formatFileSize(file.size))
                     LabelledValue(Res.string.created_at, service.formatDateTime(file.createdAt))
                     LabelledValue(Res.string.last_modified_at, service.formatDateTime(file.lastModifiedAt))
                 }
             }
 
-            if (file != null) {
-                DetailsSections {
-                    LabelledValue(Res.string.file_category, stringResource(resourceForEnum(file.category)))
-
-                    if (metadata != null) {
-                        LabelledValue(Res.string.mime_type, metadata.mimeType)
-                        LabelledValue(Res.string.charset, metadata.charset)
-                        LabelledValue(Res.string.language_iso_code, metadata.languageIsoCode)
-
-                        if (metadata.isEncrypted) {
-                            LabelledValue(Res.string.is_encrypted, stringResource(Res.string.yes))
-                        }
-                    }
-                }
-            }
+            IndexedItemMetadataView(item)
         }
     }
 }
 
 
 @Composable
-private fun DetailsSections(content: @Composable () -> Unit) {
+fun IndexedItemDetailsSections(content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         content()
     }
