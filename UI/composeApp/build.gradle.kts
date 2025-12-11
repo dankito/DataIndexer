@@ -114,6 +114,8 @@ kotlin {
             dependsOn(javaCommonMain)
 
             dependencies {
+                implementation(libs.jcodec.android)
+
                 implementation(compose.preview)
                 implementation(libs.androidx.activity.compose)
             }
@@ -125,6 +127,7 @@ kotlin {
             dependsOn(javaCommonMain)
 
             dependencies {
+                implementation(libs.jcodec.javase)
                 implementation(libs.logback)
 
                 implementation(compose.desktop.currentOs)

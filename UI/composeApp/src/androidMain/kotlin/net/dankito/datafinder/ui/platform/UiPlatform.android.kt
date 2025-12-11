@@ -19,6 +19,10 @@ actual object UiPlatform {
     actual fun getImagePreview(file: FileInfo, targetSize: Int): ImageBitmap? =
         loadThumbnail(File(file.absolutePath), targetSize)
 
+    // TODO: this will not work as FFmpeg is not available on Android and AWTUtil does not work there
+    actual fun getVideoPreview(file: FileInfo, frameTimeSeconds: Int, targetSize: Int): ImageBitmap? =
+        JavaCommonPlatform.getVideoPreview(file, frameTimeSeconds, targetSize)
+
     fun loadThumbnail(file: File, targetSize: Int): Bitmap? {
         if (!file.exists()) return null
 

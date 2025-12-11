@@ -32,4 +32,7 @@ actual object UiPlatform {
     actual fun getImagePreview(file: FileInfo, targetSize: Int): ImageBitmap? =
         JavaCommonPlatform.getImagePreview(file, targetSize)
 
+    actual fun getVideoPreview(file: FileInfo, frameTimeSeconds: Int, targetSize: Int): ImageBitmap? =
+        JavaCommonPlatform.getVideoPreview(file, frameTimeSeconds, targetSize)
+
 }

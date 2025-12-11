@@ -11,4 +11,6 @@ expect object UiPlatform {
     fun getTextFilePreview(file: FileInfo, metadata: FileMetadata? = null): String?
 
     fun getImagePreview(file: FileInfo, targetSize: Int = 512): ImageBitmap?
+
+    fun getVideoPreview(file: FileInfo, frameTimeSeconds: Int = 1, targetSize: Int = 512): ImageBitmap?
 }

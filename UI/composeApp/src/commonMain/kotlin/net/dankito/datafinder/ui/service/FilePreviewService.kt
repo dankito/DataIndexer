@@ -13,6 +13,7 @@ class FilePreviewService {
         FileTypeCategory.SourceCode, FileTypeCategory.Logfile ->
             UiPlatform.getTextFilePreview(file, metadata) to null
         FileTypeCategory.Image -> null to UiPlatform.getImagePreview(file)
+        FileTypeCategory.Video -> null to UiPlatform.getVideoPreview(file)
         else -> null to null
     }
 
