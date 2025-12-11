@@ -7,17 +7,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import net.dankito.datafinder.composeapp.generated.resources.Res
 import net.dankito.datafinder.composeapp.generated.resources.preview
 import net.dankito.datafinder.contenttextractor.file.FileMetadata
 import net.dankito.datafinder.filesystem.FileInfo
+import net.dankito.datafinder.platform.IoOrDefault
 import net.dankito.datafinder.ui.composables.HeaderText
 import net.dankito.datafinder.ui.composables.forms.Card
 import net.dankito.datafinder.ui.config.Colors
@@ -28,11 +33,13 @@ private val previewService = DI.previewService
 @Composable
 fun FilePreview(file: FileInfo, fileMetadata: FileMetadata? = null) {
 
-    val preview by remember(file) {
-        mutableStateOf(previewService.getFilePreview(file, fileMetadata))
+    val preview = remember(file) {
+        mutableStateOf<Pair<String?, ImageBitmap?>>(null to null)
     }
 
-    val (textPreview, imagePreview) = preview
+    val (textPreview, imagePreview) = preview.value
+
+    val coroutineScope = rememberCoroutineScope()
 
 
     if (textPreview != null || imagePreview != null) {
@@ -50,6 +57,13 @@ fun FilePreview(file: FileInfo, fileMetadata: FileMetadata? = null) {
             if (imagePreview != null) {
                 Image(imagePreview, "Preview of image file", Modifier.padding(top = 2.dp).padding(horizontal = 1.dp))
             }
+        }
+    }
+
+
+    LaunchedEffect(file) {
+        coroutineScope.launch(Dispatchers.IoOrDefault) {
+            preview.value = previewService.getFilePreview(file, fileMetadata)
         }
     }
 
