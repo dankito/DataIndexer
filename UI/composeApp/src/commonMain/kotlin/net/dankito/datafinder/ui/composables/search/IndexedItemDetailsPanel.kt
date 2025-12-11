@@ -66,7 +66,7 @@ fun IndexedItemDetailsPanel(item: IndexedItem) {
 
             item.fileMetadata?.let { metadata ->
                 DetailsSections {
-                    LabelledValue(Res.string.file_category, stringResource(resourceForEnum(metadata.category)))
+                    LabelledValue(Res.string.file_category, stringResource(resourceForEnum(item.file?.category ?: FileTypeCategory.Unknown)))
                     LabelledValue(Res.string.mime_type, metadata.mimeType)
                     LabelledValue(Res.string.charset, metadata.charset)
                     LabelledValue(Res.string.language_iso_code, metadata.languageIsoCode)
