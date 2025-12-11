@@ -1,5 +1,6 @@
 package net.dankito.datafinder.ui.platform
 
+import androidx.compose.ui.graphics.ImageBitmap
 import net.codinux.log.logger
 import net.dankito.datafinder.contenttextractor.file.FileMetadata
 import net.dankito.datafinder.filesystem.FileInfo
@@ -27,5 +28,8 @@ actual object UiPlatform {
 
     actual fun getTextFilePreview(file: FileInfo, metadata: FileMetadata?): String? =
         JavaCommonPlatform.readTextFilePreview(file, metadata)
+
+    actual fun getImagePreview(file: FileInfo, targetSize: Int): ImageBitmap? =
+        JavaCommonPlatform.getImagePreview(file, targetSize)
 
 }

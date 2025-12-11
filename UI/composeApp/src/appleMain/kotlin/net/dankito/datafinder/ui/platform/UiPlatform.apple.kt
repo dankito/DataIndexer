@@ -8,4 +8,6 @@ actual object UiPlatform {
     }
 
     actual fun getTextFilePreview(file: FileInfo, metadata: FileMetadata?): String? = null
+
+    actual fun getImagePreview(file: FileInfo, targetSize: Int): ImageBitmap? = null
 }

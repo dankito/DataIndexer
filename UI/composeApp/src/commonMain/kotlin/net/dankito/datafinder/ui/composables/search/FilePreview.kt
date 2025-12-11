@@ -1,5 +1,6 @@
 package net.dankito.datafinder.ui.composables.search
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +34,7 @@ fun FilePreview(file: FileInfo, fileMetadata: FileMetadata? = null) {
 
     val (textPreview, imagePreview) = preview
 
+
     if (textPreview != null || imagePreview != null) {
         Column(Modifier.padding(top = 8.dp)) {
             HeaderText(Res.string.preview)
@@ -43,6 +45,10 @@ fun FilePreview(file: FileInfo, fileMetadata: FileMetadata? = null) {
                         Text(textPreview, fontFamily = FontFamily.Monospace, fontSize = 12.sp, softWrap = false)
                     }
                 }
+            }
+
+            if (imagePreview != null) {
+                Image(imagePreview, "Preview of image file", Modifier.padding(top = 2.dp).padding(horizontal = 1.dp))
             }
         }
     }
