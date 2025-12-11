@@ -2,6 +2,7 @@ package net.dankito.datafinder.contenttextractor.file
 
 import net.codinux.log.stacktrace.SerializableThrowable
 import net.dankito.datafinder.file.FileTypeCategorizer
+import net.dankito.datafinder.file.FileTypeCategory
 import net.dankito.datafinder.file.metadata.AudioMetadata
 import net.dankito.datafinder.file.metadata.DocumentMetadata
 import net.dankito.datafinder.file.metadata.ImageMetadata
@@ -48,6 +49,13 @@ open class MetadataCategorizer(
     }
 
 
+    open fun getImageMetadata(file: FileInfo, metadata: Metadata): ImageMetadata? =
+        if (file.category == FileTypeCategory.Image) {
+            getImageMetadata(metadata)
+        } else {
+            null
+        }
+
     open fun getImageMetadata(metadata: Metadata): ImageMetadata? {
         val imageHeight = parseInt(metadata, "tiff:ImageLength", "height", "Image Height")
         val imageWidth = parseInt(metadata, "tiff:ImageWidth", "width", "Image Width")
@@ -58,6 +66,13 @@ open class MetadataCategorizer(
             null
         }
     }
+
+    open fun getAudioMetadata(file: FileInfo, metadata: Metadata): AudioMetadata? =
+        if (file.category == FileTypeCategory.Audio) {
+            getAudioMetadata(metadata)
+        } else {
+            null
+        }
 
     open fun getAudioMetadata(metadata: Metadata): AudioMetadata? {
         val durationInSeconds = parseDuration(metadata, "xmpDM:duration")
@@ -75,6 +90,13 @@ open class MetadataCategorizer(
         }
     }
 
+    open fun getVideoMetadata(file: FileInfo, metadata: Metadata): VideoMetadata? =
+        if (file.category == FileTypeCategory.Video) {
+            getVideoMetadata(metadata)
+        } else {
+            null
+        }
+
     open fun getVideoMetadata(metadata: Metadata): VideoMetadata? {
         val durationInSeconds = parseDuration(metadata, "xmpDM:duration", "totalduration", "duration")
         // TODO: parse videoResolution like "368x208"
@@ -89,6 +111,13 @@ open class MetadataCategorizer(
             null
         }
     }
+
+    open fun getDocumentMetadata(file: FileInfo, metadata: Metadata): DocumentMetadata? =
+        if (file.category == FileTypeCategory.Document) {
+            getDocumentMetadata(metadata)
+        } else {
+            null
+        }
 
     open fun getDocumentMetadata(metadata: Metadata): DocumentMetadata? {
         // prefer XMP over Dublin Core (dc:) over outdated PDF doc info (pdf:docinfo)

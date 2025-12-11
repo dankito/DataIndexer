@@ -100,10 +100,10 @@ open class TikaFileContentExtractor(
 
         FileContentExtractionResult(content, extractionState,
             metadataCategorizer.getFileMetadata(file, content, metadata, config, mimeType, charset, isEncrypted, extractionError, parseRecord),
-            imageMetadata = metadataCategorizer.getImageMetadata(metadata),
-            audioMetadata = metadataCategorizer.getAudioMetadata(metadata),
-            videoMetadata = metadataCategorizer.getVideoMetadata(metadata),
-            documentMetadata = metadataCategorizer.getDocumentMetadata(metadata),
+            documentMetadata = metadataCategorizer.getDocumentMetadata(file, metadata),
+            imageMetadata = metadataCategorizer.getImageMetadata(file, metadata),
+            audioMetadata = metadataCategorizer.getAudioMetadata(file, metadata),
+            videoMetadata = metadataCategorizer.getVideoMetadata(file, metadata),
         )
     } catch (e: Throwable) {
         log.error(e) { "Could not extract content of file $file" }
