@@ -162,7 +162,8 @@ open class LuceneFullTextSearchService(
     private fun createRestorableIndexedItem(index: DataIndex, file: FileInfo, content: FileContentExtractionResult?): String {
         val indexedItem = IndexedItem(index.id, file.absolutePath,
             content?.contentExtractionState ?: ContentExtractionState.NotTriedToExtractContentYet,
-            content?.content?.length, file, content?.fileMetadata)
+            content?.content?.length, file, content?.fileMetadata,
+            content?.documentMetadata, content?.imageMetadata, content?.audioMetadata, content?.videoMetadata)
 
         return serializer.serialize(indexedItem)
     }

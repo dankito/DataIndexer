@@ -2,6 +2,10 @@ package net.dankito.datafinder.index
 
 import net.dankito.datafinder.contenttextractor.file.ContentExtractionState
 import net.dankito.datafinder.contenttextractor.file.FileMetadata
+import net.dankito.datafinder.file.metadata.AudioMetadata
+import net.dankito.datafinder.file.metadata.DocumentMetadata
+import net.dankito.datafinder.file.metadata.ImageMetadata
+import net.dankito.datafinder.file.metadata.VideoMetadata
 import net.dankito.datafinder.filesystem.FileInfo
 
 data class IndexedItem(
@@ -14,4 +18,9 @@ data class IndexedItem(
     // in case of an item of a FileDataIndex
     val file: FileInfo? = null,
     val fileMetadata: FileMetadata? = null,
+
+    val documentMetadata: DocumentMetadata? = null,
+    val imageMetadata: ImageMetadata? = null,
+    val audioMetadata: AudioMetadata? = null,
+    val videoMetadata: VideoMetadata? = null,
 )
