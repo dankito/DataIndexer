@@ -8,7 +8,20 @@ import net.dankito.datafinder.ui.platform.UiPlatform
 
 class FilePreviewService {
 
-    fun getFilePreview(file: FileInfo, metadata: FileMetadata? = null): Pair<String?, ImageBitmap?> = when (file.category) {
+    private val cache = SimpleConcurrentCache<String, Pair<String?, ImageBitmap?>>(50)
+
+    fun getFilePreview(file: FileInfo, metadata: FileMetadata? = null): Pair<String?, ImageBitmap?> {
+        val cacheKey = file.absolutePath
+        cache.get(cacheKey)?.let {
+            return it
+        }
+
+        val preview = loadFilePreview(file, metadata)
+        cache.put(cacheKey, preview)
+        return preview
+    }
+
+    private fun loadFilePreview(file: FileInfo, metadata: FileMetadata? = null): Pair<String?, ImageBitmap?> = when (file.category) {
         FileTypeCategory.Textfile, FileTypeCategory.StructuredTextFile,
         FileTypeCategory.SourceCode, FileTypeCategory.Logfile ->
             UiPlatform.getTextFilePreview(file, metadata) to null
