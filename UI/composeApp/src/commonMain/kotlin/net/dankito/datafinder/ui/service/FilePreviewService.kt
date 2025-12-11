@@ -3,14 +3,18 @@ package net.dankito.datafinder.ui.service
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
+import net.dankito.datafinder.contenttextractor.file.ExtractFileContentConfig
+import net.dankito.datafinder.contenttextractor.file.FileContentExtractor
 import net.dankito.datafinder.contenttextractor.file.FileMetadata
 import net.dankito.datafinder.file.FileTypeCategory
 import net.dankito.datafinder.filesystem.FileInfo
 import net.dankito.datafinder.ui.platform.UiPlatform
 
-class FilePreviewService {
+class FilePreviewService(private val contentExtractor: FileContentExtractor) {
 
     private val cache = SimpleConcurrentCache<String, Pair<String?, ImageBitmap?>>(50)
+
+    private val extractContentConfig = ExtractFileContentConfig(maxExtractedCharacters = 20_000)
 
     fun getFilePreview(file: FileInfo, metadata: FileMetadata? = null): Pair<String?, ImageBitmap?> {
         val cacheKey = file.absolutePath
@@ -29,7 +33,13 @@ class FilePreviewService {
             UiPlatform.getTextFilePreview(file, metadata) to null
         FileTypeCategory.Image -> null to UiPlatform.getImagePreview(file)
         FileTypeCategory.Video -> null to getVideoPreview(file)
-        else -> null to null
+        else -> {
+            if (file.size > 0) {
+                contentExtractor.extractFileContent(file, extractContentConfig)?.content to null
+            } else {
+                null to null
+            }
+        }
     }
 
     private fun getVideoPreview(file: FileInfo): ImageBitmap? {

@@ -13,10 +13,12 @@ object DI {
 
     val dataStore: DataStore = PlatformDependencies.createDataStore()
 
+    private val contentExtractor = PlatformDependencies.createFileContentExtractor()
+
     private val indexerService: DataIndexerService = DataIndexerService(
         DataIndexRepository(dataStore, serializer),
         PlatformDependencies.createFilesystemWalker(),
-        PlatformDependencies.createFileContentExtractor(),
+        contentExtractor,
         PlatformDependencies.createFullTextSearchService(),
     )
 
@@ -24,7 +26,7 @@ object DI {
     val uiState = UiState(indexerService.getAllIndices())
 
 
-    val previewService: FilePreviewService = FilePreviewService()
+    val previewService: FilePreviewService = FilePreviewService(contentExtractor)
 
     val service: DataFinderUiService = DataFinderUiService(uiState, indexerService)
 
