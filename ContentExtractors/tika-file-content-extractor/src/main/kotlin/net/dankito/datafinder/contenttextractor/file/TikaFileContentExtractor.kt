@@ -1,7 +1,6 @@
 package net.dankito.datafinder.contenttextractor.file
 
 import net.codinux.log.logger
-import net.codinux.util.stopwatch.Stopwatch
 import net.dankito.datafinder.filesystem.FileInfo
 import org.apache.tika.detect.DefaultDetector
 import org.apache.tika.detect.Detector
@@ -57,7 +56,7 @@ open class TikaFileContentExtractor(
     protected val log by logger()
 
 
-    override fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? = Stopwatch.measureAndToStatistics("Extract ${file.extension}") { try {
+    override fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? = try {
         val contentHandler: ContentHandler = BodyContentHandler(if (config.extractOnlyMetadata) 0
                                             else if (config.maxExtractedCharacters < 0) -1 // -1 = Tika's value for: no limit on text length
                                             else config.maxExtractedCharacters)
@@ -108,7 +107,7 @@ open class TikaFileContentExtractor(
     } catch (e: Throwable) {
         log.error(e) { "Could not extract content of file $file" }
         null
-    } }
+    }
 
 
     protected open fun determineContentExtractionState(config: ExtractFileContentConfig, hasMoreContent: Boolean, extractionError: Throwable?): ContentExtractionState = when {

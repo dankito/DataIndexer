@@ -98,8 +98,8 @@ open class IndexFilesProcessor(
     }
 
     protected open fun processFile(file: FileInfo): FileContentExtractionResult? {
-        val content = fileContentExtractor.extractFileContent(file,
-            ExtractFileContentConfig(extractOnlyMetadata(file), index.config.maxExtractedCharacters))
+        val content = Stopwatch.measureAndToStatistics("Extract ${file.extension}") { fileContentExtractor.extractFileContent(file,
+            ExtractFileContentConfig(extractOnlyMetadata(file), index.config.maxExtractedCharacters)) }
 
         indexFile(file, content)
 
