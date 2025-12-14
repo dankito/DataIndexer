@@ -17,10 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.dankito.datafinder.composeapp.generated.resources.*
 import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.index.FileDataIndex
+import net.dankito.datafinder.platform.IoOrDefault
 import net.dankito.datafinder.ui.composables.IconButton
 import net.dankito.datafinder.ui.composables.LabelledValue
 import net.dankito.datafinder.ui.composables.forms.Card
@@ -39,7 +41,7 @@ fun DataIndexListItem(index: DataIndex, uiState: UiState) {
     val coroutineScope = rememberCoroutineScope()
 
     fun deleteIndex() {
-        coroutineScope.launch {
+        coroutineScope.launch(Dispatchers.IoOrDefault) {
             // TODO: show a confirm dialog first
             service.deleteIndex(index)
         }
