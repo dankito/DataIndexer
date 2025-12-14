@@ -39,12 +39,21 @@ class AddDataIndexViewModel : ViewModel() {
     }
 
 
-    private val _excludeExtensions = MutableStateFlow("")
+    private val _areFileExtensionsIncluded = MutableStateFlow(false)
 
-    val excludeExtensions = _excludeExtensions.asStateFlow()
+    val areFileExtensionsIncluded = _areFileExtensionsIncluded.asStateFlow()
 
-    fun updateExcludeExtensions(excludeExtensions: String) {
-        _excludeExtensions.value = excludeExtensions
+    fun updateAreFileExtensionsIncluded(extensionsAreIncluded: Boolean) {
+        _areFileExtensionsIncluded.value = extensionsAreIncluded
+    }
+
+
+    private val _includedOrExcludeExtensions = MutableStateFlow("")
+
+    val includedOrExcludeExtensions = _includedOrExcludeExtensions.asStateFlow()
+
+    fun updateIncludedOrExcludeExtensions(includedOrExcludeExtensions: String) {
+        _includedOrExcludeExtensions.value = includedOrExcludeExtensions
     }
 
 
@@ -56,7 +65,7 @@ class AddDataIndexViewModel : ViewModel() {
         false
     )
 
-    val dataIndex = combine(_name, _folder, _excludeDirectories, _excludeExtensions) {
+    val dataIndex = combine(_name, _folder, _excludeDirectories, _areFileExtensionsIncluded, _includedOrExcludeExtensions) {
         createDataIndex()
     }.stateIn(
         viewModelScope,
@@ -68,13 +77,16 @@ class AddDataIndexViewModel : ViewModel() {
     private fun createDataIndex() = FileDataIndex(name.value, folder.value, createFileFilter())
 
     private fun createFileFilter(): FileFilter =
-        if (excludeDirectories.value.isBlank() && excludeExtensions.value.isBlank()) {
+        if (excludeDirectories.value.isBlank() && includedOrExcludeExtensions.value.isBlank()) {
             FileFilter.Empty
         } else {
-            FileFilter(emptySet(),
-                excludeExtensions.value.split(',').map { it.trim().lowercase() }
-                    .filterNot { it.isBlank() }.map { if (it.first() == '.') it.substringAfter('.') else it }.toSet(),
-                excludeDirectories.value.split(',').map { it.trim().lowercase() }.filterNot { it.isBlank() }.toSet(),
+            val fileExtensions = includedOrExcludeExtensions.value.split(',').map { it.trim().lowercase() }
+                .filterNot { it.isBlank() }.map { if (it.first() == '.') it.substringAfter('.') else it }.toSet()
+
+            FileFilter(
+                includeExtensions = if (areFileExtensionsIncluded.value) fileExtensions else emptySet(),
+                excludeExtensions = if (areFileExtensionsIncluded.value) emptySet() else fileExtensions,
+                excludeDirectories = excludeDirectories.value.split(',').map { it.trim().lowercase() }.filterNot { it.isBlank() }.toSet(),
             )
         }
 

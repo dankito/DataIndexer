@@ -1,9 +1,6 @@
 package net.dankito.datafinder.ui.composables.dataindex
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreHoriz
@@ -17,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import io.github.vinceglb.filekit.compose.rememberDirectoryPickerLauncher
 import net.dankito.datafinder.composeapp.generated.resources.*
 import net.dankito.datafinder.ui.composables.IconButton
+import net.dankito.datafinder.ui.composables.Select
 import net.dankito.datafinder.ui.composables.forms.OutlinedTextField
 import net.dankito.datafinder.ui.config.Colors
 import net.dankito.datafinder.ui.extensions.ImeNext
@@ -32,7 +30,9 @@ fun FileDataIndexConfigurationPanel(viewModel: AddDataIndexViewModel) {
 
     val excludeDirectories by viewModel.excludeDirectories.collectAsState()
 
-    val excludeExtensions by viewModel.excludeExtensions.collectAsState()
+    val areFileExtensionsIncluded by viewModel.areFileExtensionsIncluded.collectAsState()
+
+    val includedOrExcludeExtensions by viewModel.includedOrExcludeExtensions.collectAsState()
 
     val openDirectoryLauncher = rememberDirectoryPickerLauncher(stringResource(Res.string.select_folder_to_index_content_description), folder.takeUnless { it.isBlank() }) { selectedFolder ->
         selectedFolder?.path?.let {
@@ -65,8 +65,15 @@ fun FileDataIndexConfigurationPanel(viewModel: AddDataIndexViewModel) {
         }
 
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            AddDataIndexTextField(excludeExtensions, Res.string.exclude_file_extensions, false, Res.string.exclude_file_extensions_placeholder) {
-                viewModel.updateExcludeExtensions(it)
+            Select(null, listOf(true, false), areFileExtensionsIncluded, { viewModel.updateAreFileExtensionsIncluded(it) }, {
+                stringResource(if (it) Res.string.select_include_file_extensions else Res.string.select_exclude_file_extensions)
+            }, Modifier.padding(end = 6.dp).widthIn(125.dp, 200.dp)) // for English texts 125.dp are sufficient, German texts need 200.dp (actually 225)
+
+            AddDataIndexTextField(includedOrExcludeExtensions,
+                if (areFileExtensionsIncluded) Res.string.include_file_extensions else Res.string.exclude_file_extensions, false,
+                if (areFileExtensionsIncluded) Res.string.include_file_extensions_placeholder else Res.string.exclude_file_extensions_placeholder,
+                Modifier.weight(1f)) {
+                viewModel.updateIncludedOrExcludeExtensions(it)
             }
         }
     }

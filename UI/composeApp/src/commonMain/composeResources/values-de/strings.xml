@@ -31,10 +31,14 @@
     <string name="add_data_index_dialog_title">Index hinzufügen</string>
     <string name="add_data_index_content_description">Index hinzufügen</string>
     <string name="select_folder_to_index_content_description">Zu indexierenden Ordner auswählen</string>
-    <string name="exclude_directories">Exclude directories</string>
-    <string name="exclude_directories_placeholder">Comma separated directories to ignore, e.g. .git, node_modules</string>
-    <string name="exclude_file_extensions">Exclude files with extensions</string>
-    <string name="exclude_file_extensions_placeholder">Comma separated file extensions to ignore, e.g. zip, jar</string>
+    <string name="exclude_directories">Zu ignorierende Ordner</string>
+    <string name="exclude_directories_placeholder">Ignoriere Ordner mit Namen, Komma separiert, z. B. .git, node_modules</string>
+    <string name="select_include_file_extensions">Nur diese verwenden</string>
+    <string name="select_exclude_file_extensions">Diese Ignorieren</string>
+    <string name="include_file_extensions">Nur Dateien mit diesen Endungen berücksichtigen</string>
+    <string name="include_file_extensions_placeholder">Zu berücksichtigende Dateiendungen, durch Komma getrennt, z.B. jpg, jpeg, pdf, docx</string>
+    <string name="exclude_file_extensions">Zu ignorierende Dateiendungen</string>
+    <string name="exclude_file_extensions_placeholder">Zu ignorierende Dateiendungen, durch Komma getrennt, z.B. zip, jar</string>
 
     <!-- Preview -->
     <string name="preview">Vorschau</string>

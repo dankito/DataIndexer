@@ -33,6 +33,10 @@
     <string name="select_folder_to_index_content_description">Select folder to index</string>
     <string name="exclude_directories">Exclude directories</string>
     <string name="exclude_directories_placeholder">Comma separated directories to ignore, e.g. .git, node_modules</string>
+    <string name="select_include_file_extensions">Include</string>
+    <string name="select_exclude_file_extensions">Exclude</string>
+    <string name="include_file_extensions">Include only files with extensions</string>
+    <string name="include_file_extensions_placeholder">Comma separated file extensions to include, e.g. jpg, jpeg, pdf, docx</string>
     <string name="exclude_file_extensions">Exclude files with extensions</string>
     <string name="exclude_file_extensions_placeholder">Comma separated file extensions to ignore, e.g. zip, jar</string>
 
