@@ -28,8 +28,7 @@ open class IndexFilesProcessor(
 ) {
 
     companion object {
-        // TODO: test processing time of audio and video files and may add here
-        val SlowProcessingFileTypes = setOf(FileTypeCategory.Image, FileTypeCategory.Document, FileTypeCategory.Office,
+        val SlowProcessingFileTypes = setOf(FileTypeCategory.Document, FileTypeCategory.Office,
             FileTypeCategory.Ebook, FileTypeCategory.Archive, FileTypeCategory.Email) // processing time of emails actually depends on the attachments
     }
 
@@ -107,7 +106,10 @@ open class IndexFilesProcessor(
     }
 
     protected open fun extractOnlyMetadata(file: FileInfo): Boolean =
-        index.filter.isContentExtractionSkipped(file)
+        file.category == FileTypeCategory.Image
+            || file.category == FileTypeCategory.Audio
+            || file.category == FileTypeCategory.Video
+            || index.filter.isContentExtractionSkipped(file)
 
     protected open fun indexFile(file: FileInfo, content: FileContentExtractionResult?) {
         fullTextSearch.index(index, file, content)
