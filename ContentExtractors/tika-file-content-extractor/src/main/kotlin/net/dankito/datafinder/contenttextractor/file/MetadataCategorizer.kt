@@ -4,6 +4,7 @@ import net.codinux.log.stacktrace.SerializableThrowable
 import net.dankito.datafinder.file.FileTypeCategorizer
 import net.dankito.datafinder.file.FileTypeCategory
 import net.dankito.datafinder.file.metadata.AudioMetadata
+import net.dankito.datafinder.file.metadata.ColorType
 import net.dankito.datafinder.file.metadata.DocumentMetadata
 import net.dankito.datafinder.file.metadata.ImageMetadata
 import net.dankito.datafinder.file.metadata.VideoMetadata
@@ -16,6 +17,8 @@ import org.apache.tika.langdetect.optimaize.OptimaizeLangDetector
 import org.apache.tika.language.detect.LanguageDetector
 import org.apache.tika.metadata.HttpHeaders
 import org.apache.tika.metadata.Metadata
+import org.apache.tika.metadata.Property
+import org.apache.tika.metadata.TIFF
 import org.apache.tika.parser.ParseRecord
 import kotlin.math.roundToInt
 
@@ -85,11 +88,29 @@ open class MetadataCategorizer(
         }
 
     open fun getImageMetadata(metadata: Metadata): ImageMetadata? {
-        val imageHeight = parseInt(metadata, "tiff:ImageLength", "height", "Image Height")
-        val imageWidth = parseInt(metadata, "tiff:ImageWidth", "width", "Image Width")
+        val imageHeight = parseInt(metadata, Metadata.IMAGE_LENGTH.name, "height", "Image Height")
+        val imageWidth = parseInt(metadata, Metadata.IMAGE_WIDTH.name, "width", "Image Width")
 
-        return if (anyNotNull(imageHeight, imageWidth)) {
-            ImageMetadata(imageHeight, imageWidth)
+        val bitsPerSample = parseInt(metadata, Metadata.BITS_PER_SAMPLE)
+        val samplesPerBit = parseInt(metadata, Metadata.SAMPLES_PER_PIXEL)
+
+        val make = parseString(metadata, TIFF.EQUIPMENT_MAKE.name, "Exif IFD0:Make")
+        val model = parseString(metadata, TIFF.EQUIPMENT_MODEL.name, "Exif IFD0:Model")
+
+        val colorType = if (bitsPerSample == null || samplesPerBit == null) {
+            null
+        } else if (samplesPerBit == 1) {
+            if (bitsPerSample == 1) {
+                ColorType.BlackAndWhite
+            } else {
+                ColorType.Grayscale
+            }
+        } else {
+            ColorType.Color
+        }
+
+        return if (anyNotNull(imageHeight, imageWidth, colorType)) {
+            ImageMetadata(imageHeight, imageWidth, colorType, make, model)
         } else {
             null
         }
@@ -143,6 +164,9 @@ open class MetadataCategorizer(
 
     protected open fun parseString(metadata: Metadata, vararg keys: String): String? =
         keys.firstNotNullOfOrNull { metadata.get(it)?.trim()?.takeUnless { it.isBlank() } }
+
+    protected open fun parseInt(metadata: Metadata, vararg keys: Property): Int? =
+        parseInt(metadata, *keys.map { it.name }.toTypedArray())
 
     protected open fun parseInt(metadata: Metadata, vararg keys: String): Int? =
         parseString(metadata, *keys)?.let {
