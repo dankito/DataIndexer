@@ -11,6 +11,7 @@ open class SpecificFilesFileContentExtractor(
     protected val genericContentExtractor: FileContentExtractor,
     protected val pdfContentExtractor: FileContentExtractor? = PopplerPdfFileContentExtractor(),
     protected val imageContentExtractor: FileContentExtractor? = ImageMagickImageFileContentExtractor(),
+    protected val audioFileContentExtractor: FileContentExtractor? = FFmpegAudioFileContentExtractor(),
 ) : FileContentExtractor {
 
     protected open val isPdfContentExtractorAvailable: Boolean by lazy {
@@ -29,6 +30,14 @@ open class SpecificFilesFileContentExtractor(
         }
     }
 
+    protected open val isAudioContentExtractorAvailable: Boolean by lazy {
+        if (imageContentExtractor is FFmpegAudioFileContentExtractor) {
+            imageContentExtractor.isAvailable
+        } else {
+            imageContentExtractor != null
+        }
+    }
+
     override fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? {
         if (file.extension == "pdf" && isPdfContentExtractorAvailable) {
             pdfContentExtractor?.extractFileContent(file, config)?.let {
@@ -38,6 +47,12 @@ open class SpecificFilesFileContentExtractor(
 
         if (file.category == FileTypeCategory.Image && isImageContentExtractorAvailable) {
             imageContentExtractor?.extractFileContent(file, config)?.let {
+                return it
+            }
+        }
+
+        if (file.category == FileTypeCategory.Audio && isAudioContentExtractorAvailable) {
+            audioFileContentExtractor?.extractFileContent(file, config)?.let {
                 return it
             }
         }
