@@ -81,7 +81,7 @@ open class IndexFilesProcessor(
     }
 
 
-    protected open fun processFastProcessingFilesAndMetadataOfSlowProcessingFiles(file: FileInfo): Pair<Boolean, FileContentExtractionResult?> {
+    protected open suspend fun processFastProcessingFilesAndMetadataOfSlowProcessingFiles(file: FileInfo): Pair<Boolean, FileContentExtractionResult?> {
         val category = fileTypeCategorizer.categorize(file.extension)
         file.category = category
 
@@ -96,7 +96,7 @@ open class IndexFilesProcessor(
         }
     }
 
-    protected open fun processFile(file: FileInfo): FileContentExtractionResult? {
+    protected open suspend fun processFile(file: FileInfo): FileContentExtractionResult? {
         val content = Stopwatch.measureAndToStatistics("Extract ${file.extension}") { fileContentExtractor.extractFileContent(file,
             ExtractFileContentConfig(extractOnlyMetadata(file), index.config.maxExtractedCharacters)) }
 

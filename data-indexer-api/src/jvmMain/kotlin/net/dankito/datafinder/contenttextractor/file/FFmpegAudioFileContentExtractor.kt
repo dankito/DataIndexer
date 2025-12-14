@@ -13,7 +13,7 @@ open class FFmpegAudioFileContentExtractor(
         commandExecutor.executeCommand("ffprobe", "-version").successful
     }
 
-    override fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? {
+    override suspend fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? {
         // MimeType:  file -b --mime-typ <file>
         //  ffprobe -v error -show_entries format=duration:format_tags=artist,title,album,track,genre,date -output_format compact
         val result = commandExecutor.executeCommand("ffprobe", "-v", "error",

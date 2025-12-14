@@ -29,7 +29,7 @@ open class PopplerPdfFileContentExtractor(
     protected val log by logger()
 
 
-    override fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? =
+    override suspend fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? =
         if (isAvailable == false) {
             null
         } else {

@@ -38,7 +38,7 @@ open class SpecificFilesFileContentExtractor(
         }
     }
 
-    override fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? {
+    override suspend fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? {
         if (file.extension == "pdf" && isPdfContentExtractorAvailable) {
             pdfContentExtractor?.extractFileContent(file, config)?.let {
                 return it

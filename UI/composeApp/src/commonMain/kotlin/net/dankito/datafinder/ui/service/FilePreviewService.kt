@@ -16,7 +16,7 @@ class FilePreviewService(private val contentExtractor: FileContentExtractor) {
 
     private val extractContentConfig = ExtractFileContentConfig(maxExtractedCharacters = 20_000)
 
-    fun getFilePreview(file: FileInfo, metadata: FileMetadata? = null): Pair<String?, ImageBitmap?> {
+    suspend fun getFilePreview(file: FileInfo, metadata: FileMetadata? = null): Pair<String?, ImageBitmap?> {
         val cacheKey = file.absolutePath
         cache.get(cacheKey)?.let {
             return it
@@ -27,7 +27,7 @@ class FilePreviewService(private val contentExtractor: FileContentExtractor) {
         return preview
     }
 
-    private fun loadFilePreview(file: FileInfo, metadata: FileMetadata? = null): Pair<String?, ImageBitmap?> = when (file.category) {
+    private suspend fun loadFilePreview(file: FileInfo, metadata: FileMetadata? = null): Pair<String?, ImageBitmap?> = when (file.category) {
         FileTypeCategory.Textfile, FileTypeCategory.StructuredTextFile,
         FileTypeCategory.SourceCode, FileTypeCategory.Logfile ->
             UiPlatform.getTextFilePreview(file, metadata) to null

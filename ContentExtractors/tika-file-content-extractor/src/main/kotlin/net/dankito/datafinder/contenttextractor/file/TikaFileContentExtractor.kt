@@ -56,7 +56,7 @@ open class TikaFileContentExtractor(
     protected val log by logger()
 
 
-    override fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? = try {
+    override suspend fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? = try {
         val contentHandler: ContentHandler = BodyContentHandler(if (config.extractOnlyMetadata) 0
                                             else if (config.maxExtractedCharacters < 0) -1 // -1 = Tika's value for: no limit on text length
                                             else config.maxExtractedCharacters)

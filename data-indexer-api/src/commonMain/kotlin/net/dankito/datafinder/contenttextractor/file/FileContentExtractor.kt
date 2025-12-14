@@ -4,7 +4,7 @@ import net.dankito.datafinder.filesystem.FileInfo
 
 interface FileContentExtractor {
 
-    fun extractFileContent(
+    suspend fun extractFileContent(
         file: FileInfo,
         config: ExtractFileContentConfig = ExtractFileContentConfig.Default,
     ): FileContentExtractionResult?
