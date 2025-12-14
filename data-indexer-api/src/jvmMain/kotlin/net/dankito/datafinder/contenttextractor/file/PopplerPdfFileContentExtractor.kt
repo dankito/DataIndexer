@@ -69,8 +69,7 @@ open class PopplerPdfFileContentExtractor(
             // TODO:
             //   - may read language with Tike LanguageDetector
             //   - get isEncrypted from pdfinfo / pdftotext output: Command Line Error: Incorrect password
-            FileMetadata("application/pdf", extractionError = result?.executionError?.let { SerializableThrowable(it) }
-                ?: result?.errorOutput?.let { SerializableThrowable("pdftotext StdErr", it) })
+            FileMetadata("application/pdf", extractionError = result?.toSerializableThrowable("pdftotext"))
         }
 
 

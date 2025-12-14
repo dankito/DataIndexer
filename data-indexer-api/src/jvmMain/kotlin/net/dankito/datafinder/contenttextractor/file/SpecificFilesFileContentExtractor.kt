@@ -1,5 +1,6 @@
 package net.dankito.datafinder.contenttextractor.file
 
+import net.dankito.datafinder.file.FileTypeCategory
 import net.dankito.datafinder.filesystem.FileInfo
 
 /**
@@ -9,6 +10,7 @@ import net.dankito.datafinder.filesystem.FileInfo
 open class SpecificFilesFileContentExtractor(
     protected val genericContentExtractor: FileContentExtractor,
     protected val pdfContentExtractor: FileContentExtractor? = PopplerPdfFileContentExtractor(),
+    protected val imageContentExtractor: FileContentExtractor? = ImageMagickImageFileContentExtractor(),
 ) : FileContentExtractor {
 
     protected open val isPdfContentExtractorAvailable: Boolean by lazy {
@@ -19,9 +21,23 @@ open class SpecificFilesFileContentExtractor(
         }
     }
 
+    protected open val isImageContentExtractorAvailable: Boolean by lazy {
+        if (imageContentExtractor is ImageMagickImageFileContentExtractor) {
+            imageContentExtractor.isAvailable
+        } else {
+            imageContentExtractor != null
+        }
+    }
+
     override fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? {
         if (file.extension == "pdf" && isPdfContentExtractorAvailable) {
             pdfContentExtractor?.extractFileContent(file, config)?.let {
+                return it
+            }
+        }
+
+        if (file.category == FileTypeCategory.Image && isImageContentExtractorAvailable) {
+            imageContentExtractor?.extractFileContent(file, config)?.let {
                 return it
             }
         }

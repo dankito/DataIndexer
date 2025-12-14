@@ -1,5 +1,7 @@
 package net.dankito.datafinder.process
 
+import net.codinux.log.stacktrace.SerializableThrowable
+
 data class ProcessResult(
     val successful: Boolean,
     val exitCode: Int?,
@@ -21,7 +23,13 @@ data class ProcessResult(
         fun errorOutput(exitCode: Int?, errorOutput: String) = ProcessResult(false, exitCode, null, errorOutput, null)
     }
 
+
+    fun toSerializableThrowable(executedCommand: String): SerializableThrowable? =
+        executionError?.let { SerializableThrowable(it) }
+            ?: errorOutput?.let { SerializableThrowable("$executedCommand StdErr", it) }
+
     override fun toString() =
         if (successful) "Success:\n$commandOutput"
         else "Error $exitCode: ${errorOutput ?: executionError}"
+
 }
