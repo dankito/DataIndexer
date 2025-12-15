@@ -27,4 +27,9 @@ data class IndexedItem(
     val isAnyMetadataNonNull: Boolean by lazy {
         fileMetadata != null || documentMetadata != null || imageMetadata != null || audioMetadata != null || videoMetadata != null
     }
+
+    override fun toString() = indexId + " " +
+            // parent folder name and file name
+            if (file != null) "${file.pathRelativeToBaseFolder.substringBeforeLast('/').substringAfterLast('/')}/${file.filename}"
+            else idInIndex
 }
