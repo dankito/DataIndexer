@@ -4,6 +4,7 @@ import io.quarkus.runtime.annotations.RegisterForReflection
 import jakarta.enterprise.inject.Produces
 import jakarta.inject.Singleton
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractor
+import net.dankito.datafinder.contenttextractor.file.SpecificFilesFileContentExtractor
 import net.dankito.datafinder.contenttextractor.file.TikaFileContentExtractor
 import net.dankito.datafinder.filesystem.FilesystemWalker
 import net.dankito.datafinder.filesystem.JavaNioFilesystemWalker
@@ -47,7 +48,7 @@ class QuarkusConfig {
 
     @Produces
     @Singleton
-    fun fileContentExtractor(): FileContentExtractor = TikaFileContentExtractor()
+    fun fileContentExtractor(): FileContentExtractor = SpecificFilesFileContentExtractor(TikaFileContentExtractor())
 
     @Produces
     @Singleton

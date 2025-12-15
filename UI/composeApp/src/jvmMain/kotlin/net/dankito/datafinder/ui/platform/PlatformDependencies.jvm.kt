@@ -1,6 +1,7 @@
 package net.dankito.datafinder.ui.platform
 
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractor
+import net.dankito.datafinder.contenttextractor.file.SpecificFilesFileContentExtractor
 import net.dankito.datafinder.contenttextractor.file.TikaFileContentExtractor
 import net.dankito.datafinder.filesystem.FilesystemWalker
 import net.dankito.datafinder.filesystem.JavaNioFilesystemWalker
@@ -25,7 +26,8 @@ actual object PlatformDependencies {
 
     actual fun createFilesystemWalker(): FilesystemWalker = JavaNioFilesystemWalker()
 
-    actual fun createFileContentExtractor(): FileContentExtractor = TikaFileContentExtractor()
+    actual fun createFileContentExtractor(): FileContentExtractor =
+        SpecificFilesFileContentExtractor(TikaFileContentExtractor())
 
     actual fun createFullTextSearchService(): FullTextSearchService =
         LuceneFullTextSearchService(applicationDataDirectory.resolve("searchIndex").also { it.createDirectories() }, createSerializer())
