@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.sample
 import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.index.FileDataIndex
+import net.dankito.datafinder.index.IndexFilesProgression
 import net.dankito.datafinder.index.IndexedItem
 import net.dankito.datafinder.platform.IoOrDefault
 import net.dankito.datafinder.service.DataIndexerService
@@ -12,6 +13,7 @@ import net.dankito.datafinder.ui.model.IndexFilesProgressionModel
 import net.dankito.datafinder.ui.state.UiState
 import net.dankito.datetime.Instant
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(FlowPreview::class)
@@ -46,14 +48,25 @@ class DataFinderUiService(
 
     fun getFileIndexStats(index: FileDataIndex) = service.getFileIndexStats(index)
 
-    suspend fun addIndex(index: DataIndex) {
-        service.addIndex(index) { progression ->
-            val progressionMap = uiState.indexingProgression.value.toMutableMap()
-            progressionMap[index] = IndexFilesProgressionModel.from(progression)
-            uiState.indexingProgression.tryEmit(progressionMap)
-        }
+    fun addIndex(index: DataIndex) {
+        scope.launch {
+            val indexProgressionFlow = MutableSharedFlow<IndexFilesProgression>(extraBufferCapacity = 1)
+            scope.launch {
+                indexProgressionFlow
+                    .sample(500.milliseconds)
+                    .collect { progression ->
+                        val progressionMap = uiState.indexingProgression.value.toMutableMap()
+                        progressionMap[index] = IndexFilesProgressionModel.from(progression)
+                        uiState.indexingProgression.tryEmit(progressionMap)
+                    }
+            }
 
-        updateIndicesInUi()
+            service.addIndex(index) { progression ->
+                indexProgressionFlow.tryEmit(progression)
+            }
+
+            updateIndicesInUi()
+        }
     }
 
     private suspend fun updateIndicesInUi() {
