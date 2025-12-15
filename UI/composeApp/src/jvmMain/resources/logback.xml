@@ -1,5 +1,9 @@
 <configuration>
 
+    <logger name="org.apache.poi" level="ERROR" />
+    <logger name="org.apache.pdfbox.pdmodel.font" level="ERROR" />
+
+
     <appender name="stdout" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
             <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
