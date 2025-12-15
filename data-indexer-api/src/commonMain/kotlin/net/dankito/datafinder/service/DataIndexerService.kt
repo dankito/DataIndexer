@@ -72,7 +72,7 @@ open class DataIndexerService(
     }
 
     open suspend fun indexFiles(index: FileDataIndex, onProgress: ((IndexFilesProgression) -> Unit)? = null) = Stopwatch.logDuration("Indexing files in ${index.name}") {
-        val itemsRecency = fullTextSearch.getItemsRecencyInfo(index).associateBy { it.path }
+        val itemsRecency = fullTextSearch.getItemsRecencyInfo(index).associateBy { it.path }.toMutableMap()
         val progression = IndexFilesProgression(onProgress)
         val processor = IndexFilesProcessor(index, fileContentExtractor, fullTextSearch, fileTypeCategorizer, scope)
 
