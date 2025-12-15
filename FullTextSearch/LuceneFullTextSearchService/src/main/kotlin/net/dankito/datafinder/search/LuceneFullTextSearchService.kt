@@ -92,6 +92,7 @@ open class LuceneFullTextSearchService(
             // FileInfo
             listOf(fieldBuilder.keywordField(Fields.Path, file.absolutePath, true)),
             listOf(fieldBuilder.textField(Fields.Filename, file.filename, false)),
+            listOf(fieldBuilder.keywordField(Fields.FilenameKeyword, file.filename.lowercase(), false)),
             nullable(fieldBuilder.nullableKeywordField(Fields.FileExtension, file.extension, false)),
             fieldBuilder.longField(Fields.FileSize, file.size, true, true),
 
@@ -199,6 +200,7 @@ open class LuceneFullTextSearchService(
         if (filter.query.isNotBlank()) {
             add(BooleanQuery.Builder().apply {
                 add(queryBuilder.fulltextQuery(Fields.Filename, searchTerm), BooleanClause.Occur.SHOULD)
+                add(queryBuilder.startsWith(Fields.FilenameKeyword, searchTerm), BooleanClause.Occur.SHOULD)
 
                 add(queryBuilder.fulltextQuery(Fields.Content, searchTerm), BooleanClause.Occur.SHOULD)
             }.build(), BooleanClause.Occur.MUST)
