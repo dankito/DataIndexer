@@ -197,15 +197,16 @@ open class LuceneFullTextSearchService(
 
     protected open fun createLuceneQuery(filter: IndexItemsFilter): Query = BooleanQuery.Builder().apply {
         val searchTerm = filter.query.lowercase()
+        val terms = searchTerm.split(' ').map { it.trim() }
 
         if (filter.query.isNotBlank()) {
             add(BooleanQuery.Builder().apply {
-                add(queryBuilder.fulltextQuery(Fields.Filename, searchTerm), BooleanClause.Occur.SHOULD)
+                add(fullTextQuery(Fields.Filename, terms), BooleanClause.Occur.SHOULD)
                 add(queryBuilder.startsWith(Fields.FilenameKeyword, searchTerm), BooleanClause.Occur.SHOULD)
 
                 add(queryBuilder.startsWith(Fields.RelativePath, searchTerm), BooleanClause.Occur.SHOULD)
 
-                add(queryBuilder.fulltextQuery(Fields.Content, searchTerm), BooleanClause.Occur.SHOULD)
+                add(fullTextQuery(Fields.Content, terms), BooleanClause.Occur.SHOULD)
             }.build(), BooleanClause.Occur.MUST)
         }
 
@@ -213,7 +214,7 @@ open class LuceneFullTextSearchService(
             add(createFilterTermsQuery(filter), BooleanClause.Occur.MUST)
         }
 
-        addMetadataQueries(this, filter, searchTerm)
+        addMetadataQueries(this, filter, searchTerm, terms)
     }.build()
 
     protected open fun createFilterTermsQuery(filter: IndexItemsFilter): Query = BooleanQuery.Builder().apply {
@@ -296,15 +297,15 @@ open class LuceneFullTextSearchService(
         FilterCategory.Unknown -> "" // should never come to there
     }
 
-    protected open fun addMetadataQueries(builder: BooleanQuery.Builder, filter: IndexItemsFilter, searchTerm: String) {
-        builder.add(queryBuilder.fulltextQuery(Fields.Artist, searchTerm), BooleanClause.Occur.SHOULD)
-        builder.add(queryBuilder.fulltextQuery(Fields.Title, searchTerm), BooleanClause.Occur.SHOULD)
-        builder.add(queryBuilder.fulltextQuery(Fields.Album, searchTerm), BooleanClause.Occur.SHOULD)
-        builder.add(queryBuilder.fulltextQuery(Fields.Genre, searchTerm), BooleanClause.Occur.SHOULD)
+    protected open fun addMetadataQueries(builder: BooleanQuery.Builder, filter: IndexItemsFilter, searchTerm: String, terms: Iterable<String>) {
+        builder.add(fullTextQuery(Fields.Artist, terms), BooleanClause.Occur.SHOULD)
+        builder.add(fullTextQuery(Fields.Title, terms), BooleanClause.Occur.SHOULD)
+        builder.add(fullTextQuery(Fields.Album, terms), BooleanClause.Occur.SHOULD)
+        builder.add(fullTextQuery(Fields.Genre, terms), BooleanClause.Occur.SHOULD)
 
-        builder.add(queryBuilder.fulltextQuery(Fields.Author, searchTerm), BooleanClause.Occur.SHOULD)
-        builder.add(queryBuilder.fulltextQuery(Fields.Subject, searchTerm), BooleanClause.Occur.SHOULD)
-        builder.add(queryBuilder.fulltextQuery(Fields.Description, searchTerm), BooleanClause.Occur.SHOULD)
+        builder.add(fullTextQuery(Fields.Author, terms), BooleanClause.Occur.SHOULD)
+        builder.add(fullTextQuery(Fields.Subject, terms), BooleanClause.Occur.SHOULD)
+        builder.add(fullTextQuery(Fields.Description, terms), BooleanClause.Occur.SHOULD)
         builder.add(queryBuilder.startsWith(Fields.Keywords, searchTerm), BooleanClause.Occur.SHOULD)
     }
 
@@ -330,6 +331,12 @@ open class LuceneFullTextSearchService(
         QueryType.StartsWith -> queryBuilder.startsWith(fieldName, value, ignoreCase)
         QueryType.FullTextSearch -> queryBuilder.fulltextQuery(fieldName, value)
     }
+
+    protected open fun fullTextQuery(fieldName: String, terms: Iterable<String>): Query = BooleanQuery.Builder().apply {
+        terms.forEach { term ->
+            add(queryBuilder.fulltextQuery(fieldName, term), BooleanClause.Occur.MUST)
+        }
+    }.build()
 
     protected open fun search(luceneQuery: Query): List<IndexedItem> {
         val searchResults = searcher.search(SearchConfig(luceneQuery, Int.MAX_VALUE))
