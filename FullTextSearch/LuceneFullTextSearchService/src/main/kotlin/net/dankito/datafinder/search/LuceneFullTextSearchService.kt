@@ -207,14 +207,14 @@ open class LuceneFullTextSearchService(
                 add(queryBuilder.startsWith(Fields.RelativePath, searchTerm), BooleanClause.Occur.SHOULD)
 
                 add(fullTextQuery(Fields.Content, terms), BooleanClause.Occur.SHOULD)
+
+                addMetadataQueries(this, filter, searchTerm, terms)
             }.build(), BooleanClause.Occur.MUST)
         }
 
         if (filter.filters.isNotEmpty()) {
             add(createFilterTermsQuery(filter), BooleanClause.Occur.MUST)
         }
-
-        addMetadataQueries(this, filter, searchTerm, terms)
     }.build()
 
     protected open fun createFilterTermsQuery(filter: IndexItemsFilter): Query = BooleanQuery.Builder().apply {
