@@ -195,7 +195,14 @@ open class LuceneFullTextSearchService(
         return search(luceneQuery)
     }
 
-    protected open fun createLuceneQuery(filter: IndexItemsFilter): Query = BooleanQuery.Builder().apply {
+    protected open fun createLuceneQuery(filter: IndexItemsFilter): Query =
+        if (filter.query.isBlank() && filter.filters.isEmpty()) {
+            queryBuilder.allDocuments()
+        } else {
+            createLuceneQueryForNonEmptyFilter(filter)
+        }
+
+    protected fun createLuceneQueryForNonEmptyFilter(filter: IndexItemsFilter): Query = BooleanQuery.Builder().apply {
         val searchTerm = filter.query.lowercase()
         val terms = searchTerm.split(' ').map { it.trim() }
 
