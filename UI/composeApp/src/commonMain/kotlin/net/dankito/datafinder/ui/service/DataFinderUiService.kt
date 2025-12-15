@@ -90,6 +90,9 @@ class DataFinderUiService(
 
     fun formatDateTime(instant: Instant) = service.formatDateTime(instant)
 
+    // for the cases used seconds resolution is absolutely fine
+    fun formatDuration(duration: Duration): String = formatDuration(duration.inWholeSeconds.toInt())!!
+
     fun formatDuration(durationInSeconds: Int?): String? = service.formatDuration(durationInSeconds)
 
 
