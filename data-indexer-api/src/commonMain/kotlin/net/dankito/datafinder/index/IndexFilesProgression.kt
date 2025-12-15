@@ -1,6 +1,8 @@
 package net.dankito.datafinder.index
 
 import net.codinux.kotlin.concurrent.collections.ConcurrentList
+import net.codinux.util.stopwatch.Duration
+import net.codinux.util.stopwatch.Stopwatch
 import net.dankito.datafinder.contenttextractor.file.ContentExtractionState
 import net.dankito.datafinder.contenttextractor.file.FileContentExtractionResult
 import net.dankito.datafinder.filesystem.FileInfo
@@ -10,11 +12,17 @@ import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.math.floor
+import kotlin.time.Duration.Companion.nanoseconds
 
 @OptIn(ExperimentalAtomicApi::class)
 open class IndexFilesProgression(
     protected val onProgress: ((IndexFilesProgression) -> Unit)? = null,
 ) {
+
+    protected val stopwatch = Stopwatch()
+
+    protected var indexingDuration: Duration? = null
+
     
     protected val discoveredFiles = ConcurrentList<FileInfo>()
     
@@ -98,6 +106,7 @@ open class IndexFilesProgression(
     
     open fun setAllFilesIndexed() {
         indexingFinished.store(true)
+        indexingDuration = stopwatch.stop()
         callProcessProgressed()
     }
 
@@ -111,6 +120,9 @@ open class IndexFilesProgression(
     open fun progress(): Float = progress.load()
 
     open fun hasProgressChanged(): Boolean = hasProgressChanged.load()
+
+    open fun getIndexingDuration(): kotlin.time.Duration =
+        (indexingDuration ?: stopwatch.elapsed).inWholeNanoseconds.nanoseconds
 
 
     protected open fun callProcessProgressed() {

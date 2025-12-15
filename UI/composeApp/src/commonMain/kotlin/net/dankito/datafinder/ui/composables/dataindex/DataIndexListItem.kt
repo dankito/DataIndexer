@@ -80,6 +80,8 @@ fun DataIndexListItem(index: DataIndex, uiState: UiState) {
                     LabelledValue(Res.string.files_content_extraction_failed, progression.countFilesContentExtractionFailed.toString())
 
                     LabelledValue(Res.string.encrypted_files, progression.countEncryptedFiles.toString())
+
+                    LabelledValue(Res.string.indexing_duration, service.formatDuration(progression.indexingDuration))
                 }
             }
         }

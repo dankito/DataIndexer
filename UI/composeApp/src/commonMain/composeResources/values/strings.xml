@@ -55,6 +55,7 @@
     <string name="files_content_extraction_failed">Content extraction failed</string>
     <string name="encrypted_files">Encrypted files</string>
     <string name="progress">Progress</string>
+    <string name="indexing_duration">Indexing duration</string>
 
 
     <!-- IndexedItem details -->
