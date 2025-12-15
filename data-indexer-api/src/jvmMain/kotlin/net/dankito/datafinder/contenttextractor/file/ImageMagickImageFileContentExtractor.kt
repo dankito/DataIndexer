@@ -14,7 +14,7 @@ open class ImageMagickImageFileContentExtractor(
     }
 
     override suspend fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? {
-        val result = commandExecutor.executeCommand(
+        val result = commandExecutor.executeCommandAsync(
             "identify",
             "-ping",
             "-format",

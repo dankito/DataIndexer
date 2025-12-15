@@ -16,11 +16,10 @@ open class FFmpegAudioFileContentExtractor(
     override suspend fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? {
         // MimeType:  file -b --mime-typ <file>
         //  ffprobe -v error -show_entries format=duration:format_tags=artist,title,album,track,genre,date -output_format compact
-        val result = commandExecutor.executeCommand("ffprobe", "-v", "error",
+        val result = commandExecutor.executeCommandAsync("ffprobe", "-v", "error",
             "-show_entries", "format=duration:format_tags=artist,title,album,track,genre,date",
             "-output_format", "compact",
             file.absolutePath)
-
 
         return if (result.successful == false || result.commandOutput.isNullOrBlank()) {
             FileContentExtractionResult(null, ContentExtractionState.ContentExtractionFailed,

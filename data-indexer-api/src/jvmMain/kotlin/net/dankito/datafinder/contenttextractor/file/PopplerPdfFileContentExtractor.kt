@@ -36,14 +36,14 @@ open class PopplerPdfFileContentExtractor(
             extractContentAndMetadata(file, config)
         }
 
-    protected open fun extractContentAndMetadata(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult {
+    protected open suspend fun extractContentAndMetadata(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult {
         val documentMetadata = getDocumentMetadata(file)
 
         return if (config.extractOnlyMetadata) {
             FileContentExtractionResult(null, ContentExtractionState.ContentFullyExtracted, getFileMetadata(null, documentMetadata), documentMetadata)
         } else {
             val outputFile = Files.createTempFile("DataFinderPdfContentExtractionResult", ".txt")
-            val result = commandExecutor.executeCommand(
+            val result = commandExecutor.executeCommandAsync(
                 "pdftotext",
                 "-layout",
                 "-enc",
@@ -73,11 +73,11 @@ open class PopplerPdfFileContentExtractor(
         }
 
 
-    protected open fun getDocumentMetadata(file: FileInfo): DocumentMetadata? =
+    protected open suspend fun getDocumentMetadata(file: FileInfo): DocumentMetadata? =
         if (isPdfInfoAvailable == false) {
             null
         } else {
-            val result = commandExecutor.executeCommand("pdfinfo", "-isodates", file.absolutePath)
+            val result = commandExecutor.executeCommandAsync("pdfinfo", "-isodates", file.absolutePath)
             if (result.successful) {
                 val lines = result.commandOutput?.lines().orEmpty()
                 DocumentMetadata(
