@@ -18,9 +18,13 @@ object Fields {
 
     // File
 
-    const val Path = "file.path"
+    const val AbolutePath = "file.path"
+
+    const val RelativePath = "file.path"
 
     const val Filename = "file.name"
+
+    const val FilenameKeyword = "file.name.keyword"
 
     const val FileExtension = "file.extension"
 

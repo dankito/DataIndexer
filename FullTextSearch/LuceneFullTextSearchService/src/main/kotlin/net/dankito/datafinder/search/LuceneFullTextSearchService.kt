@@ -90,7 +90,8 @@ open class LuceneFullTextSearchService(
             listOf(fieldBuilder.keywordField(Fields.IndexType, index.type.toString(), false)),
 
             // FileInfo
-            listOf(fieldBuilder.keywordField(Fields.Path, file.absolutePath, true)),
+            listOf(fieldBuilder.storedField(Fields.AbolutePath, file.absolutePath)),
+            listOf(fieldBuilder.keywordField(Fields.RelativePath, file.pathRelativeToBaseFolder.lowercase(), false)),
             listOf(fieldBuilder.textField(Fields.Filename, file.filename, false)),
             listOf(fieldBuilder.keywordField(Fields.FilenameKeyword, file.filename.lowercase(), false)),
             nullable(fieldBuilder.nullableKeywordField(Fields.FileExtension, file.extension, false)),
@@ -179,7 +180,7 @@ open class LuceneFullTextSearchService(
         val searchResults = searcher.search(SearchConfig(luceneQuery, Int.MAX_VALUE))
 
         return searchResults.hits.map { hit ->
-            val path = fieldMapper.string(hit, Fields.Path)
+            val path = fieldMapper.string(hit, Fields.AbolutePath)
             val lastModifiedAt = fieldMapper.instant(hit, Fields.LastModifiedAt).toKmpInstant()
             val fileSize = fieldMapper.long(hit, Fields.FileSize)
 
@@ -201,6 +202,8 @@ open class LuceneFullTextSearchService(
             add(BooleanQuery.Builder().apply {
                 add(queryBuilder.fulltextQuery(Fields.Filename, searchTerm), BooleanClause.Occur.SHOULD)
                 add(queryBuilder.startsWith(Fields.FilenameKeyword, searchTerm), BooleanClause.Occur.SHOULD)
+
+                add(queryBuilder.startsWith(Fields.RelativePath, searchTerm), BooleanClause.Occur.SHOULD)
 
                 add(queryBuilder.fulltextQuery(Fields.Content, searchTerm), BooleanClause.Occur.SHOULD)
             }.build(), BooleanClause.Occur.MUST)
@@ -392,7 +395,7 @@ open class LuceneFullTextSearchService(
     override fun removeItem(index: DataIndex, path: net.dankito.datafinder.filesystem.Path) {
         val query = BooleanQuery.Builder().apply {
             add(queryBuilder.exact(Fields.IndexId, index.id), BooleanClause.Occur.MUST)
-            add(queryBuilder.exact(Fields.Path, path), BooleanClause.Occur.MUST)
+            add(queryBuilder.exact(Fields.AbolutePath, path), BooleanClause.Occur.MUST)
         }.build()
 
         writer.deleteDocuments(query)
