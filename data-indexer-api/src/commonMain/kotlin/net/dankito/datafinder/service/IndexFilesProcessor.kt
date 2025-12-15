@@ -41,11 +41,7 @@ open class IndexFilesProcessor(
 
 
     open fun addFileToProcess(file: FileInfo) {
-        if (file.size <= 0) { // there's no content to extract -> index file directly
-            indexFile(file, FileContentExtractionResult(null, ContentExtractionState.ContentFullyExtracted))
-        } else {
-            primaryProcessingChannel.trySend(file)
-        }
+        primaryProcessingChannel.trySend(file)
     }
 
     open fun lastFileToProcessAdded() {
@@ -56,7 +52,7 @@ open class IndexFilesProcessor(
         val fastProcessingFilesJobs = IntRange(0, index.config.fastProcessingFilesThreadCount).map {
             scope.async(Dispatchers.IoOrDefault + CoroutineName("FastProcessingFilesChannel")) {
                 for (file in primaryProcessingChannel) {
-                    val (hasBeenDirectlyProcessed,result) = processFastProcessingFilesAndMetadataOfSlowProcessingFiles(file)
+                    val (hasBeenDirectlyProcessed, result) = processFastProcessingFilesAndMetadataOfSlowProcessingFiles(file)
                     if (hasBeenDirectlyProcessed) {
                         fileProcessed?.invoke(file, result)
                     }
@@ -85,7 +81,11 @@ open class IndexFilesProcessor(
         val category = fileTypeCategorizer.categorize(file.extension)
         file.category = category
 
-        return if (category in SlowProcessingFileTypes) {
+        return if (file.size <= 0) { // there's no content to extract -> index file directly
+            val extractionResult = FileContentExtractionResult(null, ContentExtractionState.ContentFullyExtracted)
+            indexFile(file, extractionResult)
+            true to extractionResult
+        } else if (category in SlowProcessingFileTypes) {
             // files, for which the content extraction takes longer, we first index only their file data, so that they already appear in search results, ...
             indexFile(file, null)
             slowProcessingFilesChannel.trySend(file) // ... then send them to slow processing queue so their content gets extracted and indexed in the background
