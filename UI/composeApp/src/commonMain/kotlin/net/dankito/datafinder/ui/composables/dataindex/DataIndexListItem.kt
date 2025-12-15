@@ -75,6 +75,8 @@ fun DataIndexListItem(index: DataIndex, uiState: UiState) {
 
                     LabelledValue(Res.string.indexed_files, progression.countIndexedFiles.toString())
 
+                    LabelledValue(Res.string.indexed_files_size, "${service.formatFileSize(progression.indexedFilesSize)} / ${service.formatFileSize(progression.filesToIndexSize)}")
+
                     LabelledValue(Res.string.progress, service.formatPercentage(progression.progressPercent))
 
                     LabelledValue(Res.string.files_content_extraction_failed, progression.countFilesContentExtractionFailed.toString())

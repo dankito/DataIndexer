@@ -52,6 +52,7 @@
     <string name="ignored_files">Ignorierte Dateien</string>
     <string name="files_to_index">Zu indizierende Dateien</string>
     <string name="indexed_files">Indizierte Dateien</string>
+    <string name="indexed_files_size">Indizierte Größe</string>
     <string name="files_content_extraction_failed">Inhalt auslesen fehlgeschlagen</string>
     <string name="encrypted_files">Verschlüsselte Dateien</string>
     <string name="progress">Fortschritt</string>

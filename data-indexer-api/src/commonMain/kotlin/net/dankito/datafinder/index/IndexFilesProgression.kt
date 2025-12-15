@@ -9,8 +9,10 @@ import net.dankito.datafinder.filesystem.FileInfo
 import net.dankito.datafinder.filesystem.Path
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicInt
+import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.minusAssign
 import kotlin.math.floor
 import kotlin.time.Duration.Companion.nanoseconds
 
@@ -32,6 +34,7 @@ open class IndexFilesProgression(
     
     open fun addDiscoveredFile(file: FileInfo) {
         discoveredFiles.add(file)
+        filesToIndexSize.addAndFetch(file.size)
         callProcessProgressed()
     }
 
@@ -62,13 +65,18 @@ open class IndexFilesProgression(
 
     open fun getIgnoredFiles(): List<FileInfo> = ignoredFiles.toList()
 
-    open fun addIgnoredFile(path: FileInfo) {
-        ignoredFiles.add(path)
+    open fun addIgnoredFile(file: FileInfo) {
+        ignoredFiles.add(file)
+        filesToIndexSize.minusAssign(file.size)
         callProcessProgressed()
     }
 
 
     open fun getCountFilesToIndex(): Int = getCountDiscoveredFiles() - getCountIgnoredFiles()
+
+    protected val filesToIndexSize = AtomicLong(0)
+
+    open fun getFilesToIndexSize(): Long = filesToIndexSize.load()
 
     
     protected val indexedFiles = ConcurrentList<FileInfo>()
@@ -76,6 +84,10 @@ open class IndexFilesProgression(
     open fun getCountIndexedFiles(): Int = indexedFiles.size
 
     open fun getIndexedFiles(): List<FileInfo> = indexedFiles.toList()
+
+    protected val indexedFilesSize = AtomicLong(0)
+
+    open fun getIndexedFilesSize(): Long = indexedFilesSize.load()
 
     protected val countFilesContentExtractionFailed = AtomicInt(0)
 
@@ -87,6 +99,7 @@ open class IndexFilesProgression(
     
     open fun addIndexedFile(file: FileInfo, extractionResult: FileContentExtractionResult?) {
         indexedFiles.add(file)
+        indexedFilesSize.addAndFetch(file.size)
 
         if (extractionResult?.contentExtractionState != ContentExtractionState.ContentPartiallyExtracted
             && extractionResult?.contentExtractionState != ContentExtractionState.ContentFullyExtracted) {
