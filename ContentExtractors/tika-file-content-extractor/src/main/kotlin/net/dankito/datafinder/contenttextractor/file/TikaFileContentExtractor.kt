@@ -111,7 +111,7 @@ open class TikaFileContentExtractor(
 
 
     protected open fun determineContentExtractionState(config: ExtractFileContentConfig, hasMoreContent: Boolean, extractionError: Throwable?): ContentExtractionState = when {
-        config.extractOnlyMetadata -> ContentExtractionState.NotTriedToExtractContentYet
+        config.extractOnlyMetadata -> ContentExtractionState.ContentFullyExtracted
         extractionError != null -> ContentExtractionState.ContentExtractionFailed
         hasMoreContent -> ContentExtractionState.ContentPartiallyExtracted
         else -> ContentExtractionState.ContentFullyExtracted
