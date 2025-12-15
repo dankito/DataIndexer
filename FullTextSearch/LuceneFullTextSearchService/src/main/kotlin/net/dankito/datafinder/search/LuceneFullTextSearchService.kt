@@ -196,25 +196,31 @@ open class LuceneFullTextSearchService(
     protected open fun createLuceneQuery(filter: IndexItemsFilter): Query = BooleanQuery.Builder().apply {
         val searchTerm = filter.query.lowercase()
 
-        add(queryBuilder.fulltextQuery(Fields.Filename, searchTerm), BooleanClause.Occur.SHOULD)
+        if (filter.query.isNotBlank()) {
+            add(BooleanQuery.Builder().apply {
+                add(queryBuilder.fulltextQuery(Fields.Filename, searchTerm), BooleanClause.Occur.SHOULD)
 
-        add(queryBuilder.fulltextQuery(Fields.Content, searchTerm), BooleanClause.Occur.SHOULD)
+                add(queryBuilder.fulltextQuery(Fields.Content, searchTerm), BooleanClause.Occur.SHOULD)
+            }.build(), BooleanClause.Occur.MUST)
+        }
 
-        addFilterTerms(this, filter)
+        if (filter.filters.isNotEmpty()) {
+            add(createFilterTermsQuery(filter), BooleanClause.Occur.MUST)
+        }
 
         addMetadataQueries(this, filter, searchTerm)
     }.build()
 
-    protected open fun addFilterTerms(builder: BooleanQuery.Builder, filter: IndexItemsFilter) = builder.apply {
+    protected open fun createFilterTermsQuery(filter: IndexItemsFilter): Query = BooleanQuery.Builder().apply {
         filter.filters.forEach { filterTerm ->
             val fieldName = getFieldForCategory(filterTerm.category)
 
             if (filterTerm.values.valuesAsEnum.isNotEmpty()) {
                 val values = filterTerm.values.valuesAsEnum.map { it.toString() }.toSet()
                 if (filterTerm.operator == FilterOperator.Equals) {
-                    addMatchesAnyQueries(builder, fieldName, values, ignoreCase = false)
+                    addMatchesAnyQueries(this, fieldName, values, ignoreCase = false)
                 } else if (filterTerm.operator == FilterOperator.NotEquals) {
-                    addMayNotEqualQueries(builder, fieldName, values, ignoreCase = false)
+                    addMayNotEqualQueries(this, fieldName, values, ignoreCase = false)
                 }
             } else if (filterTerm.values.valuesAsLong.isNotEmpty()) {
                 val value = filterTerm.values.valuesAsLong.first()
@@ -254,13 +260,13 @@ open class LuceneFullTextSearchService(
                                 else if (filterTerm.category in PrefixSearchFields) QueryType.StartsWith
                                 else QueryType.ExactMatch
                 if (filterTerm.operator == FilterOperator.Equals) {
-                    addMatchesAnyQueries(builder, fieldName, filterTerm.values.valuesAsString, queryType)
+                    addMatchesAnyQueries(this, fieldName, filterTerm.values.valuesAsString, queryType)
                 } else if (filterTerm.operator == FilterOperator.NotEquals) {
-                    addMayNotEqualQueries(builder, fieldName, filterTerm.values.valuesAsString, queryType)
+                    addMayNotEqualQueries(this, fieldName, filterTerm.values.valuesAsString, queryType)
                 }
             }
         }
-    }
+    }.build()
 
     protected open fun getFieldForCategory(category: FilterCategory): String = when (category) {
         FilterCategory.IndexName -> Fields.IndexId
