@@ -1,13 +1,20 @@
 package net.dankito.datafinder.ui.service
 
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.sample
 import net.dankito.datafinder.index.DataIndex
 import net.dankito.datafinder.index.FileDataIndex
 import net.dankito.datafinder.index.IndexedItem
+import net.dankito.datafinder.platform.IoOrDefault
 import net.dankito.datafinder.service.DataIndexerService
 import net.dankito.datafinder.ui.model.IndexFilesProgressionModel
 import net.dankito.datafinder.ui.state.UiState
 import net.dankito.datetime.Instant
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
+@OptIn(FlowPreview::class)
 class DataFinderUiService(
     private val uiState: UiState,
     private val service: DataIndexerService
@@ -15,9 +22,25 @@ class DataFinderUiService(
 
     private var currentSearchTerm: String = ""
 
+    private val scope = CoroutineScope(Dispatchers.IoOrDefault + SupervisorJob())
+
+    private val indexChangedFlow = MutableSharedFlow<Unit>(
+        extraBufferCapacity = 1
+    )
+
+
     init {
-        service.addIndexChangedListener { indexChanged() }
-        service.updateAllIndicesAsync()
+        service.addIndexChangedListener {
+            indexChangedFlow.tryEmit(Unit)
+        }
+
+        scope.launch {
+            indexChangedFlow
+                .sample(2.seconds)
+                .collect {
+                    search(currentSearchTerm) // only gets called once!
+                }
+        }
     }
 
 
