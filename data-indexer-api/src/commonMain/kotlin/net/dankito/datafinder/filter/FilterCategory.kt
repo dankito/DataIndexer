@@ -7,11 +7,11 @@ enum class FilterCategory(val filterNames: Set<String>) {
     IndexType("it", "indextype"),
 
     // Content
-    ContentExtractionState("c", "ces"),
+    ContentExtractionState("ces", "state"),
     ContentLength("cl", "contentlength"),
 
     // Metadata
-    FileTypeCategory("cat", "category"),
+    FileTypeCategory("c", "cat", "category"),
     MimeType("m", "mime"),
     LanguageIsoCode("l", "lang", "language"),
     IsEncrypted("enc", "encrypted"),
