@@ -3,7 +3,8 @@ package net.dankito.datafinder.file
 open class FileTypeCategorizer {
 
     companion object {
-        val imageExtensions = setOf("png", "jpg", "jpeg", "jpe", "gif", "tif", "tiff", "webp", "heic", "bmp", "ico", "svg")
+        val imageExtensions = setOf("png", "jpg", "jpeg", "jpe", "gif", "tif", "tiff", "webp", "heic", "heif", "bmp", "ico", "svg",
+            "cr2", "nef", "arw", "dng") // RAW formats
         val audioExtensions = setOf("mp3", "ogg", "wav", "flac", "aac", "wma")
         val videoExtensions = setOf("mp4", "avi", "mkv", "mov", "flv", "wmv")
         val documentExtensions = setOf("pdf", "xps")
