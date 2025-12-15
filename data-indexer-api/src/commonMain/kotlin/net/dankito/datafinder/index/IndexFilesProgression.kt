@@ -59,6 +59,9 @@ open class IndexFilesProgression(
         callProcessProgressed()
     }
 
+
+    open fun getCountFilesToIndex(): Int = getCountDiscoveredFiles() - getCountIgnoredFiles()
+
     
     protected val indexedFiles = ConcurrentList<FileInfo>()
     
@@ -111,7 +114,7 @@ open class IndexFilesProgression(
 
 
     protected open fun callProcessProgressed() {
-        val progress = getCountIndexedFiles() * 100f / getCountDiscoveredFiles()
+        val progress = getCountIndexedFiles() * 100f / getCountFilesToIndex()
         val progressInt = floor(progress).toInt() * 100
         if (progressInt != lastProgress.load()) {
             this.progress.store(floor(progress * 100) / 100f)

@@ -80,7 +80,7 @@ open class DataIndexerService(
             filesystem.walk(index, { excludedDir -> progression.addIgnoredDirectory(excludedDir)}) { file ->
                 progression.addDiscoveredFile(file)
                 if (index.filter.isFileExcluded(file)) {
-                    progression.addIgnoredFile(file) // TODO: also add ignored folders to IndexFilesProgression
+                    progression.addIgnoredFile(file)
                     return@walk // then stop file processing here, don't even add it to one of the channels
                 }
 
