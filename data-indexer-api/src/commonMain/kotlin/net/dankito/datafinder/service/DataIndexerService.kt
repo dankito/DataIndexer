@@ -44,7 +44,7 @@ open class DataIndexerService(
         repository.add(index)
 
         if (index is FileDataIndex) {
-            scope.launch { // do not block till indexing is done, otherwise UI will not be updated of added DataIndex. Listen to onProgress for changes
+            scope.launch(Dispatchers.IoOrDefault) { // do not block till indexing is done, otherwise UI will not be updated of added DataIndex. Listen to onProgress for changes
                 indexFiles(index, onProgress)
             }
         }
