@@ -6,6 +6,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import net.codinux.log.logger
 import java.io.BufferedReader
 
 open class CommandExecutor {
@@ -13,6 +14,8 @@ open class CommandExecutor {
     companion object {
         val Default = CommandExecutor()
     }
+
+    protected val log by logger()
 
 
     open fun executeCommand(vararg command: String, maxChars: Int? = null, timeoutMillis: Long = 5_000) = runBlocking {
@@ -50,6 +53,8 @@ open class CommandExecutor {
                 }
             }
         } catch (e: Throwable) {
+            log.error(e) { "Executing process failed: ${command.joinToString(" ")}" }
+
             if (e is TimeoutCancellationException) {
                 process.destroyForcibly()
             }
