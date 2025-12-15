@@ -69,6 +69,10 @@ fun DataIndexListItem(index: DataIndex, uiState: UiState) {
                 Column(Modifier.padding(top = 6.dp).fillMaxWidth()) {
                     LabelledValue(Res.string.discovered_files, progression.countDiscoveredFiles.toString())
 
+                    LabelledValue(Res.string.ignored_files, progression.countIgnoredFiles.toString())
+
+                    LabelledValue(Res.string.files_to_index, progression.countFilesToIndex.toString())
+
                     LabelledValue(Res.string.indexed_files, progression.countIndexedFiles.toString())
 
                     LabelledValue(Res.string.progress, service.formatPercentage(progression.progressPercent))

@@ -49,6 +49,8 @@
     <!-- Indexing stats -->
 
     <string name="discovered_files">Discovered files</string>
+    <string name="ignored_files">Ignored files</string>
+    <string name="files_to_index">Files to index</string>
     <string name="indexed_files">Indexed files</string>
     <string name="files_content_extraction_failed">Content extraction failed</string>
     <string name="encrypted_files">Encrypted files</string>
