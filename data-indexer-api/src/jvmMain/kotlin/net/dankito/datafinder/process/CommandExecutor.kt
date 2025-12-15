@@ -6,25 +6,32 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import java.io.BufferedReader
 
-class CommandExecutor {
+open class CommandExecutor {
 
     companion object {
         val Default = CommandExecutor()
     }
 
 
-    fun executeCommand(vararg command: String, timeoutMillis: Long = 5_000) = runBlocking {
-        executeCommandAsync(*command, timeoutMillis = timeoutMillis)
+    open fun executeCommand(vararg command: String, maxChars: Int? = null, timeoutMillis: Long = 5_000) = runBlocking {
+        executeCommandAsync(*command, maxChars = maxChars, timeoutMillis = timeoutMillis)
     }
 
-    suspend fun executeCommandAsync(vararg command: String, timeoutMillis: Long = 30 * 1_000): ProcessResult = coroutineScope {
+    open suspend fun executeCommandAsync(vararg command: String, maxChars: Int? = null, timeoutMillis: Long = 30 * 1_000): ProcessResult = coroutineScope {
         val process = ProcessBuilder(*command)
             .start()
 
         try {
             val stdoutJob = async(Dispatchers.IO) {
-                process.inputStream.bufferedReader().use { it.readLines() }
+                process.inputStream.bufferedReader().use { reader ->
+                    if (maxChars == null || maxChars < 0 || maxChars == Int.MAX_VALUE) {
+                        reader.readLines()
+                    } else {
+                        readWithLimit(reader, maxChars)
+                    }
+                }
             }
 
             val stderrJob = async(Dispatchers.IO) {
@@ -49,6 +56,32 @@ class CommandExecutor {
 
             ProcessResult.executionError(e)
         }
+    }
+
+
+    protected open fun readWithLimit(reader: BufferedReader, maxChars: Int): List<String> {
+        val lines = mutableListOf<String>()
+        var countCharsRead = 0
+
+        while (countCharsRead < maxChars) {
+            val line = reader.readLine()
+            if (line == null) {
+                break
+            }
+
+            countCharsRead += line.length
+
+            if (countCharsRead <= maxChars) {
+                lines.add(line)
+            } else {
+                val remaining = maxChars - countCharsRead
+                lines.add(line.take(remaining))
+
+                reader.skip(Long.MAX_VALUE) // read to the end of the stream, otherwise process would block
+            }
+        }
+
+        return lines
     }
 
 }

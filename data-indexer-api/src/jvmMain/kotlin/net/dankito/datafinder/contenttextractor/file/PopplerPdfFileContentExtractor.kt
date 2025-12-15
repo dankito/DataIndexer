@@ -49,7 +49,8 @@ open class PopplerPdfFileContentExtractor(
                 "-enc",
                 "UTF-8",
                 file.absolutePath,
-                outputFile.absolutePathString()
+                outputFile.absolutePathString(),
+                maxChars = config.maxExtractedCharacters
             )
 
             if (result.successful) { // TODO: honour config.maxExtractedCharacters -> ContentExtractionState.ContentPartiallyExtracted
