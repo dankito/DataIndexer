@@ -1,6 +1,7 @@
 package net.dankito.datafinder.file.metadata
 
 import net.dankito.datetime.Instant
+import net.dankito.datetime.LocalDate
 
 data class VideoMetadata(
     val durationSeconds: Int? = null,
@@ -9,4 +10,10 @@ data class VideoMetadata(
 
     val createdAt: Instant? = null,
     val modifiedAt: Instant? = null,
+
+    val title: String? = null,
+    val subject: String? = null,
+    val genre: String? = null,
+    val language: String? = null,
+    val releaseDate: LocalDate? = null,
 )

@@ -145,6 +145,11 @@ open class LuceneFullTextSearchService(
                 // TODO: index as sortable?
 //                add(nullable(fieldBuilder.nullableIntField(Fields.ImageHeight, videoMetadata.imageHeight)))
 //                add(nullable(fieldBuilder.nullableIntField(Fields.ImageWidth, videoMetadata.imageWidth)))
+
+                add(nullable(fieldBuilder.nullableFullTextSearchField(Fields.Title, videoMetadata.title, false)))
+                add(nullable(fieldBuilder.nullableFullTextSearchField(Fields.Subject, videoMetadata.subject, false)))
+                add(nullable(fieldBuilder.nullableFullTextSearchField(Fields.Genre, videoMetadata.genre, false)))
+                add(nullable(fieldBuilder.nullableKeywordField(Fields.LanguageIsoCode, videoMetadata.language, false)))
             }
 
             content?.documentMetadata?.let { documentMetadata ->
@@ -314,6 +319,7 @@ open class LuceneFullTextSearchService(
         builder.add(fullTextQuery(Fields.Subject, terms), BooleanClause.Occur.SHOULD)
         builder.add(fullTextQuery(Fields.Description, terms), BooleanClause.Occur.SHOULD)
         builder.add(queryBuilder.startsWith(Fields.Keywords, searchTerm), BooleanClause.Occur.SHOULD)
+        builder.add(queryBuilder.startsWith(Fields.LanguageIsoCode, searchTerm), BooleanClause.Occur.SHOULD)
     }
 
     protected open fun addMatchesAnyQueries(builder: BooleanQuery.Builder, fieldName: String, values: Set<String>, queryType: QueryType = QueryType.ExactMatch, ignoreCase: Boolean = true) {

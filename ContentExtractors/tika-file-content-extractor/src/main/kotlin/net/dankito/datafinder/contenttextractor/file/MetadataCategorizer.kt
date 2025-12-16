@@ -154,8 +154,11 @@ open class MetadataCategorizer(
         val createdAt: Instant? = parseInstant(metadata, "dcterms:created")
         val modifiedAt: Instant? = parseInstant(metadata, "dcterms:modified")
 
+        val title = parseString(metadata, "dc:title")
+
         return if (anyNotNull(durationInSeconds, imageHeight, imageWidth, createdAt, modifiedAt)) {
-            VideoMetadata(durationInSeconds, imageHeight, imageWidth, createdAt, modifiedAt)
+            VideoMetadata(durationInSeconds, imageHeight, imageWidth, createdAt, modifiedAt,
+                title)
         } else {
             null
         }

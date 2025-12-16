@@ -48,7 +48,8 @@ open class FFmpegVideoFileContentExtractor(
             FileContentExtractionResult(null,
                 if (config.extractOnlyMetadata) ContentExtractionState.ContentFullyExtracted else ContentExtractionState.NotTriedToExtractContentYet,
                 //FileMetadata(mimeType),
-                videoMetadata = VideoMetadata(durationInSeconds, height, width, createdAt)
+                videoMetadata = VideoMetadata(durationInSeconds, height, width, createdAt, null,
+                    title, subject, genre, language, null)
             )
         }
         return null
