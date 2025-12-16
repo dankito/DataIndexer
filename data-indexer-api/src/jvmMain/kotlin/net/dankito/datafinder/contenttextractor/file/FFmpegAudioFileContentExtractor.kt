@@ -6,7 +6,7 @@ import net.dankito.datafinder.process.CommandExecutor
 import kotlin.math.roundToInt
 
 open class FFmpegAudioFileContentExtractor(
-    protected val mimeTypeDetector: MimeTypeDetector = FileMimeTypeDetector.Default,
+    protected val mimeTypeDetector: MimeTypeDetector = MimeTypeByFileExtensionDetector.Default,
     protected val commandExecutor: CommandExecutor = CommandExecutor.Default,
 ) : FileContentExtractor {
 
@@ -17,9 +17,9 @@ open class FFmpegAudioFileContentExtractor(
 
     override suspend fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? {
         // MimeType:  file -b --mime-typ <file>
-        //  ffprobe -v error -show_entries format=duration:format_tags=artist,title,album,track,genre,date -output_format compact
+        //  ffprobe -v error -show_entries format=duration,format_name:format_tags=artist,title,album,track,genre,date -output_format compact
         val result = commandExecutor.executeCommandAsync("ffprobe", "-v", "error",
-            "-show_entries", "format=duration:format_tags=artist,title,album,track,genre,date",
+            "-show_entries", "format=duration,format_name:format_tags=artist,title,album,track,genre,date",
             "-output_format", "compact",
             file.absolutePath)
 
@@ -37,7 +37,14 @@ open class FFmpegAudioFileContentExtractor(
             val releaseDate = getField(fields, "tag:date") // TODO: map to to LocalDate
             val genre = getField(fields, "tag:genre")
 
-            val mimeType: String? = mimeTypeDetector.detectMimeType(file)
+            // ffprobe already correctly detects file's real format, so we can safely derive the mime type from it
+            val mimeType: String? = if (mimeTypeDetector is MimeTypeByFileExtensionDetector) {
+                val format = getField(fields, "format_name")
+                val fileExtension = format?.substringAfterLast(',') ?: file.extension
+                mimeTypeDetector.detectMimeTypeByFileExtension(fileExtension)
+            } else {
+                mimeTypeDetector.detectMimeType(file)
+            }
 
             FileContentExtractionResult(null,
                 if (config.extractOnlyMetadata) ContentExtractionState.ContentFullyExtracted else ContentExtractionState.NotTriedToExtractContentYet,

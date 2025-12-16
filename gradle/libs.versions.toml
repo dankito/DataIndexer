@@ -22,6 +22,7 @@ jcodec = "0.2.5"
 kmpDateTime = "2.2.1"
 kmpBase = "1.5.2"
 concurrentCollections = "1.1.0"
+mimeUtils = "1.0.2"
 jackson = "2.20.1"
 klf = "1.8.3"
 logback = "1.5.22"
@@ -33,6 +34,7 @@ stopwatch = "2.1.1"
 kmpDateTime = { module = "net.dankito.datetime:kmp-datetime", version.ref = "kmpDateTime" }
 kmpBase = { module = "net.codinux.kotlin:kmp-base", version.ref = "kmpBase" }
 concurrentCollections = { module = "net.codinux.collections:concurrent-collections", version.ref = "concurrentCollections" }
+mimeUtils = { module = "net.dankito.utils:mime-utils", version.ref = "mimeUtils" }
 jackson = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "jackson" }
 klf = { module = "net.codinux.log:klf", version.ref = "klf" }
 logback = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }

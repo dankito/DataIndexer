@@ -70,6 +70,7 @@ kotlin {
 
         jvmMain.dependencies {
             implementation(libs.jackson)
+            implementation(libs.mimeUtils)
         }
         jvmTest.dependencies {
             implementation(libs.logback)
