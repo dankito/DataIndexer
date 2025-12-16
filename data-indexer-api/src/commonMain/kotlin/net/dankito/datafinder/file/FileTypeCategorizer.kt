@@ -5,8 +5,10 @@ open class FileTypeCategorizer {
     companion object {
         val imageExtensions = setOf("png", "jpg", "jpeg", "jpe", "gif", "tif", "tiff", "webp", "heic", "heif", "bmp", "ico", "svg",
             "cr2", "nef", "arw", "dng") // RAW formats
-        val audioExtensions = setOf("mp3", "ogg", "wav", "flac", "aac", "wma")
-        val videoExtensions = setOf("mp4", "avi", "mkv", "mov", "flv", "wmv")
+        val audioExtensions = setOf("mp3", "ogg", "oga", "opus", "wav", "flac", "alac", "aac", "wma", "m4a",
+            "aiff", "aif", "aifc", "ape", "tta", "dsf", "dff", "amr", "vox", "mid", "midi", "kar")
+        val videoExtensions = setOf("mp4", "avi", "mpg", "mpeg", "mkv", "webm", "m4v", "mov", "flv", "wmv", "divx", "ogm",
+            "f4v", "3gp", "3g2", "vob", "ifo", "bup", "m2ts", "mts", "ts", "tod")
         val documentExtensions = setOf("pdf", "xps")
         val uncompressedOfficeExtensions = setOf("doc", "xls", "ppt", "dot")
         val compressedOfficeExtensions = setOf("docx", "xlsx", "pptx", "potx", "odt", "ods", "odp", "ott", "pages", "rtf")
