@@ -10,12 +10,15 @@ open class FileTypeCategorizer {
         val videoExtensions = setOf("mp4", "avi", "mpg", "mpeg", "mkv", "webm", "m4v", "mov", "flv", "wmv", "divx", "ogm",
             "f4v", "3gp", "3g2", "vob", "ifo", "bup", "m2ts", "mts", "ts", "tod")
         val documentExtensions = setOf("pdf", "xps")
-        val uncompressedOfficeExtensions = setOf("doc", "xls", "ppt", "dot")
-        val compressedOfficeExtensions = setOf("docx", "xlsx", "pptx", "potx", "odt", "ods", "odp", "ott", "pages", "rtf")
+        val uncompressedOfficeExtensions = setOf("doc", "xls", "ppt", "dot", "rtf") // TODO: how to categorize .csv and .tsv ?
+        val compressedOfficeExtensions = setOf("docx", "docm", "xlsx", "xlsm", "pptx", "pptm", "potx", "odt", "ods", "odp", "ott",
+            "pages", "numbers", "key", "wpd")
         val officeExtensions = uncompressedOfficeExtensions + compressedOfficeExtensions
-        val ebookExtensions = setOf("epub", "mobi", "azw", "fb2")
+        val ebookExtensions = setOf("epub", "mobi", "azw", "azw3", "fb2", "kf8", "cbz", "cbr", "kfx", "tpz", "prc",
+            "ibooks", "lrf", "lit", "pdb", "cb7", "cbt", "djuv", "djv")
         val emailExtensions = setOf("msg", "eml")
-        val compressedFilesExtensions = setOf("zip", "7z", "rar", "tar", "gz", "jar", "war", "deb")
+        val compressedFilesExtensions = setOf("zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "xz", "tbz", "txz",
+            "iso", "img", "deb", "rmp", "snap", "dmg", "bin", "nrg", "appx", "msix", "ipa", "apk", "jar", "war", "cab")
 
 
         val Default = FileTypeCategorizer()
