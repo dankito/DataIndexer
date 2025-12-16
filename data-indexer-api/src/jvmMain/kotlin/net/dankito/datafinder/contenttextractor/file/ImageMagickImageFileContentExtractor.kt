@@ -13,6 +13,7 @@ open class ImageMagickImageFileContentExtractor(
         commandExecutor.executeCommand("identify", "-version").successful
     }
 
+
     override suspend fun extractFileContent(file: FileInfo, config: ExtractFileContentConfig): FileContentExtractionResult? {
         val result = commandExecutor.executeCommandAsync(
             "identify",
