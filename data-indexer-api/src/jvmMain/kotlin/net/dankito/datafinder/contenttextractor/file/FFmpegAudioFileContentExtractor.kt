@@ -37,7 +37,7 @@ open class FFmpegAudioFileContentExtractor(
             val releaseDate = getField(fields, "tag:date") // TODO: map to to LocalDate
             val genre = getField(fields, "tag:genre")
 
-            val mimeType = mimeTypeDetector.detectMimeType(file)
+            val mimeType: String? = mimeTypeDetector.detectMimeType(file)
 
             FileContentExtractionResult(null,
                 if (config.extractOnlyMetadata) ContentExtractionState.ContentFullyExtracted else ContentExtractionState.NotTriedToExtractContentYet,

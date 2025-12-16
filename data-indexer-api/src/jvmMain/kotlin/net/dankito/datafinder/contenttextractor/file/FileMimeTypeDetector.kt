@@ -8,6 +8,8 @@ import net.dankito.datafinder.process.CommandExecutor
  *
  * `file` is part of the Unix “file(1)” utility.
  * Internally, it uses a database called `magic` that contains rules describing byte patterns for thousands of file formats.
+ *
+ * Be aware, this slows down file indexing process tremendously for large file hierarchies
  */
 open class FileMimeTypeDetector(
     protected val commandExecutor: CommandExecutor = CommandExecutor.Default,

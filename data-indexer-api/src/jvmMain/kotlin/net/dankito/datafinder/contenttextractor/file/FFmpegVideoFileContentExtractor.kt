@@ -46,7 +46,7 @@ open class FFmpegVideoFileContentExtractor(
                 ?: getField(fields, "TAG:IAS2")
             val releaseDate = (getField(fields, "TAG:Date_Released") ?: getField(fields, "TAG:date")) // TODO: map to to LocalDate
 
-            val mimeType = mimeTypeDetector.detectMimeType(file)
+            val mimeType: String? = null // mimeTypeDetector.detectMimeType(file)
 
             FileContentExtractionResult(null,
                 if (config.extractOnlyMetadata) ContentExtractionState.ContentFullyExtracted else ContentExtractionState.NotTriedToExtractContentYet,
