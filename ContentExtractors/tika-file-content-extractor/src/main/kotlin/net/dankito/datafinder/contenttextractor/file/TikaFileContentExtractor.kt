@@ -2,8 +2,6 @@ package net.dankito.datafinder.contenttextractor.file
 
 import net.codinux.log.logger
 import net.dankito.datafinder.filesystem.FileInfo
-import org.apache.tika.detect.DefaultDetector
-import org.apache.tika.detect.Detector
 import org.apache.tika.exception.EncryptedDocumentException
 import org.apache.tika.exception.WriteLimitReachedException
 import org.apache.tika.io.TikaInputStream
@@ -23,7 +21,7 @@ import kotlin.io.path.Path
 
 open class TikaFileContentExtractor(
     protected val parser: Parser = AutoDetectParser(),
-    protected val detector: Detector = DefaultDetector(),
+    protected val mimeTypeDetector: MimeTypeDetector = TikaMimeTypeDetector(),
     protected val metadataCategorizer: MetadataCategorizer = MetadataCategorizer(),
 ) : FileContentExtractor {
 
@@ -89,7 +87,8 @@ open class TikaFileContentExtractor(
             }
 
             val contentType = metadata.get(HttpHeaders.CONTENT_TYPE)
-            mimeType = detectMimeType(file, inputStream, metadata, contentType)
+            mimeType = if (mimeTypeDetector is TikaMimeTypeDetector) mimeTypeDetector.detectMimeType(file, inputStream, metadata, contentType)
+                        else mimeTypeDetector.detectMimeType(file)
 
             charset = detectCharset(metadata, contentType)
         }
@@ -115,19 +114,6 @@ open class TikaFileContentExtractor(
         extractionError != null -> ContentExtractionState.ContentExtractionFailed
         hasMoreContent -> ContentExtractionState.ContentPartiallyExtracted
         else -> ContentExtractionState.ContentFullyExtracted
-    }
-
-    protected open fun detectMimeType(file: FileInfo, inputStream: TikaInputStream, metadata: Metadata, contentType: String?): String? {
-        var mimeType = contentType?.substringBefore(';')?.lowercase()
-        if (mimeType == null || mimeType == "text/plain" || mimeType == "application/octet-stream") {
-            try {
-                mimeType = detector.detect(inputStream, metadata)?.toString()?.lowercase()?.substringBefore(';')
-            } catch (e: Throwable) {
-                log.error(e) { "Detecting MimeType of file failed: ${file.absolutePath}" }
-            }
-        }
-
-        return mimeType
     }
 
     protected open fun detectCharset(metadata: Metadata, contentType: String?): String? =

@@ -7,7 +7,8 @@ import net.dankito.datetime.Instant
 import kotlin.math.roundToInt
 
 open class FFmpegVideoFileContentExtractor(
-    protected val commandExecutor: CommandExecutor = CommandExecutor.Default
+    protected val mimeTypeDetector: MimeTypeDetector = FileMimeTypeDetector.Default,
+    protected val commandExecutor: CommandExecutor = CommandExecutor.Default,
 ) : FileContentExtractor {
 
     open val isAvailable: Boolean by lazy {
@@ -45,9 +46,11 @@ open class FFmpegVideoFileContentExtractor(
                 ?: getField(fields, "TAG:IAS2")
             val releaseDate = (getField(fields, "TAG:Date_Released") ?: getField(fields, "TAG:date")) // TODO: map to to LocalDate
 
+            val mimeType = mimeTypeDetector.detectMimeType(file)
+
             FileContentExtractionResult(null,
                 if (config.extractOnlyMetadata) ContentExtractionState.ContentFullyExtracted else ContentExtractionState.NotTriedToExtractContentYet,
-                //FileMetadata(mimeType),
+                mimeType?.let { FileMetadata(mimeType) },
                 videoMetadata = VideoMetadata(durationInSeconds, height, width, createdAt, null,
                     title, subject, genre, language, null)
             )

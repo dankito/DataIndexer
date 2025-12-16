@@ -6,7 +6,8 @@ import net.dankito.datafinder.process.CommandExecutor
 import kotlin.math.roundToInt
 
 open class FFmpegAudioFileContentExtractor(
-    protected val commandExecutor: CommandExecutor = CommandExecutor.Default
+    protected val mimeTypeDetector: MimeTypeDetector = FileMimeTypeDetector.Default,
+    protected val commandExecutor: CommandExecutor = CommandExecutor.Default,
 ) : FileContentExtractor {
 
     open val isAvailable: Boolean by lazy {
@@ -36,9 +37,11 @@ open class FFmpegAudioFileContentExtractor(
             val releaseDate = getField(fields, "tag:date") // TODO: map to to LocalDate
             val genre = getField(fields, "tag:genre")
 
+            val mimeType = mimeTypeDetector.detectMimeType(file)
+
             FileContentExtractionResult(null,
                 if (config.extractOnlyMetadata) ContentExtractionState.ContentFullyExtracted else ContentExtractionState.NotTriedToExtractContentYet,
-                //FileMetadata(mimeType),
+                mimeType?.let { FileMetadata(mimeType) },
                 audioMetadata = AudioMetadata(durationInSeconds, artist, title, album,
                     trackNumber, null, genre)
             )
