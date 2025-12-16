@@ -17,6 +17,7 @@ kotlinx-coroutines = "1.10.2"
 kotlinx-browser = "0.5.0"
 
 filekit = "0.8.8"
+jcodec = "0.2.5"
 
 kmpDateTime = "2.2.1"
 kmpBase = "1.5.2"
@@ -39,6 +40,8 @@ logformatter = { module = "net.codinux.log:log-formatter", version.ref = "logfor
 stopwatch = { module = "net.codinux.util:stopwatch", version.ref = "stopwatch" }
 
 filekit = { module = "io.github.vinceglb:filekit-compose", version.ref = "filekit" }
+jcodec-javase = { module = "org.jcodec:jcodec-javase", version.ref = "jcodec" }
+jcodec-android = { module = "org.jcodec:jcodec-android", version.ref = "jcodec" }
 
 kotlinx-browser = { module = "org.jetbrains.kotlinx:kotlinx-browser", version.ref = "kotlinx-browser" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
