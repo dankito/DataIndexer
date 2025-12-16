@@ -10,7 +10,7 @@ open class FileTypeCategorizer {
         val videoExtensions = setOf("mp4", "avi", "mpg", "mpeg", "mkv", "webm", "m4v", "mov", "flv", "wmv", "divx", "ogm",
             "f4v", "3gp", "3g2", "vob", "ifo", "bup", "m2ts", "mts", "ts", "tod")
         val documentExtensions = setOf("pdf", "xps")
-        val uncompressedOfficeExtensions = setOf("doc", "xls", "ppt", "dot", "rtf") // TODO: how to categorize .csv and .tsv ?
+        val uncompressedOfficeExtensions = setOf("doc", "xls", "ppt", "dot", "rtf", "csv", "tsv")
         val compressedOfficeExtensions = setOf("docx", "docm", "xlsx", "xlsm", "pptx", "pptm", "potx", "odt", "ods", "odp", "ott",
             "pages", "numbers", "key", "wpd")
         val officeExtensions = uncompressedOfficeExtensions + compressedOfficeExtensions
@@ -19,6 +19,23 @@ open class FileTypeCategorizer {
         val emailExtensions = setOf("msg", "eml")
         val compressedFilesExtensions = setOf("zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "xz", "tbz", "txz",
             "iso", "img", "deb", "rmp", "snap", "dmg", "bin", "nrg", "appx", "msix", "ipa", "apk", "jar", "war", "cab")
+        val structuredTextFilesExtensions = setOf("yaml", "yml", "json", "toml", "toon", "xml", "ini", "cfg", "conf", "properties", "plist", "cue")
+        val sourceCodeFileExtensions = setOf("c", "h", "m", "i", "ii", "cpp", "cxx", "cc", "c++", "hpp", "hxx", "hh",
+            "ino", "java", "kt", "kts", "scala", "groovy", "gvy", "gy", "gsh", "swift", "cs", "rs", "go", "zig", "d", "nim",
+            "cr", "vala", "v", "vlang", "odin", "janus", "ring", "red", "io",
+            // scripting
+            "py", "pyi", "pyw", "r", "rb", "erb", "lua", "php", "phtml", "ps1", "tcl", "expect",
+            "awk", "sed", "fish", "bash", "sh", "zsh", "ksh", "csh", "tcsh", "scm", "clj", "cljs",
+            // web / frontend
+            "js", "mjs", "cjs", "ts", "tsx", "jsx", "vue", "svelte", "astro",
+            "htm", "html", "xhtml", "css", "scss", "sass", "less", "styl", "postcss",
+            // build system // TODO: how to detect pom.xml?
+            "gradle", "make", "mk", "cmake", "ninja", "bazel", "build", "sbt", "ivy", "ant", "buck", "gn", "gni",
+            "graphql", "gql", "proto", "avsc", "thrift", "jsonnet",
+            "md", "mdx", "asciidoc", "adoc", "mustache", "hbs", "ejs", "twig", "pug", "rst", "tex",
+            "aidl", "smali", "rsh", "objc", "mm", "swiftinterface", "xaml",
+            "env", "helm", "kube", "dockerfile", "containerfile", "vagrantfile", "tf", "tfvars"
+        )
 
 
         val Default = FileTypeCategorizer()
@@ -35,9 +52,14 @@ open class FileTypeCategorizer {
             in ebookExtensions -> FileTypeCategory.Ebook
             in emailExtensions -> FileTypeCategory.Email
             in compressedFilesExtensions -> FileTypeCategory.Archive
+            in sourceCodeFileExtensions -> FileTypeCategory.SourceCode
+            in structuredTextFilesExtensions -> FileTypeCategory.StructuredTextFile
             "txt" -> FileTypeCategory.Textfile
             "log", "journal" -> FileTypeCategory.Logfile
-            else -> FileTypeCategory.Unknown
+            else -> {
+                if (mimeType?.startsWith("text/") == true) FileTypeCategory.Textfile
+                else FileTypeCategory.Unknown
+            }
         }
 
     protected open fun categorizeByMimeType(mimeType: String?): FileTypeCategory? = when {
@@ -55,7 +77,7 @@ open class FileTypeCategorizer {
         ) -> FileTypeCategory.Office
         // TODO: differentiate between structured text files like yaml, xml, ... and source code files (.java, .rs, .py, ...)
         // TODO: summarize structured text files and source code files?
-        mimeType.startsWith("text/") -> FileTypeCategory.Textfile
+        mimeType.startsWith("text/plain") -> FileTypeCategory.Textfile
         else -> null
     }
 
